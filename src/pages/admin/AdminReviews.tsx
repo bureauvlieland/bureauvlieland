@@ -76,7 +76,7 @@ const AdminReviews = () => {
   const { data: nazorgVerstuurd = [] } = useQuery({
     queryKey: ["admin-aftersales-sent"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("email_log").select("created_at").eq("email_type", "customer_aftersales_review").eq("status", "sent");
+      const { data, error } = await supabase.from("email_log").select("created_at").eq("email_type", "customer_aftersales_review").in("status", ["sent", "delivered", "opened", "clicked", "unsubscribed"]);
       if (error) throw error;
       return (data ?? []).map((r) => r.created_at);
     },
