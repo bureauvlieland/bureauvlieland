@@ -5512,13 +5512,16 @@ export type Database = {
           start_date: string
         }[]
       }
+      get_scheduled_job_dispatch: { Args: { p_jobname: string }; Returns: Json }
       get_scheduled_job_health: {
         Args: never
         Returns: {
           active: boolean
+          consecutive_failures: number
           failures_last_7d: number
           jobid: number
           jobname: string
+          last_dispatch_at: string
           last_http_error: string
           last_http_status: number
           last_run_start: string
@@ -5624,6 +5627,7 @@ export type Database = {
       program_request_exists: { Args: { _id: string }; Returns: boolean }
       program_request_is_recent: { Args: { _id: string }; Returns: boolean }
       resolve_cron_dispatches: { Args: never; Returns: number }
+      run_scheduled_job_now: { Args: { p_jobname: string }; Returns: Json }
       save_commission_invoice_draft: {
         Args: { p_invoice_id: string | null; p_header: Json; p_lines: Json }
         Returns: string

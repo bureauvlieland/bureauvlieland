@@ -54,9 +54,27 @@ Deno.test("mislukte pg_cron-run = alarm", () => {
 });
 
 Deno.test("HTTP-fout achter een geslaagde aanroep = alarm (dit werd eerder groen getoond)", () => {
-  const v = judge(job({ outcome: "fout", last_http_status: 500 }), NOW);
+  const v = judge(job({ outcome: "fout", last_http_status: 500, consecutive_failures: 2 }), NOW);
   assertEquals(v?.level, "alarm");
   assertEquals(v?.reason.includes("500"), true);
+  assertEquals(v?.reason.includes("2 keer op rij"), true);
+});
+
+Deno.test("eenmalige HTTP-fout is info, geen alarm (hikje van de gateway)", () => {
+  const v = judge(job({ outcome: "fout", last_http_status: 503, consecutive_failures: 1 }), NOW);
+  assertEquals(v?.level, "info");
+  assertEquals(v?.reason.includes("503"), true);
+  assertEquals(v?.reason.includes("tweede fout"), true);
+});
+
+Deno.test("zonder consecutive_failures (oude taakstatus) telt elke fout als alarm", () => {
+  const v = judge(job({ outcome: "fout", last_http_status: 500 }), NOW);
+  assertEquals(v?.level, "alarm");
+});
+
+Deno.test("drie fouten op rij blijft alarm", () => {
+  const v = judge(job({ outcome: "fout", last_http_status: 500, consecutive_failures: 3 }), NOW);
+  assertEquals(v?.level, "alarm");
 });
 
 Deno.test("onbekende uitkomst wordt gemeld, niet gealarmeerd", () => {

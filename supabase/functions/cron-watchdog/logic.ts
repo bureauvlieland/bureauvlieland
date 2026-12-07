@@ -14,6 +14,14 @@ export interface JobHealth {
   runs_last_24h: number;
   failures_last_7d: number;
   /**
+   * Fouten op rij, geteld vanaf de laatste afgehandelde aanroep terug.
+   * Ontbreekt de kolom (oudere get_scheduled_job_health), dan telt elke
+   * fout als alarm, zoals voorheen.
+   */
+  consecutive_failures?: number | null;
+  /** Laatste aanroep (gepland of via "Nu uitvoeren"), uit cron_dispatch_log. */
+  last_dispatch_at?: string | null;
+  /**
    * Moment waarop we deze taak voor het eerst zagen (public.cron_job_first_seen).
    * Een net ingestelde taak die nog niet aan de beurt was is géén storing.
    */
@@ -69,12 +77,25 @@ export function judge(job: JobHealth, now: number): Verdict | null {
     };
   }
   if (job.outcome === "fout") {
+    const detail = `HTTP ${job.last_http_status ?? "?"}${
+      job.last_http_error ? ` — ${job.last_http_error}` : ""
+    }`;
+    // Eén mislukte aanroep is meestal een hikje van de gateway (7 december
+    // 2026: vier taken elk eenmalig een 503, daarna weer groen). Pas bij twee
+    // fouten op rij is er iets aan de hand; de eerste blijft wel zichtbaar in
+    // Email health en in de uitkomst van deze controle.
+    const streak = job.consecutive_failures ?? 2;
+    if (streak < 2) {
+      return {
+        jobname: job.jobname,
+        level: "info",
+        reason: `eenmalig mislukt (${detail}); alarm bij een tweede fout op rij`,
+      };
+    }
     return {
       jobname: job.jobname,
       level: "alarm",
-      reason: `aanroep mislukt (HTTP ${job.last_http_status ?? "?"}${
-        job.last_http_error ? ` — ${job.last_http_error}` : ""
-      })`,
+      reason: `aanroep mislukt (${detail}), ${streak} keer op rij`,
     };
   }
   if (job.outcome === "onbekend") {

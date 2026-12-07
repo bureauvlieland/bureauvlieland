@@ -275,6 +275,14 @@ pg_net is 5 seconden, en een functie die langer doet (check-pending-items,
 send-guest-details-reminder) werd daardoor elke dag als "fout" gemeld terwijl
 hij gewoon doorliep.
 
+Een gemiste run inhalen kan in Admin → Email health met "Nu uitvoeren" bij
+de taak (`run_scheduled_job_now`, migratie `20261207140000`): dat voert
+hetzelfde commando uit als pg_cron, dus de uitkomst komt gewoon in
+`cron_dispatch_log` en de kaart wacht erop. De watchdog slaat sinds
+7 december 2026 pas alarm bij twee fouten op rij (`consecutive_failures`
+uit `get_scheduled_job_health`); één 503 van de gateway, zoals die dag bij
+vier taken, is alleen informatie in de uitkomst van de controle.
+
 Een functie die de Authorization-header zelf bekijkt, moet de anon key als
 Bearer-token herkennen als systeemverkeer: `isAnonBearer()` uit
 `_shared/jwt-role.ts` (zie `auto-close-past-execution` en `map-sync-blocks`).

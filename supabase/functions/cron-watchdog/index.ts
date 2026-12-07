@@ -10,7 +10,8 @@
 // Beoordeling per actieve taak (uit public.get_scheduled_job_health()):
 //   nooit_gedraaid   → alarm
 //   aanroep_mislukt  → alarm (pg_cron zelf faalde)
-//   fout             → alarm (HTTP >= 400 of netwerkfout)
+//   fout             → alarm bij twee fouten op rij (HTTP >= 400 of
+//                      netwerkfout); een eenmalige fout is alleen info
 //   stil (geen run binnen 2x de verwachte cadans) → alarm
 //   onbekend         → alleen melden, geen alarm (respons buiten bewaartermijn)
 //
