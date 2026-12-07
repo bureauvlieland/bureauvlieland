@@ -93,29 +93,19 @@ Deploy Supabase* of de run groen is.
 
 De workflow deployt functies en migraties, maar pusht de `[auth]`-secties van
 `supabase/config.toml` niet. Die waarden zijn documentatie van wat in het
-Supabase-project moet staan.
+dashboard moet staan.
 
-- *Authentication → URL Configuration*: Site URL en redirect-URL's (dashboard).
-- Geldigheid van e-maillinks (wachtwoord vergeten, admin-reset, uitnodigen,
-  opnieuw uitnodigen): 7 dagen = 604800 s. Het dashboardveld *Email OTP
-  expiration* laat maximaal 86400 (24 uur) toe; een hogere waarde kan alleen
-  via de Management API, met een personal access token
-  (<https://supabase.com/dashboard/account/tokens>):
+- *Authentication → URL Configuration*: Site URL en redirect-URL's.
+- *Authentication → Sign In / Providers → Email → Email OTP expiration*:
+  86400 s = 24 uur, de geldigheid van de links voor wachtwoord vergeten,
+  admin-reset, uitnodigen en opnieuw uitnodigen. Dit is het maximum van het
+  dashboardveld; meer kan alleen via de Management API (`mailer_otp_exp`) en
+  wordt door Supabase ontraden.
 
-  ```bash
-  curl -X PATCH "https://api.supabase.com/v1/projects/utshmnyrjzwtrpttxdlw/config/auth" \
-    -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-    -H "Content-Type: application/json" \
-    -d '{"mailer_otp_exp": 604800}'
-  ```
-
-  Controleren: `GET` op dezelfde URL geeft `mailer_otp_exp` terug. Supabase
-  ontraadt waarden boven 24 uur; de afweging hier is dat partners de mail vaak
-  pas dagen later openen en de link eenmalig is. Zet je de termijn later
-  anders, pas dan ook de teksten aan die hem noemen: mailtemplate
-  `partner_password_reset`, fallbacks in `send-partner-reset-email` en
-  `admin-reset-partner-password`, `PartnerLogin`, `PartnerResetPassword`,
-  `PartnerGuides`.
+Wijzig je de termijn, pas dan ook de teksten aan die hem noemen: mailtemplate
+`partner_password_reset`, fallbacks in `send-partner-reset-email` en
+`admin-reset-partner-password`, `PartnerLogin`, `PartnerResetPassword`,
+`PartnerGuides`.
 
 ### Controleren of de nieuwe backend draait
 

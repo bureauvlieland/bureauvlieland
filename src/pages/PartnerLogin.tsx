@@ -151,7 +151,7 @@ const PartnerLogin = () => {
         {resetSent ? (
           <SuccessScreen
             title="E-mail verstuurd"
-            intro={`Controleer de inbox en de spammap van ${resetEmail.trim()}. De link is 7 dagen geldig.`}
+            intro={`Controleer de inbox en de spammap van ${resetEmail.trim()}. De link is 24 uur geldig.`}
             primary={{ label: "Naar inloggen", onClick: closeForgotPassword }}
             className="py-2"
           />
