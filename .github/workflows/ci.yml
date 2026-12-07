@@ -216,6 +216,18 @@ jobs:
       - name: Plafonds inlezen
         run: grep -E '^[A-Z_]+=[0-9]+$' .github/quality-baselines.env >> "$GITHUB_ENV"
 
+      # Twee migraties met hetzelfde versienummer: `db push` past de eerste
+      # toe en weigert de tweede met "duplicate key" op schema_migrations, en
+      # daarna landt geen enkele nieuwe migratie meer (23 november tot
+      # 7 december 2026, docs/deployen.md "Valkuil: migratieversies").
+      - name: Migratieversies zijn uniek
+        run: |
+          dups=$(ls supabase/migrations | grep -E '^[0-9]{14}_' | cut -d_ -f1 | sort | uniq -d)
+          if [ -n "$dups" ]; then
+            echo "::error::Migraties met hetzelfde versienummer: $dups. Geef er één een nieuw nummer."
+            exit 1
+          fi
+
       # Harde poort: dit staat vandaag op nul en moet daar blijven.
       - name: Typecheck (tsconfig.app.json)
         run: bunx tsc -p tsconfig.app.json --noEmit

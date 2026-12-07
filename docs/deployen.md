@@ -217,6 +217,22 @@ UPDATE public.building_blocks SET status = 'published', is_published = true WHER
 ALTER TABLE public.building_blocks ENABLE TRIGGER trg_prevent_partner_publish_building_blocks;
 ```
 
+## Valkuil: migratieversies moeten uniek zijn
+
+`supabase db push` legt elke migratie vast in `supabase_migrations.schema_migrations`
+met het versienummer uit de bestandsnaam als sleutel. Twee bestanden met
+hetzelfde nummer (zoals `20261123120000_projecttotaal-…` en
+`20261123120000_factuurnummer-…`, op dezelfde dag uit twee takken gemerged)
+gaan dus niet samen: de eerste wordt toegepast, de tweede faalt met
+`duplicate key value violates unique constraint "schema_migrations_pkey"`,
+en omdat de deploy daar stopt landt óók geen enkele latere migratie meer. Zo
+stonden van 23 november tot 7 december 2026 de jaarreeks voor
+factuurnummers, de resetlink van 24 uur en de commissietelling niet in
+productie terwijl de functies wél gedeployed waren. De oplossing is het
+tweede bestand een nieuw nummer geven (hier `20261123120001`); `db push`
+past daarna alles toe wat nieuwer is dan de laatst vastgelegde versie. CI
+("Migratieversies zijn uniek") weigert een dubbel nummer sinds 7 december.
+
 ## Valkuil: cron-jobs, `verify_jwt` en de wachttijd van pg_net
 
 Elke cron-job die een edge function aanroept (`net.http_post` in

@@ -13,6 +13,13 @@
 --     factuur draagt het niet meer in zijn nummer.
 --
 -- Bestaande nummers worden nooit hernummerd.
+--
+-- Versie 20261123120001: dit bestand heette eerst 20261123120000, hetzelfde
+-- versienummer als projecttotaal-geregistreerde-proforma. Die was al in
+-- productie, dus `db push` weigerde deze met "duplicate key" en de deploy
+-- paste sinds 23 november geen enkele migratie meer toe. Alles hierin is
+-- herhaalbaar (IF NOT EXISTS / OR REPLACE), dus ook veilig als het al eens
+-- met de hand is uitgevoerd.
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 1) De reeks
