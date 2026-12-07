@@ -36,6 +36,12 @@ export interface PurchaseInvoice {
   refund_reason?: string | null;
   /** Aan wie de partner factureerde: bureau (default) of customer (de gast betaalde rechtstreeks; alleen commissiegrondslag). */
   billed_to?: InvoiceBilledTo | string | null;
+  /** Commissievrij gezet door admin (met reden); telt dan niet mee als commissiegrondslag. */
+  commission_exempt?: boolean | null;
+  commission_exempt_reason?: string | null;
+  /** Losse inkoopfactuur (zonder onderdeel) op een commissiefactuur: de koppeling en het moment van definitief maken. */
+  commission_invoice_id?: string | null;
+  commission_invoiced_at?: string | null;
 }
 
 export interface PurchaseInvoiceWithRelations extends PurchaseInvoice {
@@ -45,7 +51,11 @@ export interface PurchaseInvoiceWithRelations extends PurchaseInvoice {
     email: string;
     /** Partner incasseert zelf (Rederij Doeksen): nooit in een betaalbatch, betaald via bankmatching. */
     pays_by_direct_debit?: boolean;
+    /** Activiteitenpercentage; grondslag voor de commissie van een losse inkoopfactuur. */
+    commission_percentage?: number | null;
   };
+  /** De commissiefactuur waar deze losse inkoopfactuur op staat. */
+  commission_invoice?: { id: string; status: string | null } | null;
   program_request?: {
     id: string;
     reference_number: string | null;

@@ -543,6 +543,16 @@ export default function AdminPurchaseInvoices() {
                             return <span className="text-xs text-muted-foreground">—</span>;
                           }
                           const { amount, status } = resolved;
+                          if (status === "exempt") {
+                            return (
+                              <div className="flex flex-col items-end gap-0.5">
+                                <span className="text-xs text-muted-foreground">—</span>
+                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0" title={invoice.commission_exempt_reason ?? undefined}>
+                                  Commissievrij
+                                </Badge>
+                              </div>
+                            );
+                          }
                           const variant: "default" | "secondary" | "outline" =
                             status === "invoiced" || status === "paid" ? "default" : "outline";
                           return (
