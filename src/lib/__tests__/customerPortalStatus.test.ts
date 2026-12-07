@@ -1,6 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getCustomerPortalStatus } from "@/lib/customerPortalStatus";
 import type { ProgramRequestItem } from "@/types/programRequest";
+
+// De vaste programmadata hieronder (1 juli = voorbij, 1 december = toekomst)
+// zijn alleen juist met een vaste klok; anders breken de tests zodra de
+// kalender die data passeert.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-09-15T12:00:00Z"));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 const item = (overrides: Partial<ProgramRequestItem>): ProgramRequestItem => ({
   id: overrides.id ?? "item-1",
