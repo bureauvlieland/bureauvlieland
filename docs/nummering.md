@@ -2,7 +2,7 @@
 
 Status: gebouwd op 23 november 2026, naar de vraag van Erwin: "Vooral het
 factuurnummer is een crime om in te vullen voor klanten. Wat is je voorstel
-voor verandering in de breedte?" Migratie `20261123120000`.
+voor verandering in de breedte?" Migratie `20261123130000` (oorspronkelijk `20261123120000`; hernoemd op 7 december omdat die versie al bezet was door de proforma-migratie van dezelfde dag, waardoor de deploy twee weken stilstond).
 
 ## Het probleem
 
@@ -48,7 +48,7 @@ een nieuwe reeks bij 001, wat de boekhouder en de Belastingdienst
 
 ## Waar het staat
 
-- **Database** (`20261123120000_factuurnummer-jaarreeks.sql`):
+- **Database** (`20261123130000_factuurnummer-jaarreeks.sql`):
   `sales_invoice_sequences(year, last_seq)` met
   `next_sales_invoice_number(datum)` (vergrendeld via `INSERT … ON CONFLICT
   DO UPDATE`, vangnet tegen handmatig ingevoerde nummers in beide
