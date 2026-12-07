@@ -41,7 +41,8 @@ export function usePurchaseInvoices(filters?: PurchaseInvoiceFilters) {
         .from("partner_purchase_invoices")
         .select(`
           *,
-          partners!inner(id, name, email, pays_by_direct_debit),
+          partners!inner(id, name, email, pays_by_direct_debit, commission_percentage),
+          commission_invoices!partner_purchase_invoices_commission_invoice_id_fkey(id, status),
           program_requests(id, reference_number, customer_name, customer_company),
           program_request_items!partner_purchase_invoices_item_id_fkey(id, block_name, commission_amount, commission_status, commission_percentage),
           partner_purchase_invoice_allocations(item_id, amount_excl_vat, program_request_items!partner_purchase_invoice_allocations_item_id_fkey(id, block_name, commission_amount, commission_status, commission_percentage)),
@@ -74,6 +75,7 @@ export function usePurchaseInvoices(filters?: PurchaseInvoiceFilters) {
       const rows = (data || []).map((invoice: any) => ({
         ...invoice,
         partner: invoice.partners,
+        commission_invoice: invoice.commission_invoices ?? null,
         program_request: invoice.program_requests,
         program_request_item: invoice.program_request_items,
         allocations: (invoice.partner_purchase_invoice_allocations || []).map((a: RawAllocationRow) => ({
