@@ -68,7 +68,7 @@ export const PartnerGuidesContent = () => {
                 ]}
               />
               <Notice tone="info">
-                <p>De activatielink is 24 uur geldig. Direct inloggen kan altijd.</p>
+                <p>De activatielink is 7 dagen geldig. Direct inloggen kan altijd.</p>
               </Notice>
             </>
           ),
@@ -103,7 +103,7 @@ export const PartnerGuidesContent = () => {
               <p>Een nieuw wachtwoord kiest u onder Instellingen. Bent u het kwijt, dan vraagt u op de inlogpagina een nieuwe aan.</p>
               <Steps items={["Ga naar de inlogpagina.", "Vul uw e-mailadres in.", 'Kies "Wachtwoord vergeten?".', "U ontvangt een e-mail met een link om een nieuw wachtwoord in te stellen."]} />
               <Notice tone="info">
-                <p>De link in de e-mail is 24 uur geldig.</p>
+                <p>De link in de e-mail is 7 dagen geldig.</p>
               </Notice>
             </>
           ),

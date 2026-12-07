@@ -15,12 +15,12 @@ additional_redirect_urls = [
 ]
 
 # Geldigheid van de links uit auth.admin.generateLink (wachtwoord vergeten,
-# admin-reset, uitnodigen): 24 uur. De deploy-workflow pusht deze sectie niet;
-# de waarde moet ook in het dashboard staan (Authentication → Sign In /
-# Providers → Email → "Email OTP expiration" = 86400). De mailteksten en de
-# partnerhandleiding noemen 24 uur. Zie docs/deployen.md.
+# admin-reset, uitnodigen): 7 dagen. De deploy-workflow pusht deze sectie niet.
+# Het dashboard laat maximaal 86400 (24 uur) toe; een hogere waarde kan alleen
+# via de Management API (mailer_otp_exp = 604800), zie docs/deployen.md. De
+# mailteksten en de partnerhandleiding noemen 7 dagen.
 [auth.email]
-otp_expiry = 86400
+otp_expiry = 604800
 
 [functions.send-catering-request]
 verify_jwt = false
