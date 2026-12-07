@@ -17,7 +17,11 @@ export const useInvoiceCustomerSendStatus = (requestId: string | undefined, invo
         .select("metadata, sent_at, status")
         .eq("related_request_id", requestId!)
         .eq("email_type", "bureau_invoice_to_customer")
-        .eq("status", "sent")
+        // De Mailjet-webhook zet de status na verzending door naar
+        // delivered/opened/clicked (en unsubscribed). Die mails zijn wél
+        // verstuurd, dus niet alleen op "sent" filteren. Bounced/blocked/spam
+        // blijven buiten beeld: die zijn niet bij de klant aangekomen.
+        .in("status", ["sent", "delivered", "opened", "clicked", "unsubscribed"])
         .order("sent_at", { ascending: false });
 
       if (error) throw error;
