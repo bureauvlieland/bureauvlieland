@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, PortalTabs, type PillTone, type PortalTab } from "@/components/system";
 import { PARTNER_QUOTE_TABS, partnerQuoteTab, type PartnerQuoteTab } from "@/lib/accommodationQuoteStatus";
 import { PartnerAccommodationRequestCard } from "@/components/partner-portal/PartnerAccommodationRequestCard";
-import { PartnerAccommodationQuoteSheet } from "@/components/partner-portal/PartnerAccommodationQuoteSheet";
+import { PartnerAccommodationQuoteSheet, type AccommodationQuoteSubmitData } from "@/components/partner-portal/PartnerAccommodationQuoteSheet";
+import { submitPartnerAccommodationQuote } from "@/lib/submitPartnerAccommodationQuote";
 import { RefreshCw, BedDouble } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { reportError } from "@/lib/errorReporting";
@@ -210,110 +211,23 @@ export const PartnerAccommodationContent = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [partner.id]);
 
-  const handleQuoteSubmit = async (quoteData: {
-    accommodationName: string;
-    description: string;
-    priceTotal: number;
-    pricePerPersonPerNight: number | null;
-    priceIncludesVat: boolean;
-    vatRate: number;
-    includes: string[];
-    conditions: string;
-    boardType: string;
-    boardNotes: string;
-    validUntil: string;
-    partnerNotes: string;
-    roomConfiguration: any[];
-    images?: { url: string; alt?: string }[];
-    quoteExternalUrl: string;
-    attachmentFile?: File | null;
-  }) => {
+  const handleQuoteSubmit = async (quoteData: AccommodationQuoteSubmitData) => {
     if (!selectedRequest?.quote) return false;
 
     try {
-      // Upload attachment file if provided
-      let attachmentPath: string | null = selectedRequest.quote?.quote_attachment_path ?? null;
-      let attachmentFilename: string | null = selectedRequest.quote?.quote_attachment_filename ?? null;
-
-      if (quoteData.attachmentFile && partnerId) {
-        const file = quoteData.attachmentFile;
-        const ext = file.name.split('.').pop() || 'pdf';
-        const filePath = `${partnerId}/${selectedRequest.quote!.id}/${Date.now()}.${ext}`;
-        
-        const { error: uploadError } = await supabase.storage
-          .from('accommodation-quote-attachments')
-          .upload(filePath, file, { upsert: true });
-
-        if (uploadError) throw uploadError;
-
-        // Store the raw storage path; signed URLs are generated on read.
-        attachmentPath = filePath;
-        attachmentFilename = file.name;
-      }
-
-
-      const { error } = await supabase
-        .from("accommodation_quotes")
-        .update({
-          accommodation_name: quoteData.accommodationName,
-          description: quoteData.description,
-          price_total: quoteData.priceTotal,
-          price_per_person_per_night: quoteData.pricePerPersonPerNight,
-          price_includes_vat: quoteData.priceIncludesVat,
-          vat_rate: quoteData.vatRate,
-          includes: quoteData.includes,
-          conditions: quoteData.conditions,
-          valid_until: quoteData.validUntil,
-          partner_notes: quoteData.partnerNotes,
-          room_configuration: quoteData.roomConfiguration,
-          images: quoteData.images ?? [],
-          board_type: quoteData.boardType || null,
-          board_notes: quoteData.boardNotes || null,
-          quote_external_url: quoteData.quoteExternalUrl || null,
-          quote_attachment_path: attachmentPath,
-          quote_attachment_filename: attachmentFilename,
-          status: "submitted",
-          submitted_at: new Date().toISOString(),
-          forwarded_at: null,
-          reset_reason: null,
-        } as any)
-        .eq("id", selectedRequest.quote.id);
-
-      if (error) throw error;
-
-      // If the request was already accepted (partner resubmitting a revised quote),
-      // reset the request status to processing so the customer can re-select
-      if (selectedRequest.status === "accepted") {
-        await supabase
-          .from("accommodation_requests")
-          .update({ status: "processing" })
-          .eq("id", selectedRequest.id);
-      }
-
-      // Create auto-todo for admin to review the quote (instead of sending directly to customer)
-      try {
-        await supabase.functions.invoke("create-quote-review-todo", {
-          body: { quoteId: selectedRequest.quote.id },
-        });
-      } catch (todoError) {
-        reportError(todoError, { where: "PartnerAccommodation: Failed to create review todo" });
-      }
-
-      // Log to program_request_history so the activity feed picks it up
-      if (selectedRequest.linked_program_id) {
-        supabase.from("program_request_history").insert({
-          request_id: selectedRequest.linked_program_id,
-          action: "accommodation_quote_submitted",
-          actor: "partner",
-          actor_name: partnerName,
-          notes: quoteData.accommodationName,
-          new_value: {
-            price_total: quoteData.priceTotal,
-            accommodation_name: quoteData.accommodationName,
-            quote_id: selectedRequest.quote.id,
-          },
-        }).then(() => {});
-      }
+      await submitPartnerAccommodationQuote(
+        {
+          quoteId: selectedRequest.quote.id,
+          partnerId,
+          partnerName,
+          requestId: selectedRequest.id,
+          requestStatus: selectedRequest.status,
+          linkedProgramId: selectedRequest.linked_program_id,
+          existingAttachmentPath: selectedRequest.quote.quote_attachment_path,
+          existingAttachmentFilename: selectedRequest.quote.quote_attachment_filename,
+        },
+        quoteData,
+      );
 
       // De sheet blijft open met de bevestiging; sluiten maakt hem leeg.
       await fetchData();
