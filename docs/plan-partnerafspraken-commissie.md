@@ -2,7 +2,7 @@
 
 Status: onderzoek en plan 9 december 2026; de twee conceptafspraken staan in
 migratie `20261209120000_partnerafspraken-commissie.sql` (versie 1, ingang
-1 januari 2027, status concept). Fase 1, 2 en 5 gebouwd op 9 december (zie
+1 januari 2027, status concept). Fase 1, 2, 4 en 5 gebouwd op 9 december (zie
 Voortgang). Publiceren blijft handwerk in Systeem, Partnerafspraken.
 
 ## Voortgang
@@ -80,6 +80,30 @@ en de pill "Nieuw tarief" op regels waarvoor een latere periode geldt; het
 portaal toont "(standaard)" bij Account en in de handleiding. Niet gebouwd:
 het f&b-percentage telt pas mee met fase 3 (extra's volgen tot die tijd het
 logiespercentage).
+
+**Fase 4 (9 december 2026).** Migratie
+`20261212100000_partnerafspraken-commissie-doorzetten.sql`:
+`partner_agreements.commission_terms jsonb` (bv. `{"activity":20}` of
+`{"lodging":15,"fb":8}`; de twee concepten hebben die waarden gekregen) en
+op `partners` de velden `agreed_commission_terms`, `agreed_commission_at`
+en `agreed_commission_agreement_id`. De bestaande trigger na een akkoord
+maakt nog steeds de werkbanktaak "akkoord" en zet daarnaast de percentages
+met het tijdstip van akkoord in het profiel. De rekenvelden veranderen
+niet: het profiel blijft leidend. Wijkt een gevuld profielveld af van de
+afspraak, dan komt er een taak `commission_agreement_mismatch` ("Profiel
+wijkt af van afspraak") met de afwijking per soort; een leeg profielveld
+volgt de standaard van fase 5 en levert geen taak op. Een trigger op
+`partners` laat de drie `agreed_`-velden alleen door de akkoordtrigger (of
+een beheerder) veranderen, zodat een partner ze niet zelf kan zetten.
+Frontend: `isCommissionAgreementKey`, `parseCommissionTerms`,
+`commissionTermsSummary` en `compareAgreedCommission` in
+`src/lib/partnerAgreements.ts` (getest); de sheet toont bij een sleutel die
+met `commissie` begint drie percentagevelden en slaat ze op; de lijst in
+Systeem, Partnerafspraken toont de percentages achter de versie;
+`AgreedCommissionSummary` staat onder de commissievelden van het
+partnerprofiel in de admin ("Akkoord op <titel>, versie 1 op <datum>:
+…", met in amber de afwijkingen) en in het portaal onder Commissie bij
+Account in de u-vorm.
 
 ## Waarom
 
@@ -314,6 +338,8 @@ twee regels toont.
 
 ## Fase 4: percentage doorzetten bij akkoord
 
+Gebouwd op 9 december 2026, zie Voortgang. Het oorspronkelijke plan:
+
 Een akkoord moet in het profiel zichtbaar worden, met datum, zonder een
 bewust afwijkend profiel te overschrijven.
 
@@ -393,8 +419,8 @@ van voor 1 januari 2027 het oude percentage houden.
 
 1. Fase 1 eerst: anders gelden de concepten voor alle partners (gebouwd).
 2. Fase 2 voor het publiceren van de twee afspraken (gebouwd).
-3. Fase 5 (gebouwd) en 4, voor 1 januari 2027: de standaard verandert op de
-   ingangsdatum, het akkoord wordt zichtbaar.
+3. Fase 5 en 4 (beide gebouwd), voor 1 januari 2027: de standaard verandert
+   op de ingangsdatum, het akkoord wordt zichtbaar.
 4. Fase 3 kan erna; tot die tijd werkt f&b via `extras_commission_percentage`
    en de extra-regels uit de offerte (twee dagen).
 

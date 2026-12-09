@@ -2274,6 +2274,7 @@ export type Database = {
         Row: {
           applies_to: string
           body_markdown: string
+          commission_terms: Json | null
           created_at: string
           created_by: string | null
           effective_from: string
@@ -2289,6 +2290,7 @@ export type Database = {
         Insert: {
           applies_to?: string
           body_markdown: string
+          commission_terms?: Json | null
           created_at?: string
           created_by?: string | null
           effective_from: string
@@ -2304,6 +2306,7 @@ export type Database = {
         Update: {
           applies_to?: string
           body_markdown?: string
+          commission_terms?: Json | null
           created_at?: string
           created_by?: string | null
           effective_from?: string
@@ -2794,6 +2797,9 @@ export type Database = {
           address_city: string | null
           address_postal: string | null
           address_street: string | null
+          agreed_commission_agreement_id: string | null
+          agreed_commission_at: string | null
+          agreed_commission_terms: Json | null
           auth_user_id: string | null
           availability_notes: string | null
           bank_account_name: string | null
@@ -2850,6 +2856,9 @@ export type Database = {
           address_city?: string | null
           address_postal?: string | null
           address_street?: string | null
+          agreed_commission_agreement_id?: string | null
+          agreed_commission_at?: string | null
+          agreed_commission_terms?: Json | null
           auth_user_id?: string | null
           availability_notes?: string | null
           bank_account_name?: string | null
@@ -2906,6 +2915,9 @@ export type Database = {
           address_city?: string | null
           address_postal?: string | null
           address_street?: string | null
+          agreed_commission_agreement_id?: string | null
+          agreed_commission_at?: string | null
+          agreed_commission_terms?: Json | null
           auth_user_id?: string | null
           availability_notes?: string | null
           bank_account_name?: string | null

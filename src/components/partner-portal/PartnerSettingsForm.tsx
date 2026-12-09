@@ -8,6 +8,7 @@ import { KeyRound, Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { AgreedCommissionSummary } from "@/components/admin/AgreedCommissionSummary";
 import { PartnerTermsUpload } from "./PartnerTermsUpload";
 import { PartnerUnavailabilityManager } from "./PartnerUnavailabilityManager";
 import { SheetSection } from "./SheetSection";
@@ -43,6 +44,10 @@ interface PartnerDetails {
   booking_contact_phone: string | null;
   availability_notes: string | null;
   accommodation_description: string | null;
+  extras_commission_percentage?: number | null;
+  agreed_commission_terms?: unknown;
+  agreed_commission_at?: string | null;
+  agreed_commission_agreement_id?: string | null;
 }
 
 const EMPTY_FORM = {
@@ -290,6 +295,7 @@ export const PartnerSettingsForm = () => {
             : []),
         ]}
       />
+      <AgreedCommissionSummary partner={partner} forPartner className="-mt-2 space-y-1 text-xs text-muted-foreground" />
 
       <PartnerTermsUpload partnerId={partner.id} termsPdfPath={partner.terms_pdf_path} termsUploadedAt={partner.terms_uploaded_at} usesDefaultTerms={partner.uses_default_terms ?? false} onUpdate={fetchPartner} />
 

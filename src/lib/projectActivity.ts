@@ -126,6 +126,7 @@ const CLUSTER_MAP: Record<string, TodoCluster> = {
   partner_post_charge: "inbound",
   partner_agreement_accepted: "inbound",
   commission_rate_review: "inbound",
+  commission_agreement_mismatch: "inbound",
   wedding_referral_claim: "inbound",
 
   // systeem: geen dossier, eigen sectie in de Werkbank (SYSTEM_AUTO_TYPES)
