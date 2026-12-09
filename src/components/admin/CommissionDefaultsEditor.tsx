@@ -138,7 +138,7 @@ export const CommissionDefaultsEditor = ({ value, onSave, isSaving }: Commission
           Periode toevoegen
         </Button>
         <span className="text-[11px] text-muted-foreground">
-          Het f&amp;b-percentage telt pas mee zodra de f&amp;b-grondslag voor logies is gebouwd (fase 3). Tot die tijd volgen extra's het logiespercentage.
+          F&amp;b geldt voor eten en drinken bij logies (uit de definitieve rekening van de partner); overige extra's volgen het logiespercentage.
         </span>
       </div>
 

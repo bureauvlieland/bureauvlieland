@@ -104,6 +104,11 @@ export interface ReconItemInput {
    */
   extras_rate_mismatch?: boolean;
   /**
+   * Logies: herkomst van de f&b-grondslag (`accommodation_quotes.fb_base_source`).
+   * `manual` = door het bureau gecorrigeerd; de werklijst toont dat.
+   */
+  fb_base_source?: "purchase_invoice" | "manual" | null;
+  /**
    * Per component uitgesplitste commissie (logies: kamer + extra's), elk met het
    * btw-tarief en percentage dat bij dat component hoort. Is dit gezet, dan is het
    * leidend boven `quoted_price × commission_percentage`.
@@ -256,6 +261,8 @@ export interface ReconRow {
   commissionComponents: LodgingCommissionComponent[] | null;
   /** True als niet alle componenten hetzelfde percentage hebben. */
   hasMixedRates: boolean;
+  /** Logies: herkomst van de f&b-grondslag; null als er geen aparte f&b-grondslag is. */
+  fbBaseSource: "purchase_invoice" | "manual" | null;
   /** De partner meldt: niet geleverd. */
   partnerDismissed?: boolean;
   /** Staat op een nog niet verstuurde commissiefactuur (concept of definitief). */
@@ -907,6 +914,7 @@ export function buildReconciliationRows(input: BuildReconInput): ReconRow[] {
       hasMixedRates: components
         ? new Set(components.map((c) => c.commissionPct)).size > 1
         : false,
+      fbBaseSource: item.fb_base_source ?? null,
       partnerDismissed: item.partner_dismissed === true,
       inDraft: item.in_commission_draft === true,
       purchaseInvoices: activeInvoices.map((e) => ({
@@ -1007,6 +1015,7 @@ export function buildReconciliationRows(input: BuildReconInput): ReconRow[] {
       ageDays: daysSince(inv.invoice_date ?? inv.created_at ?? null, now),
       commissionComponents: null,
       hasMixedRates: false,
+      fbBaseSource: null,
       inDraft: inv.in_commission_draft === true,
       purchaseInvoices: [{
         id: inv.id,

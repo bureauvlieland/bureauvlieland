@@ -44,7 +44,9 @@ export function amountExclVat(input: LodgingAmountLike): number {
 
 export interface LodgingExtraInput extends LodgingAmountLike {
   label?: string | null;
-  /** Percentage dat bij déze extra hoort; leeg → het extra's-tarief van de partner. */
+  /** `fb`, `facilities`, `transport` of `other`; `fb` rekent tegen het f&b-percentage. */
+  category?: string | null;
+  /** Percentage dat bij déze extra hoort; leeg → het tarief van de categorie. */
   commissionPercentage?: number | string | null;
 }
 
@@ -54,12 +56,20 @@ export interface LodgingCommissionInput {
   extras?: LodgingExtraInput[];
   /** Percentage over de kamerprijs. */
   lodgingRate: number;
-  /** Percentage over extra's zonder eigen percentage. */
+  /** Percentage over extra's zonder eigen percentage (faciliteiten, vervoer, overig). */
   extrasRate: number;
+  /** Percentage over eten en drinken; leeg → `extrasRate`. */
+  fbRate?: number | null;
+  /**
+   * F&b-grondslag ex btw uit de definitieve rekening van de partner
+   * (`accommodation_quotes.fb_base_excl_vat`). Gevuld: één component "F&b" tegen
+   * `fbRate`, en de losse f&b-extra's tellen niet meer mee (anders dubbel).
+   */
+  fbBaseExclVat?: number | string | null;
 }
 
 export interface LodgingCommissionComponent {
-  kind: "room" | "extra";
+  kind: "room" | "fb" | "extra";
   label: string;
   baseExclVat: number;
   commissionPct: number;
@@ -93,6 +103,10 @@ export function calculateLodgingCommission(
 ): LodgingCommissionResult {
   const lodgingRate = Number(input.lodgingRate) || 0;
   const extrasRate = Number(input.extrasRate) || 0;
+  const fbRate = input.fbRate == null ? extrasRate : Number(input.fbRate) || 0;
+  const fbBase = input.fbBaseExclVat == null || input.fbBaseExclVat === ""
+    ? null
+    : round2(Number(input.fbBaseExclVat) || 0);
 
   const components: LodgingCommissionComponent[] = [];
 
@@ -107,15 +121,30 @@ export function calculateLodgingCommission(
     });
   }
 
+  // F&b uit de partnerfactuur: één component, de losse f&b-extra's vervallen.
+  if (fbBase !== null) {
+    if (fbBase !== 0) {
+      components.push({
+        kind: "fb",
+        label: "F&b",
+        baseExclVat: fbBase,
+        commissionPct: fbRate,
+        commissionAmount: round2((fbBase * fbRate) / 100),
+      });
+    }
+  }
+
   for (const extra of input.extras ?? []) {
+    const isFb = extra.category === "fb";
+    if (isFb && fbBase !== null) continue;
     const base = round2(amountExclVat(extra));
     if (base === 0) continue;
     const pct = extra.commissionPercentage == null
-      ? extrasRate
+      ? (isFb ? fbRate : extrasRate)
       : Number(extra.commissionPercentage) || 0;
     components.push({
-      kind: "extra",
-      label: extra.label || "Extra",
+      kind: isFb ? "fb" : "extra",
+      label: extra.label || (isFb ? "F&b" : "Extra"),
       baseExclVat: base,
       commissionPct: pct,
       commissionAmount: round2((base * pct) / 100),

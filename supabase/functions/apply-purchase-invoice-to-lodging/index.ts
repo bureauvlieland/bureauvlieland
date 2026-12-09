@@ -2,10 +2,13 @@
 // - Kamer-regels (target=room) → overschrijven accommodation_quotes.price_total
 //   (oorspronkelijke prijs als snapshot naar accommodation_quote_history)
 // - Extra-regels (target=extra) → één accommodation_quote_extras-rij per regel
-//   met juist commission_percentage (extras-commissie van de partner)
+//   met het percentage van de categorie: f&b tegen het f&b-percentage, de rest
+//   tegen het extra's-percentage van de partner (fase 3 partnerafspraken)
+// - De som van de f&b-regels ex btw wordt de f&b-grondslag van de offerte
+//   (fb_base_excl_vat, bron purchase_invoice); een handmatige correctie blijft staan
 // - Toeristenbelasting/exclude → genegeerd (toeristenbelasting zit al in onze verkoopfactuur)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { getCommissionRate } from "../_shared/commissionRates.ts";
+import { commissionKindForExtra, getCommissionRate } from "../_shared/commissionRates.ts";
 import { loadCommissionDefaults } from "../_shared/commissionDefaultsLoader.ts";
 
 const corsHeaders = {
@@ -69,23 +72,27 @@ Deno.serve(async (req) => {
     // Haal de quote + partner op
     const { data: quote, error: qErr } = await supabase
       .from("accommodation_quotes")
-      .select("id, request_id, price_total, vat_rate, price_includes_vat, room_configuration, includes, conditions, description, accommodation_name, purchase_room_cost_incl_vat, selected_at, created_at")
+      .select("id, request_id, price_total, vat_rate, price_includes_vat, room_configuration, includes, conditions, description, accommodation_name, purchase_room_cost_incl_vat, selected_at, created_at, fb_base_source")
       .eq("id", payload.quote_id)
       .maybeSingle();
     if (qErr || !quote) return jsonResp({ error: "Quote niet gevonden" }, 404);
 
     const { data: partner } = await supabase
       .from("partners")
-      .select("id, name, commission_percentage, accommodation_commission_percentage, extras_commission_percentage")
+      .select("id, name, commission_percentage, accommodation_commission_percentage, extras_commission_percentage, fb_commission_percentage")
       .eq("id", payload.partner_id)
       .maybeSingle();
 
     // Extra's: eigen percentage, anders logiespercentage, anders de standaard
     // op de boekingsdatum van de offerte (commission_defaults, fase 5).
-    const extrasRate = getCommissionRate(partner, "extras", {
+    const rateCtx = {
       defaults: await loadCommissionDefaults(supabase),
       bookingDate: quote.selected_at ?? quote.created_at ?? null,
-    });
+    };
+    const extrasRate = getCommissionRate(partner, "extras", rateCtx);
+    const fbRate = getCommissionRate(partner, "fb", rateCtx);
+    const rateForCategory = (category: string | null | undefined) =>
+      commissionKindForExtra(category) === "fb" ? fbRate : extrasRate;
 
     const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -163,7 +170,7 @@ Deno.serve(async (req) => {
         pricing_type: "fixed",
         price_includes_vat: true,
         vat_rate: Number(e.vat_rate || 9),
-        commission_percentage: extrasRate,
+        commission_percentage: rateForCategory(e.category),
         source: "purchase_invoice",
         source_invoice_id: payload.purchase_invoice_id,
         notes: `Bron: inkoopfactuur ${payload.invoice_number || ""}`.trim(),
@@ -174,6 +181,31 @@ Deno.serve(async (req) => {
         .select();
       if (exErr) return jsonResp({ error: `Insert extras: ${exErr.message}` }, 500);
       insertedExtras.push(...(ins || []));
+    }
+
+    // --- F&b-grondslag: som van alle f&b-regels uit partnerfacturen op deze offerte ---
+    // Een handmatige correctie door het bureau blijft staan.
+    let fbBaseExclVat: number | null = null;
+    if (quote.fb_base_source !== "manual") {
+      const { data: fbExtras } = await supabase
+        .from("accommodation_quote_extras")
+        .select("unit_price, quantity, pricing_type, vat_rate, price_includes_vat")
+        .eq("quote_id", quote.id)
+        .eq("source", "purchase_invoice")
+        .eq("category", "fb");
+      if (fbExtras && fbExtras.length > 0) {
+        fbBaseExclVat = round2(fbExtras.reduce((sum, e) => {
+          const unit = Number(e.unit_price) || 0;
+          const amount = e.pricing_type === "fixed" ? unit : unit * (Number(e.quantity) || 0);
+          const rate = e.vat_rate == null ? 9 : Number(e.vat_rate) || 0;
+          return sum + (e.price_includes_vat === false ? amount : amount / (1 + rate / 100));
+        }, 0));
+        const { error: fbErr } = await supabase
+          .from("accommodation_quotes")
+          .update({ fb_base_excl_vat: fbBaseExclVat, fb_base_source: "purchase_invoice", fb_base_note: null, updated_at: new Date().toISOString() })
+          .eq("id", quote.id);
+        if (fbErr) return jsonResp({ error: `F&b-grondslag: ${fbErr.message}` }, 500);
+      }
     }
 
     // --- Koppeling vastleggen op de logies-offerte ---
@@ -198,7 +230,8 @@ Deno.serve(async (req) => {
     if (quote.request_id) {
       const summary: string[] = [];
       if (newRoomTotalIncl != null) summary.push(`Kamer overschreven naar €${newRoomTotalIncl.toFixed(2)}`);
-      if (insertedExtras.length > 0) summary.push(`${insertedExtras.length} extra(s) toegevoegd (commissie ${extrasRate}%)`);
+      if (insertedExtras.length > 0) summary.push(`${insertedExtras.length} extra(s) toegevoegd (commissie f&b ${fbRate}%, overig ${extrasRate}%)`);
+      if (fbBaseExclVat != null) summary.push(`F&b-grondslag €${fbBaseExclVat.toFixed(2)} ex btw uit de partnerfactuur`);
       if (payload.tourist_tax_total_excluded && payload.tourist_tax_total_excluded > 0) {
         summary.push(`Toeristenbelasting €${payload.tourist_tax_total_excluded.toFixed(2)} uitgesloten (zit al in verkoopfactuur)`);
       }
@@ -226,6 +259,8 @@ Deno.serve(async (req) => {
       room_total_incl: newRoomTotalIncl,
       extras_inserted: insertedExtras.length,
       extras_commission_percentage: extrasRate,
+      fb_commission_percentage: fbRate,
+      fb_base_excl_vat: fbBaseExclVat,
     });
   } catch (err) {
     console.error("apply-purchase-invoice-to-lodging error:", err);

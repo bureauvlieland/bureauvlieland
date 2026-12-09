@@ -29,6 +29,7 @@ const row = (overrides: Partial<ReconRow> = {}): ReconRow => ({
   bookingDate: null,
   ratePeriodFrom: null,
   newRate: false,
+  fbBaseSource: null,
   commissionAtRisk: 100,
   salesCommission: 100,
   purchaseCommission: null,

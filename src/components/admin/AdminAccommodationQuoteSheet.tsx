@@ -67,6 +67,9 @@ interface QuoteData {
   commission_percentage: number | null;
   commission_amount: number | null;
   commission_status: string | null;
+  fb_base_excl_vat?: number | null;
+  fb_base_source?: string | null;
+  fb_base_note?: string | null;
   forwarded_at: string | null;
   partner?: { id: string; name: string; email: string; gallery_images?: { url: string; alt?: string }[]; about_text?: string; highlight_features?: string[] } | null;
 }
@@ -155,6 +158,39 @@ export function AdminAccommodationQuoteSheet({
   const [boardType, setBoardType] = useState<string>("");
   const [boardNotes, setBoardNotes] = useState<string>("");
   const [savingBoard, setSavingBoard] = useState(false);
+  // F&b-grondslag uit de partnerfactuur (fase 3): tonen, en corrigeren met reden.
+  const [fbEdit, setFbEdit] = useState(false);
+  const [fbValue, setFbValue] = useState("");
+  const [fbNote, setFbNote] = useState("");
+  const [savingFb, setSavingFb] = useState(false);
+
+  const saveFbBase = async () => {
+    if (!quote) return;
+    const n = Number(fbValue.replace(",", "."));
+    if (fbValue.trim() === "" || !Number.isFinite(n) || n < 0) {
+      toast.error("Vul een bedrag ex btw in (0 of hoger).");
+      return;
+    }
+    if (!fbNote.trim()) {
+      toast.error("Een correctie heeft een reden nodig.");
+      return;
+    }
+    setSavingFb(true);
+    const { error } = await supabase
+      .from("accommodation_quotes")
+      .update({ fb_base_excl_vat: Math.round(n * 100) / 100, fb_base_source: "manual", fb_base_note: fbNote.trim() })
+      .eq("id", quote.id);
+    setSavingFb(false);
+    if (error) {
+      reportError(error, { source: "AdminAccommodationQuoteSheet.saveFbBase" });
+      toast.error("F&b-grondslag niet opgeslagen", { description: error.message });
+      return;
+    }
+    toast.success("F&b-grondslag gecorrigeerd");
+    setFbEdit(false);
+    await queryClient.invalidateQueries({ queryKey: ["accommodation-quotes"] });
+    await queryClient.invalidateQueries({ queryKey: ["commission-worklist"] });
+  };
 
   useEffect(() => {
     setBoardType(quote?.board_type ?? "");
@@ -483,6 +519,63 @@ export function AdminAccommodationQuoteSheet({
               </div>
             )}
           </div>
+
+          {/* Admin-only: F&b-grondslag uit de partnerfactuur (fase 3) */}
+          {(quote.fb_base_excl_vat != null || fbEdit) && (
+            <>
+              <Separator />
+              <div className="p-3 bg-muted/40 border rounded-lg space-y-2">
+                <h4 className="text-sm font-semibold">F&amp;b volgens partnerfactuur (ex btw)</h4>
+                {!fbEdit ? (
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <div>
+                      <p className="font-medium">€{(quote.fb_base_excl_vat ?? 0).toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {quote.fb_base_source === "manual"
+                          ? `Handmatig gecorrigeerd${quote.fb_base_note ? `: ${quote.fb_base_note}` : ""}`
+                          : "Som van de f&b-regels van de toegepaste inkoopfactuur. De f&b-extra's van de offerte tellen niet meer apart mee."}
+                      </p>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={() => { setFbValue(String(quote.fb_base_excl_vat ?? "")); setFbNote(quote.fb_base_note ?? ""); setFbEdit(true); }}>
+                      Corrigeren
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm">€</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={0.01}
+                        value={fbValue}
+                        onChange={(e) => setFbValue(e.target.value)}
+                        className="h-8 w-32 rounded-md border bg-background px-2 text-sm"
+                        aria-label="F&b-grondslag ex btw"
+                      />
+                      <span className="text-xs text-muted-foreground">ex btw</span>
+                    </div>
+                    <Textarea value={fbNote} onChange={(e) => setFbNote(e.target.value)} rows={2} placeholder="Reden van de correctie (verplicht)" />
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={saveFbBase} disabled={savingFb}>
+                        {savingFb ? "Opslaan..." : "Opslaan als handmatig"}
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setFbEdit(false)} disabled={savingFb}>
+                        Annuleren
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+          {quote.fb_base_excl_vat == null && !fbEdit && (quote.invoiced_number || quote.commission_amount != null) && (
+            <div className="px-1">
+              <Button size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => { setFbValue(""); setFbNote(""); setFbEdit(true); }}>
+                F&amp;b-grondslag handmatig vastleggen
+              </Button>
+            </div>
+          )}
 
           {/* Admin-only: Commission info */}
           {(quote.commission_percentage != null || quote.commission_amount != null) && (

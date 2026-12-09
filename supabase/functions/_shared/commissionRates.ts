@@ -8,6 +8,7 @@
  * - 'activity' → `partner.commission_percentage`
  * - 'lodging'  → `partner.accommodation_commission_percentage`
  * - 'extras'   → `partner.extras_commission_percentage` ?? accommodation
+ * - 'fb'       → `partner.fb_commission_percentage` ?? extras ?? accommodation
  *
  * Een leeg profielveld betekent "volg de standaard". Die standaard komt uit
  * `commission_defaults` (`commissionDefaults.ts`) en hangt af van de
@@ -25,12 +26,21 @@ import {
   type CommissionDefaults,
 } from "./commissionDefaults.ts";
 
-export type CommissionKind = "activity" | "lodging" | "extras";
+export type CommissionKind = "activity" | "lodging" | "extras" | "fb";
+
+/** Categorie van een logies-extra; `fb` heeft een eigen percentage (fase 3). */
+export type LodgingExtraCategory = "fb" | "facilities" | "transport" | "other";
+
+/** Welke soort percentage hoort bij een extra van deze categorie? */
+export function commissionKindForExtra(category: string | null | undefined): CommissionKind {
+  return category === "fb" ? "fb" : "extras";
+}
 
 export interface CommissionPartner {
   commission_percentage?: number | null;
   accommodation_commission_percentage?: number | null;
   extras_commission_percentage?: number | null;
+  fb_commission_percentage?: number | null;
 }
 
 /** Waar het percentage vandaan komt. */
@@ -65,6 +75,7 @@ function profileRate(partner: CommissionPartner | null | undefined, kind: Commis
   if (kind === "lodging") {
     return partner.accommodation_commission_percentage == null ? null : Number(partner.accommodation_commission_percentage);
   }
+  if (kind === "fb" && partner.fb_commission_percentage != null) return Number(partner.fb_commission_percentage);
   if (partner.extras_commission_percentage != null) return Number(partner.extras_commission_percentage);
   if (partner.accommodation_commission_percentage != null) return Number(partner.accommodation_commission_percentage);
   return null;
@@ -81,9 +92,9 @@ export function resolveCommissionRate(
   if (!ctx) return { rate: DEFAULT_RATE, source: "default", period: null };
   const defaults = ctx.defaults && ctx.defaults.length > 0 ? ctx.defaults : LEGACY_COMMISSION_DEFAULTS;
   const period = commissionPeriodFor(defaults, toDateOnly(ctx.bookingDate ?? null), vandaag(ctx));
-  // Extra's zonder eigen percentage volgen het logiespercentage, ook in de
-  // standaard; het f&b-percentage gaat pas gelden met fase 3.
-  const rate = kind === "activity" ? period.activity : period.lodging;
+  // Standaard per soort: f&b heeft een eigen percentage; overige extra's
+  // volgen het logiespercentage.
+  const rate = kind === "activity" ? period.activity : kind === "fb" ? period.fb : period.lodging;
   return { rate, source: "default", period };
 }
 

@@ -132,6 +132,7 @@ export async function loadReconciliationInputs(
         "commission_percentage, commission_status, invoiced_number, invoiced_amount, status, " +
         "purchase_invoice_id, commission_invoice_id, invoiced_billed_to, selected_at, created_at, " +
         "commission_exempt, commission_exempt_reason, commission_exempt_at, " +
+        "fb_base_excl_vat, fb_base_source, " +
         "accommodation_requests!inner(id, reference_number, customer_name, customer_company, " +
         "arrival_date, departure_date, completion_status, completed_at, linked_program_id, created_at)",
 
@@ -299,6 +300,7 @@ export async function loadReconciliationInputs(
       const list = extrasByQuote.get(extra.quote_id) ?? [];
       list.push({
         label: extra.name ?? extra.category ?? "Extra",
+        category: extra.category,
         amount,
         vatRate: extra.vat_rate,
         priceIncludesVat: extra.price_includes_vat,
@@ -345,7 +347,7 @@ export async function loadReconciliationInputs(
       .from("partners")
       .select(
         "id, name, commission_percentage, accommodation_commission_percentage, " +
-          "extras_commission_percentage, pays_by_direct_debit",
+          "extras_commission_percentage, fb_commission_percentage, pays_by_direct_debit",
       ),
   ]);
 
@@ -450,18 +452,26 @@ export async function loadReconciliationInputs(
     const resolvedLodging = resolveCommissionRate(partner, "lodging", rateCtx);
     const lodgingRate = q.commission_percentage ?? resolvedLodging.rate;
     const extrasRate = getCommissionRate(partner, "extras", rateCtx);
+    const fbRate = getCommissionRate(partner, "fb", rateCtx);
+    // F&b uit de definitieve rekening van de partner (fase 3): als die som er
+    // is, vervangt hij de losse f&b-extra's van de offerte.
+    const fbBase = q.fb_base_excl_vat == null ? null : Number(q.fb_base_excl_vat);
     const calculation = calculateLodgingCommission({
       room: { amount: q.price_total, vatRate: q.vat_rate, priceIncludesVat: q.price_includes_vat, label: q.accommodation_name },
       extras: extrasByQuote.get(q.id) ?? [],
       lodgingRate,
       extrasRate,
+      fbRate,
+      fbBaseExclVat: fbBase,
     });
     return {
       id: q.id,
       request_id: request?.id ?? q.request_id ?? null,
       provider_id: q.partner_id,
       block_name: q.accommodation_name,
-      quoted_price: totalExcl,
+      // Met componenten is de grondslag de som van de componenten (de f&b-grondslag
+      // uit de partnerfactuur vervangt dan de f&b-extra's van de offerte).
+      quoted_price: calculation.components.length > 0 ? calculation.baseExclVat : totalExcl,
       vat_rate: 0,
       commission_percentage: q.commission_percentage,
       commission_status: q.commission_status,
@@ -487,6 +497,7 @@ export async function loadReconciliationInputs(
       // Kamer en extra's vallen onder één percentage. Wijkt het extra's-tarief
       // van deze partner daarvan af, dan moet de admin de regel nalopen.
       extras_rate_mismatch: quotesWithExtras.has(q.id) && extrasRate !== lodgingRate,
+      fb_base_source: q.fb_base_source === "manual" || q.fb_base_source === "purchase_invoice" ? q.fb_base_source : null,
     } satisfies ReconItemInput;
   });
 

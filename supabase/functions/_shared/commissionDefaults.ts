@@ -20,7 +20,7 @@ export interface CommissionDefaultPeriod {
   activity: number;
   /** Percentage over de kamerprijs. */
   lodging: number;
-  /** Percentage over f&b; telt pas mee als fase 3 is gebouwd. Tot die tijd volgen extra's het logiespercentage. */
+  /** Percentage over eten en drinken bij logies. Overige extra's volgen het logiespercentage. */
   fb: number;
 }
 

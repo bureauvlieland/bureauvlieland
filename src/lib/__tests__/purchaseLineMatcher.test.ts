@@ -185,6 +185,11 @@ describe("categorie van een logies-extra", () => {
     const { lodgingExtraCategory } = await import("@/lib/purchaseLineMatcher");
     expect(lodgingExtraCategory("Ontbijtbuffet 40 personen")).toBe("fb");
     expect(lodgingExtraCategory("Zaalhuur vergaderruimte")).toBe("facilities");
+    expect(lodgingExtraCategory("Consumpties bar 12 personen")).toBe("fb");
+    expect(lodgingExtraCategory("Arrangement Zeezicht")).toBe("fb");
+    expect(lodgingExtraCategory("Verplichte afname 3-gangen")).toBe("fb");
+    expect(lodgingExtraCategory("Overig", "Eten en drinken 21%")).toBe("fb");
+    expect(lodgingExtraCategory("Zaalhuur", "Food & beverage")).toBe("fb");
     expect(lodgingExtraCategory("Transfer naar de haven")).toBe("transport");
     expect(lodgingExtraCategory("Servicekosten")).toBe("other");
   });

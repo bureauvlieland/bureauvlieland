@@ -80,6 +80,7 @@ interface Partner {
   commission_percentage: number | null;
   accommodation_commission_percentage: number | null;
   extras_commission_percentage: number | null;
+  fb_commission_percentage?: number | null;
   auth_user_id: string | null;
   partner_token: string;
   created_at: string;
@@ -118,7 +119,7 @@ function OnboardingBadge({ status }: { status: "not_invited" | "pending" | "acti
 export const AdminPartnersContent = () => {
   const { getDefaultCommissionRate } = useAppSettings();
   /** Eigen percentage, of de standaard van vandaag met een sterretje. */
-  const pctLabel = (value: number | null | undefined, kind: "activity" | "lodging") =>
+  const pctLabel = (value: number | null | undefined, kind: "activity" | "lodging" | "fb") =>
     value != null ? `${value}%` : `${getDefaultCommissionRate(kind)}%*`;
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -591,9 +592,9 @@ export const AdminPartnersContent = () => {
                     <TableCell>
                       <div className="text-sm">
                         <span className="font-medium">
-                          {pctLabel(partner.commission_percentage, "activity")} / {pctLabel(partner.accommodation_commission_percentage, "lodging")} / {pctLabel(partner.extras_commission_percentage ?? partner.accommodation_commission_percentage, "lodging")}
+                          {pctLabel(partner.commission_percentage, "activity")} / {pctLabel(partner.accommodation_commission_percentage, "lodging")} / {pctLabel(partner.fb_commission_percentage ?? partner.extras_commission_percentage ?? partner.accommodation_commission_percentage, "fb")} / {pctLabel(partner.extras_commission_percentage ?? partner.accommodation_commission_percentage, "lodging")}
                         </span>
-                        <p className="text-xs text-muted-foreground">act. / logies / extras (* = standaard)</p>
+                        <p className="text-xs text-muted-foreground">act. / logies / f&b / extras (* = standaard)</p>
                       </div>
                     </TableCell>
                     <TableCell>
