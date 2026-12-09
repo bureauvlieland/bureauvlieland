@@ -2,7 +2,7 @@
 
 Status: onderzoek en plan 9 december 2026; de twee conceptafspraken staan in
 migratie `20261209120000_partnerafspraken-commissie.sql` (versie 1, ingang
-1 januari 2027, status concept). Fase 1 en 2 gebouwd op 9 december (zie
+1 januari 2027, status concept). Fase 1, 2 en 5 gebouwd op 9 december (zie
 Voortgang). Publiceren blijft handwerk in Systeem, Partnerafspraken.
 
 ## Voortgang
@@ -40,6 +40,46 @@ mail, een gepubliceerde versie heeft de knop "Partners mailen" (of "Nog
 niet gemailde partners mailen"), en onder de status staat hoeveel partners
 de mail kregen (`usePartnerAgreementMailSummaries`, `agreementMailSummaries`
 met test). Niet gebouwd: de herinnering na 14 dagen.
+
+**Fase 5 (9 december 2026).** Migratie
+`20261211100000_commissie-standaardpercentages.sql`: één instelling
+`commission_defaults` (categorie Commissies, openbaar) met periodes
+`[{from, activity, lodging, fb}]`: vanaf 2000 overal 10, vanaf 1 januari
+2027 20 / 15 / 8. De twee dode instellingen zijn verwijderd. Het profielveld
+`commission_percentage` mag leeg zijn (geen NOT NULL en geen kolomstandaard
+meer, ook niet op `accommodation_commission_percentage`); leeg betekent
+"volg de standaard". Partners op 10 zijn naar leeg gezet; actieve partners
+op 15 (de oude kolomstandaard) krijgen een todo `commission_rate_review`.
+`sync_item_invoice_fields` zet het percentage niet meer op 0 als profiel en
+onderdeel leeg zijn: het onderdeel blijft `pending` zonder bedrag en de
+rekenmodule rekent met de standaard. Logica in
+`_shared/commissionDefaults.ts` (`parseCommissionDefaults`,
+`commissionPeriodFor`, `defaultCommissionRate`, `isLaterPeriod`; voor de
+peildatum geldt de laatste periode met ingangsdatum op of voor die dag) en
+`_shared/commissionRates.ts` (`resolveCommissionRate(partner, kind, {
+defaults, bookingDate })`: profiel eerst, dan de periode; zonder context de
+oude 10). De reconciliatie krijgt per onderdeel de boekingsdatum
+(`customer_approved_at`, anders `customer_accepted_at`), per logiesofferte
+`selected_at` anders de aanvraagdatum, en voor een losse inkoopfactuur de
+boekingsdatum van het project, anders de factuurdatum; elke regel draagt
+`rateSource`, `bookingDate`, `ratePeriodFrom` en `newRate`. Tests in
+`commissionDefaults.test.ts` en `commissionReconciliation.test.ts`
+("standaardpercentage op de boekingsdatum", met een geval over de
+jaargrens). Edge functions: `send-accommodation-quote-request` stempelt een
+leeg profiel als leeg in plaats van 10; `apply-purchase-invoice-to-lodging`,
+`register-partner-invoice` en `bulk-invite-partners` halen de terugval uit
+de instelling (`_shared/commissionDefaultsLoader.ts`); `get-partner-dashboard`
+geeft het effectieve percentage van vandaag terug met de bron. Schermen:
+Instellingen, Commissies toont `CommissionDefaultsEditor` (tabel met
+periodes, "geldt nu", toevoegen en verwijderen); het partnerprofiel in de
+admin laat de twee velden leeg als standaard en toont het percentage van
+vandaag als placeholder; de partnerlijst zet een sterretje achter een
+standaardpercentage; het Inkoopfacturen-overzicht rekent losse facturen met
+de instelling; de werklijst toont "Geboekt <datum>" met "standaardpercentage"
+en de pill "Nieuw tarief" op regels waarvoor een latere periode geldt; het
+portaal toont "(standaard)" bij Account en in de handleiding. Niet gebouwd:
+het f&b-percentage telt pas mee met fase 3 (extra's volgen tot die tijd het
+logiespercentage).
 
 ## Waarom
 
@@ -306,6 +346,8 @@ bewust afwijkend profiel te overschrijven.
 
 ## Fase 5: standaardpercentages met ingangsdatum
 
+Gebouwd op 9 december 2026, zie Voortgang. Het oorspronkelijke plan:
+
 De instellingen onder Commissies rekenen nu niet mee. Ze krijgen een
 ingangsdatum en worden de terugval in `getCommissionRate`, zodat boekingen
 van voor 1 januari 2027 het oude percentage houden.
@@ -351,8 +393,8 @@ van voor 1 januari 2027 het oude percentage houden.
 
 1. Fase 1 eerst: anders gelden de concepten voor alle partners (gebouwd).
 2. Fase 2 voor het publiceren van de twee afspraken (gebouwd).
-3. Fase 5 en 4 samen, voor 1 januari 2027: de standaard verandert op de
-   ingangsdatum, het akkoord wordt zichtbaar (twee dagen).
+3. Fase 5 (gebouwd) en 4, voor 1 januari 2027: de standaard verandert op de
+   ingangsdatum, het akkoord wordt zichtbaar.
 4. Fase 3 kan erna; tot die tijd werkt f&b via `extras_commission_percentage`
    en de extra-regels uit de offerte (twee dagen).
 

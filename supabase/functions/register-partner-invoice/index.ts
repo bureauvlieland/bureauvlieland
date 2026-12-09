@@ -13,6 +13,8 @@ import {
 import { extractMessageIds } from "../_shared/mailjet-send.ts";
 import { isValidBilledTo, normalizeBilledTo } from "../_shared/invoiceBilledTo.ts";
 import { parseVatRate, resolveVatRate } from "../_shared/vatRate.ts";
+import { getCommissionRate } from "../_shared/commissionRates.ts";
+import { loadCommissionDefaults } from "../_shared/commissionDefaultsLoader.ts";
 // Bedragen in taakteksten in Nederlandse notatie (€ 1.234,50).
 const formatEuroNL = (n: number) =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(Number.isFinite(n) ? n : 0);
@@ -217,7 +219,7 @@ Deno.serve(async (req) => {
     const itemIds = itemsList.map((x) => x.itemId);
     const { data: dbItems, error: itemsError } = await supabase
       .from("program_request_items")
-      .select("*, program_requests!inner(id, customer_name, customer_email, customer_company, selected_dates, invoicing_mode, reference_number, terms_accepted_at, completion_status)")
+      .select("*, program_requests!inner(id, customer_name, customer_email, customer_company, selected_dates, invoicing_mode, reference_number, terms_accepted_at, completion_status, created_at)")
       .in("id", itemIds)
       .eq("provider_id", partner.id);
 
@@ -252,16 +254,30 @@ Deno.serve(async (req) => {
     }
 
     const invoicingMode = project.invoicing_mode || "bureau_central";
-    // Partnerpercentage (nooit NaN bij een leeg veld). Een percentage dat al op
-    // het onderdeel staat is de afspraak voor dat onderdeel en gaat voor, net
-    // als in de databasetrigger sync_item_invoice_fields.
-    const commissionPercentage = Number(partner.commission_percentage) || 0;
-    const pctForItem = (it: { commission_percentage?: number | string | null }): number => {
+    // Partnerpercentage: het profiel gaat voor; een leeg veld volgt de standaard
+    // op de boekingsdatum van het onderdeel (klantakkoord, anders de aanvraag;
+    // commission_defaults, fase 5). Een percentage dat al op het onderdeel
+    // staat is de afspraak voor dat onderdeel en gaat voor, net als in de
+    // databasetrigger sync_item_invoice_fields.
+    const commissionDefaults = await loadCommissionDefaults(supabase);
+    const pctForItem = (it: {
+      commission_percentage?: number | string | null;
+      customer_approved_at?: string | null;
+      customer_accepted_at?: string | null;
+    } | undefined): number => {
       const own = it?.commission_percentage;
-      return own === null || own === undefined || own === "" || Number.isNaN(Number(own))
-        ? commissionPercentage
-        : Number(own);
+      if (own === null || own === undefined || own === "" || Number.isNaN(Number(own))) {
+        return getCommissionRate(partner, "activity", {
+          defaults: commissionDefaults,
+          bookingDate: it?.customer_approved_at ?? it?.customer_accepted_at ?? project.created_at ?? null,
+        });
+      }
+      return Number(own);
     };
+    const commissionPercentage = getCommissionRate(partner, "activity", {
+      defaults: commissionDefaults,
+      bookingDate: project.created_at ?? null,
+    });
 
     // Build allocations + totals. VAT rate comes per item from the client
     // (derived from the building block). Without it: the item's own rate.

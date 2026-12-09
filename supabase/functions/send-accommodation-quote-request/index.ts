@@ -226,7 +226,9 @@ export const handler = async (req: Request): Promise<Response> => {
             price_total: 0,
             valid_until: validUntilIso,
             status: "pending",
-            commission_percentage: partner?.accommodation_commission_percentage ?? 10,
+            // Leeg profielveld blijft leeg: de rekenmodule gebruikt dan de
+            // standaard op de boekingsdatum (commission_defaults, fase 5).
+            commission_percentage: partner?.accommodation_commission_percentage ?? null,
           });
 
         if (insertError) {

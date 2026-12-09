@@ -4,6 +4,8 @@ import { canPartnerInvoiceItem } from "../_shared/partnerInvoicing.ts";
 import { findItemsAlreadyInvoiced, type ItemInvoiceLink } from "../_shared/purchaseInvoiceDuplicateRules.ts";
 import { normalizeBilledTo } from "../_shared/invoiceBilledTo.ts";
 import { isPartnerDashboardItemVisible } from "../_shared/partnerDashboardItems.ts";
+import { resolveCommissionRate } from "../_shared/commissionRates.ts";
+import { loadCommissionDefaults } from "../_shared/commissionDefaultsLoader.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -621,6 +623,10 @@ Deno.serve(async (req) => {
       ),
     };
 
+    const commissionDefaults = await loadCommissionDefaults(supabase);
+    const activityRate = resolveCommissionRate(partner, "activity", { defaults: commissionDefaults });
+    const lodgingRate = resolveCommissionRate(partner, "lodging", { defaults: commissionDefaults });
+
     return new Response(
       JSON.stringify({
         partner: {
@@ -628,8 +634,13 @@ Deno.serve(async (req) => {
           name: partner.name,
           email: partner.email,
           partner_token: partner.partner_token,
-          commission_percentage: partner.commission_percentage,
-          accommodation_commission_percentage: partner.accommodation_commission_percentage,
+          // Effectieve percentages (vandaag): eigen profiel, anders de
+          // standaard uit commission_defaults (fase 5). De bron staat erbij
+          // zodat het portaal "standaard" kan tonen.
+          commission_percentage: activityRate.rate,
+          accommodation_commission_percentage: lodgingRate.rate,
+          commission_rate_source: activityRate.source,
+          accommodation_commission_rate_source: lodgingRate.source,
           partner_type: partnerType,
           accommodation_description: partner.accommodation_description,
         },

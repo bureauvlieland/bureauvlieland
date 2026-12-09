@@ -6,8 +6,9 @@ import {
   FALLBACK_SETTINGS, 
   getCoordinationFee as calcCoordinationFee,
   getVatRate as calcVatRate,
-  getCommissionRate as calcCommissionRate,
+  getDefaultCommissionRate as calcDefaultCommissionRate,
 } from "@/lib/appSettings";
+import { parseCommissionDefaults } from "@/lib/commissionDefaults";
 
 export function useAppSettings() {
   const queryClient = useQueryClient();
@@ -91,8 +92,12 @@ export function useAppSettings() {
     getVatRate: (type: "standard" | "accommodation") => 
       calcVatRate(type, mergedSettings),
     
-    getCommissionRate: (type: "partner" | "accommodation") => 
-      calcCommissionRate(type, mergedSettings),
+    /** Standaardpercentage op een peildatum; alleen voor partners zonder eigen percentage. */
+    getDefaultCommissionRate: (kind: "activity" | "lodging" | "fb", bookingDate?: string | null) =>
+      calcDefaultCommissionRate(kind, mergedSettings, bookingDate),
+
+    /** De periodes uit de instelling, gecontroleerd en gesorteerd. */
+    commissionDefaults: parseCommissionDefaults(mergedSettings.commission_defaults),
 
     // Fee tiers for display
     feeTiers: mergedSettings.coordination_fee_tiers as FeeTier[],

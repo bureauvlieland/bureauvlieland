@@ -2801,7 +2801,7 @@ export type Database = {
           bic: string | null
           booking_contact_name: string | null
           booking_contact_phone: string | null
-          commission_percentage: number
+          commission_percentage: number | null
           contact_email: string | null
           created_at: string
           email: string
@@ -2857,7 +2857,7 @@ export type Database = {
           bic?: string | null
           booking_contact_name?: string | null
           booking_contact_phone?: string | null
-          commission_percentage?: number
+          commission_percentage?: number | null
           contact_email?: string | null
           created_at?: string
           email: string
@@ -2913,7 +2913,7 @@ export type Database = {
           bic?: string | null
           booking_contact_name?: string | null
           booking_contact_phone?: string | null
-          commission_percentage?: number
+          commission_percentage?: number | null
           contact_email?: string | null
           created_at?: string
           email?: string

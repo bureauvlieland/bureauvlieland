@@ -33,6 +33,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import {
   ArrowLeft,
   Building2,
@@ -76,7 +77,7 @@ interface Partner {
   address_street: string | null;
   address_postal: string | null;
   address_city: string | null;
-  commission_percentage: number;
+  commission_percentage: number | null;
   is_active: boolean;
   is_public: boolean;
   auth_user_id: string | null;
@@ -147,6 +148,7 @@ const generatePartnerId = (name: string): string => {
 const AdminPartnerDetail = () => {
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { getDefaultCommissionRate } = useAppSettings();
   const isNew = id === "nieuw";
 
   const [partner, setPartner] = useState<Partner | null>(null);
@@ -164,11 +166,11 @@ const AdminPartnerDetail = () => {
     address_street: "",
     address_postal: "",
     address_city: "",
-    commission_percentage: 15,
+    commission_percentage: null as number | null,
     is_active: true,
     is_public: false,
     partner_type: "activity_provider",
-    accommodation_commission_percentage: 10,
+    accommodation_commission_percentage: null as number | null,
     extras_commission_percentage: null as number | null,
     map_tenant_slug: "",
     map_return_origin: "",
@@ -227,11 +229,11 @@ const AdminPartnerDetail = () => {
         address_street: data.address_street || "",
         address_postal: data.address_postal || "",
         address_city: data.address_city || "",
-        commission_percentage: data.commission_percentage,
+        commission_percentage: data.commission_percentage ?? null,
         is_active: data.is_active,
         is_public: (data as any).is_public ?? false,
         partner_type: data.partner_type || "activity_provider",
-        accommodation_commission_percentage: data.accommodation_commission_percentage ?? 10,
+        accommodation_commission_percentage: data.accommodation_commission_percentage ?? null,
         extras_commission_percentage: (data as any).extras_commission_percentage ?? null,
         map_tenant_slug: (data as any).map_tenant_slug || "",
         map_return_origin: (data as any).map_return_origin || "",
@@ -848,16 +850,18 @@ const AdminPartnerDetail = () => {
                         min={0}
                         max={100}
                         step={0.5}
-                        value={formData.commission_percentage}
+                        value={formData.commission_percentage ?? ""}
                         onChange={(e) =>
-                          handleChange("commission_percentage", parseFloat(e.target.value) || 0)
+                          handleChange("commission_percentage", e.target.value === "" ? null : parseFloat(e.target.value) || 0)
                         }
+                        placeholder={String(getDefaultCommissionRate("activity"))}
                         className="w-24"
                       />
                       <span className="text-slate-500">%</span>
                     </div>
                     <p className="text-xs text-slate-500">
-                      Dit percentage wordt in rekening gebracht over gefactureerde activiteiten
+                      Over de grondslag exclusief btw van gefactureerde activiteiten. Leeg = standaard
+                      ({getDefaultCommissionRate("activity")}% vandaag, per boekingsdatum uit de instellingen).
                     </p>
                   </div>
 
@@ -872,10 +876,11 @@ const AdminPartnerDetail = () => {
                           min={0}
                           max={100}
                           step={0.5}
-                          value={formData.accommodation_commission_percentage}
+                          value={formData.accommodation_commission_percentage ?? ""}
                           onChange={(e) =>
-                            handleChange("accommodation_commission_percentage", parseFloat(e.target.value) || 0)
+                            handleChange("accommodation_commission_percentage", e.target.value === "" ? null : parseFloat(e.target.value) || 0)
                           }
+                          placeholder={String(getDefaultCommissionRate("lodging"))}
                           className="w-24"
                         />
                         <span className="text-slate-500">%</span>
@@ -904,7 +909,7 @@ const AdminPartnerDetail = () => {
                               e.target.value === "" ? null : parseFloat(e.target.value) || 0,
                             )
                           }
-                          placeholder={String(formData.accommodation_commission_percentage ?? 10)}
+                          placeholder={String(formData.accommodation_commission_percentage ?? getDefaultCommissionRate("lodging"))}
                           className="w-24"
                         />
                         <span className="text-slate-500">%</span>

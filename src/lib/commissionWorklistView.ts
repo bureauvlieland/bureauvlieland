@@ -234,6 +234,12 @@ export interface WorklistPill {
   title?: string;
 }
 
+const formatIsoDate = (iso: string | null): string => {
+  if (!iso) return "onbekend";
+  const [y, m, d] = iso.slice(0, 10).split("-");
+  return y && m && d ? `${Number(d)}-${Number(m)}-${y}` : iso;
+};
+
 const formatEuro = (amount: number) =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(amount);
 
@@ -284,6 +290,13 @@ export function rowPills(row: ReconRow): WorklistPill[] {
       tone: "warning",
       label: "Niet gekoppeld",
       title: "Losse inkoopfactuur, nog niet aan een onderdeel of logies gekoppeld.",
+    });
+  }
+  if (row.newRate && !row.commissionExempt) {
+    pills.push({
+      tone: "info",
+      label: `Nieuw tarief ${row.commissionPercentage}%`,
+      title: `Standaardpercentage voor boekingen vanaf ${formatIsoDate(row.ratePeriodFrom)}; boekingsdatum ${formatIsoDate(row.bookingDate)}. Het partnerprofiel heeft geen eigen percentage.`,
     });
   }
   if (row.customerPaid) {

@@ -470,6 +470,12 @@ export function CommissionWorklist({ partnerId }: CommissionWorklistProps) {
                                     {row.invoiceDate && ` · ${formatDate(row.invoiceDate)}`}
                                   </span>
                                 )}
+                                {row.bookingDate && (
+                                  <span title={row.rateSource === "default" ? `Standaardpercentage van de periode vanaf ${row.ratePeriodFrom ? formatDate(row.ratePeriodFrom) : "begin"}` : "Percentage uit het partnerprofiel of het onderdeel"}>
+                                    Geboekt {formatDate(row.bookingDate)}
+                                    {row.rateSource === "default" ? " · standaardpercentage" : ""}
+                                  </span>
+                                )}
                                 {row.itemType === "purchase_invoice" && (
                                   <Link
                                     to={`/admin/inkoopfacturen?search=${encodeURIComponent(row.invoiceNumber ?? "")}`}

@@ -5,6 +5,8 @@
 //   met juist commission_percentage (extras-commissie van de partner)
 // - Toeristenbelasting/exclude → genegeerd (toeristenbelasting zit al in onze verkoopfactuur)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { getCommissionRate } from "../_shared/commissionRates.ts";
+import { loadCommissionDefaults } from "../_shared/commissionDefaultsLoader.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -67,7 +69,7 @@ Deno.serve(async (req) => {
     // Haal de quote + partner op
     const { data: quote, error: qErr } = await supabase
       .from("accommodation_quotes")
-      .select("id, request_id, price_total, vat_rate, price_includes_vat, room_configuration, includes, conditions, description, accommodation_name, purchase_room_cost_incl_vat")
+      .select("id, request_id, price_total, vat_rate, price_includes_vat, room_configuration, includes, conditions, description, accommodation_name, purchase_room_cost_incl_vat, selected_at, created_at")
       .eq("id", payload.quote_id)
       .maybeSingle();
     if (qErr || !quote) return jsonResp({ error: "Quote niet gevonden" }, 404);
@@ -78,11 +80,12 @@ Deno.serve(async (req) => {
       .eq("id", payload.partner_id)
       .maybeSingle();
 
-    const extrasRate = partner?.extras_commission_percentage != null
-      ? Number(partner.extras_commission_percentage)
-      : partner?.accommodation_commission_percentage != null
-        ? Number(partner.accommodation_commission_percentage)
-        : 10;
+    // Extra's: eigen percentage, anders logiespercentage, anders de standaard
+    // op de boekingsdatum van de offerte (commission_defaults, fase 5).
+    const extrasRate = getCommissionRate(partner, "extras", {
+      defaults: await loadCommissionDefaults(supabase),
+      bookingDate: quote.selected_at ?? quote.created_at ?? null,
+    });
 
     const round2 = (n: number) => Math.round(n * 100) / 100;
 
