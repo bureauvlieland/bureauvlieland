@@ -7,6 +7,7 @@ import { FactList, FormField, LoadingState, Notice } from "@/components/system";
 import { KeyRound, Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { PartnerTermsUpload } from "./PartnerTermsUpload";
 import { PartnerUnavailabilityManager } from "./PartnerUnavailabilityManager";
 import { SheetSection } from "./SheetSection";
@@ -30,7 +31,7 @@ interface PartnerDetails {
   address_street: string | null;
   address_postal: string | null;
   address_city: string | null;
-  commission_percentage: number;
+  commission_percentage: number | null;
   accommodation_commission_percentage: number | null;
   partner_type: string | null;
   terms_pdf_path: string | null;
@@ -60,6 +61,7 @@ const EMPTY_FORM = {
 
 export const PartnerSettingsForm = () => {
   const { toast } = useToast();
+  const { getDefaultCommissionRate } = useAppSettings();
   const [searchParams] = useSearchParams();
   const [partner, setPartner] = useState<PartnerDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -279,7 +281,14 @@ export const PartnerSettingsForm = () => {
       <FactList
         title="Commissie"
         summary="Neem contact op met Bureau Vlieland om een percentage aan te passen."
-        items={[...(isActivity ? [{ label: "Activiteiten", value: `${partner.commission_percentage}%` }] : []), ...(isAccommodation ? [{ label: "Logies", value: `${partner.accommodation_commission_percentage ?? 10}%` }] : [])]}
+        items={[
+          ...(isActivity
+            ? [{ label: "Activiteiten", value: partner.commission_percentage != null ? `${partner.commission_percentage}%` : `${getDefaultCommissionRate("activity")}% (standaard)` }]
+            : []),
+          ...(isAccommodation
+            ? [{ label: "Logies", value: partner.accommodation_commission_percentage != null ? `${partner.accommodation_commission_percentage}%` : `${getDefaultCommissionRate("lodging")}% (standaard)` }]
+            : []),
+        ]}
       />
 
       <PartnerTermsUpload partnerId={partner.id} termsPdfPath={partner.terms_pdf_path} termsUploadedAt={partner.terms_uploaded_at} usesDefaultTerms={partner.uses_default_terms ?? false} onUpdate={fetchPartner} />

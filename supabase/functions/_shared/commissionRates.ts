@@ -5,14 +5,26 @@
  * gegarandeerd hetzelfde percentage hanteren. Eerder stonden er losse terugvallen
  * van 10 % en 15 % verspreid door de code, waardoor de pro forma aan de partner
  * een ander bedrag noemde dan de werklijst van het bureau.
- * - 'activity' → `partner.commission_percentage` (default 10)
- * - 'lodging'  → `partner.accommodation_commission_percentage` ?? 10
- * - 'extras'   → `partner.extras_commission_percentage` ?? accommodation ?? 10
+ * - 'activity' → `partner.commission_percentage`
+ * - 'lodging'  → `partner.accommodation_commission_percentage`
+ * - 'extras'   → `partner.extras_commission_percentage` ?? accommodation
+ *
+ * Een leeg profielveld betekent "volg de standaard". Die standaard komt uit
+ * `commission_defaults` (`commissionDefaults.ts`) en hangt af van de
+ * boekingsdatum; zonder context geldt de oude standaard van 10 procent.
  *
  * Achtergrond: hotels rekenen vaak een ander percentage over extras (F&B,
  * faciliteiten) dan over kamerprijs. Bv. Badhotel Bruin = 10% kamer / 0% extras,
  * Zeezicht = 10% / 10%.
  */
+import {
+  commissionPeriodFor,
+  LEGACY_COMMISSION_DEFAULTS,
+  toDateOnly,
+  type CommissionDefaultPeriod,
+  type CommissionDefaults,
+} from "./commissionDefaults.ts";
+
 export type CommissionKind = "activity" | "lodging" | "extras";
 
 export interface CommissionPartner {
@@ -21,27 +33,66 @@ export interface CommissionPartner {
   extras_commission_percentage?: number | null;
 }
 
+/** Waar het percentage vandaan komt. */
+export type CommissionRateSource = "profile" | "default";
+
+export interface CommissionRateContext {
+  /** De periodes uit de instelling; leeg = de oude standaard van 10 procent. */
+  defaults?: CommissionDefaults | null;
+  /** Boekingsdatum van het onderdeel; leeg = vandaag. */
+  bookingDate?: string | Date | null;
+  /** Vandaag (ISO-datum); standaard de systeemdatum. */
+  today?: string | Date | null;
+}
+
+export interface ResolvedCommissionRate {
+  rate: number;
+  source: CommissionRateSource;
+  /** De periode waaruit de standaard komt; null als het profiel het percentage leverde. */
+  period: CommissionDefaultPeriod | null;
+}
+
 const DEFAULT_RATE = 10;
+
+const vandaag = (ctx?: CommissionRateContext): string =>
+  toDateOnly(ctx?.today ?? null) ?? new Date().toISOString().slice(0, 10);
+
+function profileRate(partner: CommissionPartner | null | undefined, kind: CommissionKind): number | null {
+  if (!partner) return null;
+  if (kind === "activity") {
+    return partner.commission_percentage == null ? null : Number(partner.commission_percentage);
+  }
+  if (kind === "lodging") {
+    return partner.accommodation_commission_percentage == null ? null : Number(partner.accommodation_commission_percentage);
+  }
+  if (partner.extras_commission_percentage != null) return Number(partner.extras_commission_percentage);
+  if (partner.accommodation_commission_percentage != null) return Number(partner.accommodation_commission_percentage);
+  return null;
+}
+
+/** Percentage met herkomst: profiel, of de standaard van de periode op de boekingsdatum. */
+export function resolveCommissionRate(
+  partner: CommissionPartner | null | undefined,
+  kind: CommissionKind,
+  ctx?: CommissionRateContext,
+): ResolvedCommissionRate {
+  const eigen = profileRate(partner, kind);
+  if (eigen !== null) return { rate: eigen, source: "profile", period: null };
+  if (!ctx) return { rate: DEFAULT_RATE, source: "default", period: null };
+  const defaults = ctx.defaults && ctx.defaults.length > 0 ? ctx.defaults : LEGACY_COMMISSION_DEFAULTS;
+  const period = commissionPeriodFor(defaults, toDateOnly(ctx.bookingDate ?? null), vandaag(ctx));
+  // Extra's zonder eigen percentage volgen het logiespercentage, ook in de
+  // standaard; het f&b-percentage gaat pas gelden met fase 3.
+  const rate = kind === "activity" ? period.activity : period.lodging;
+  return { rate, source: "default", period };
+}
 
 export function getCommissionRate(
   partner: CommissionPartner | null | undefined,
   kind: CommissionKind,
+  ctx?: CommissionRateContext,
 ): number {
-  if (!partner) return DEFAULT_RATE;
-  if (kind === "activity") {
-    return Number(partner.commission_percentage ?? DEFAULT_RATE);
-  }
-  if (kind === "lodging") {
-    return Number(partner.accommodation_commission_percentage ?? DEFAULT_RATE);
-  }
-  // extras
-  if (partner.extras_commission_percentage != null) {
-    return Number(partner.extras_commission_percentage);
-  }
-  if (partner.accommodation_commission_percentage != null) {
-    return Number(partner.accommodation_commission_percentage);
-  }
-  return DEFAULT_RATE;
+  return resolveCommissionRate(partner, kind, ctx).rate;
 }
 
 export const EXTRA_CATEGORY_LABELS: Record<string, string> = {

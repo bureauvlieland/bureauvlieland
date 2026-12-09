@@ -11,7 +11,8 @@
  * gebruikt kan worden en volledig te testen is.
  */
 
-import { getCommissionRate, type CommissionPartner } from "./commissionRates.ts";
+import { resolveCommissionRate, type CommissionPartner, type CommissionRateContext } from "./commissionRates.ts";
+import { isLaterPeriod, toDateOnly, type CommissionDefaults } from "./commissionDefaults.ts";
 import type { LodgingCommissionComponent } from "./lodgingCommission.ts";
 
 export type ReconStatus =
@@ -40,12 +41,20 @@ export interface ReconSettings {
   toleranceEur: number;
   /** Relatieve tolerantie in procenten. */
   tolerancePct: number;
+  /**
+   * Standaardpercentages met ingangsdatum (`commission_defaults`). Leeg of
+   * ontbrekend: de oude standaard van 10 procent.
+   */
+  commissionDefaults?: CommissionDefaults;
 }
 
 export const DEFAULT_RECON_SETTINGS: ReconSettings = {
   toleranceEur: 5,
   tolerancePct: 2,
 };
+
+/** Waar het percentage van een regel vandaan komt. */
+export type ReconRateSource = "item" | "profile" | "default";
 
 export interface ReconItemInput {
   id: string;
@@ -64,6 +73,15 @@ export interface ReconItemInput {
   block_type?: string | null;
   /** Datum waarop het onderdeel plaatsvond (yyyy-mm-dd). */
   execution_date?: string | null;
+  /**
+   * Boekingsdatum: klantakkoord op het onderdeel, anders de aanmaakdatum van
+   * de aanvraag (via het project). Bepaalt welke standaardperiode geldt.
+   */
+  booking_date?: string | null;
+  /** Bij logies: herkomst van het kamerpercentage, al bepaald door de dataloader. */
+  rate_source?: ReconRateSource | null;
+  /** Bij logies: ingangsdatum van de standaardperiode die het percentage leverde. */
+  rate_period_from?: string | null;
   /** Laatste dag van het onderdeel (logies: vertrekdatum), yyyy-mm-dd. */
   execution_end_date?: string | null;
   /** "activity" (programma-onderdeel) of "accommodation" (logies-offerte). */
@@ -143,6 +161,8 @@ export interface ReconInvoiceInput {
 
 export interface ReconProjectInput {
   id: string;
+  /** Aanmaakdatum van de aanvraag: de boekingsdatum als het onderdeel geen klantakkoord heeft. */
+  booking_date?: string | null;
   reference_number: string | null;
   customer_name: string | null;
   customer_company: string | null;
@@ -196,6 +216,14 @@ export interface ReconRow {
   /** purchase - sales (ex btw); positief = partner factureerde meer dan wij verkochten. */
   differenceExclVat: number | null;
   commissionPercentage: number;
+  /** Herkomst van het percentage: onderdeel, partnerprofiel of de standaard van de periode. */
+  rateSource: ReconRateSource;
+  /** Boekingsdatum waarop de standaardperiode is gekozen (null als onbekend). */
+  bookingDate: string | null;
+  /** Ingangsdatum van de standaardperiode die het percentage leverde; null bij onderdeel of profiel. */
+  ratePeriodFrom: string | null;
+  /** True als een latere standaardperiode geldt dan de eerste (het "nieuwe tarief"). */
+  newRate: boolean;
   /** Commissie die we mislopen/verwachten op basis van de beste beschikbare grondslag. */
   commissionAtRisk: number;
   /** Commissie op basis van onze verkoopwaarde (null als er geen verkoopwaarde is). */
@@ -643,6 +671,11 @@ export interface BuildReconInput {
 export function buildReconciliationRows(input: BuildReconInput): ReconRow[] {
   const settings = input.settings ?? DEFAULT_RECON_SETTINGS;
   const now = input.now ?? new Date();
+  const today = toDateOnly(now) ?? now.toISOString().slice(0, 10);
+  const defaults = settings.commissionDefaults ?? [];
+  const rateContext = (bookingDate: string | null): CommissionRateContext => ({ defaults, bookingDate, today });
+  const isNewRate = (periodFrom: string | null): boolean =>
+    periodFrom !== null && isLaterPeriod(defaults, { from: periodFrom, activity: 0, lodging: 0, fb: 0 });
 
   const partnerMap = new Map(input.partners.map((p) => [p.id, p]));
   const projectMap = new Map(input.projects.map((p) => [p.id, p]));
@@ -742,10 +775,21 @@ export function buildReconciliationRows(input: BuildReconInput): ReconRow[] {
     // Bij logies met componenten is het rijpercentage alleen ter weergave: het is
     // het percentage dat de som van de componenten oplevert over de som van de
     // grondslagen. Reken ermee via `salesCommission`, niet via dit getal.
+    const bookingDate = toDateOnly(item.booking_date ?? null) ?? toDateOnly(project?.booking_date ?? null);
+    const eigenPct = toNumber(item.commission_percentage);
+    const resolved = eigenPct === null && !hasComponents
+      ? resolveCommissionRate(partner, item.item_type === "accommodation" ? "lodging" : "activity", rateContext(bookingDate))
+      : null;
     const commissionPct = hasComponents
       ? (componentBase === 0 ? 0 : round2((componentCommission! / componentBase!) * 100))
-      : (toNumber(item.commission_percentage)
-        ?? getCommissionRate(partner, item.item_type === "accommodation" ? "lodging" : "activity"));
+      : (eigenPct ?? resolved!.rate);
+    // Herkomst: bij logies met componenten heeft de dataloader die al bepaald.
+    const rateSource: ReconRateSource = hasComponents
+      ? (item.rate_source ?? (eigenPct !== null ? "item" : "profile"))
+      : (eigenPct !== null ? "item" : resolved!.source);
+    const ratePeriodFrom = hasComponents
+      ? (item.rate_period_from ?? null)
+      : (resolved?.period?.from ?? null);
 
     const activeInvoices = (invoicesByItem.get(item.id) ?? []).filter((e) => e.inv.commission_exempt !== true);
     const purchaseExcl = activeInvoices.length > 0
@@ -831,6 +875,10 @@ export function buildReconciliationRows(input: BuildReconInput): ReconRow[] {
       purchaseExclVat: purchaseExcl,
       differenceExclVat: salesBase !== null && purchaseExcl !== null ? purchaseExcl - salesBase : null,
       commissionPercentage: commissionPct,
+      rateSource,
+      bookingDate,
+      ratePeriodFrom,
+      newRate: isNewRate(ratePeriodFrom),
       commissionAtRisk: exemptItem
         ? 0
         : (useComponentsForRisk ? componentCommission! : basisAmount * (commissionPct / 100)),
@@ -906,8 +954,11 @@ export function buildReconciliationRows(input: BuildReconInput): ReconRow[] {
     // het hele bedrag, zoals voorheen.
     const purchaseExcl = linked ? remainder : (allocatedExcl(inv) ?? toNumber(inv.amount_excl_vat));
     // Een losse inkoopfactuur hangt aan geen onderdeel, dus geldt het
-    // activiteitenpercentage van de partner.
-    const commissionPct = getCommissionRate(partner, "activity");
+    // activiteitenpercentage van de partner. Peildatum: de boekingsdatum van
+    // het project, anders de factuurdatum.
+    const invoiceBookingDate = toDateOnly(project?.booking_date ?? null) ?? toDateOnly(inv.invoice_date ?? null);
+    const invoiceRate = resolveCommissionRate(partner, "activity", rateContext(invoiceBookingDate));
+    const commissionPct = invoiceRate.rate;
     const exempt = inv.commission_exempt === true || COMMISSION_FREE_PARTNER_IDS.has(partnerId);
     const purchaseCommission = exempt ? 0 : (purchaseExcl ?? 0) * (commissionPct / 100);
 
@@ -934,6 +985,10 @@ export function buildReconciliationRows(input: BuildReconInput): ReconRow[] {
       purchaseExclVat: purchaseExcl,
       differenceExclVat: null,
       commissionPercentage: commissionPct,
+      rateSource: invoiceRate.source,
+      bookingDate: invoiceBookingDate,
+      ratePeriodFrom: invoiceRate.period?.from ?? null,
+      newRate: isNewRate(invoiceRate.period?.from ?? null),
       commissionAtRisk: exempt ? 0 : (purchaseExcl ?? 0) * (commissionPct / 100),
       salesCommission: null,
       purchaseCommission,

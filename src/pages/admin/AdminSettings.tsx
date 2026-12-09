@@ -24,6 +24,7 @@ import { SETTING_CATEGORIES } from "@/types/appSettings";
 import type { FeeTier, AppSetting, TodoAgeThresholdsConfig } from "@/types/appSettings";
 import { formatFeeTierRange } from "@/lib/appSettings";
 import { TodoThresholdsEditor } from "@/components/admin/TodoThresholdsEditor";
+import { CommissionDefaultsEditor } from "@/components/admin/CommissionDefaultsEditor";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { PricingStructurePanel } from "@/components/admin/PricingStructurePanel";
@@ -123,6 +124,19 @@ export default function AdminSettings() {
       return (
         <TodoThresholdsEditor
           value={cfg}
+          isSaving={updateSetting.isPending}
+          onSave={(next) => {
+            updateSetting.mutate({ id: setting.id, value: next });
+          }}
+        />
+      );
+    }
+
+    // Standaardcommissiepercentages per ingangsdatum: eigen editor
+    if (setting.id === "commission_defaults") {
+      return (
+        <CommissionDefaultsEditor
+          value={setting.value}
           isSaving={updateSetting.isPending}
           onSave={(next) => {
             updateSetting.mutate({ id: setting.id, value: next });
@@ -276,7 +290,7 @@ export default function AdminSettings() {
                     {categoryKey === "bureau" && "Bedrijfsgegevens die op facturen, e-mails en in juridische documenten verschijnen"}
                     {categoryKey === "pricing" && "Coördinatiefee staffel gebaseerd op groepsgrootte"}
                     {categoryKey === "vat" && "BTW tarieven voor verschillende diensten"}
-                    {categoryKey === "commission" && "Standaard commissie percentages voor partners"}
+                    {categoryKey === "commission" && "Standaardpercentages voor partners zonder eigen percentage in het profiel"}
                     {categoryKey === "reminders" && "Automatische herinnerings-e-mails instellen"}
                     {categoryKey === "system" && "Algemene systeeminstellingen"}
                   </CardDescription>
@@ -305,7 +319,7 @@ export default function AdminSettings() {
                           )}
                         </div>
                         {/* Boolean settings + todo thresholds use inline controls — no generic edit button */}
-                        {setting.value_type !== "boolean" && setting.id !== "todo_age_thresholds" && (
+                        {setting.value_type !== "boolean" && setting.id !== "todo_age_thresholds" && setting.id !== "commission_defaults" && (
                           <div className="flex gap-2">
                             {editingId === setting.id ? (
                               <>

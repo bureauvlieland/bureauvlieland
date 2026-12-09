@@ -15,7 +15,7 @@
  *    (`commissionReconciliation.ts`, "losse inkoopfacturen").
  */
 import { COMMISSION_FREE_PARTNER_IDS } from "../../supabase/functions/_shared/commissionReconciliation";
-import { getCommissionRate } from "../../supabase/functions/_shared/commissionRates";
+import { getCommissionRate, type CommissionRateContext } from "../../supabase/functions/_shared/commissionRates";
 
 export type CommissionStatus = "pending" | "invoiced" | "paid" | "exempt" | string;
 
@@ -27,6 +27,7 @@ interface CommissionCarrier {
 
 export interface CommissionSourceInvoice {
   partner_id?: string | null;
+  invoice_date?: string | null;
   amount_excl_vat?: number | null;
   supplier_commission_excl_vat?: number | null;
   commission_exempt?: boolean | null;
@@ -85,7 +86,11 @@ function looseInvoiceStatus(invoice: CommissionSourceInvoice): CommissionStatus 
   return "pending";
 }
 
-export function resolveInvoiceCommission(invoice: CommissionSourceInvoice): ResolvedCommission | null {
+/**
+ * @param rateCtx Standaardpercentages (commission_defaults). Zonder context geldt
+ *   voor een leeg profielveld de oude standaard van 10 procent.
+ */
+export function resolveInvoiceCommission(invoice: CommissionSourceInvoice, rateCtx?: CommissionRateContext): ResolvedCommission | null {
   const stamped = num(invoice.supplier_commission_excl_vat);
   const item = invoice.program_request_item;
   const allocationItems = uniqueAllocationItems(invoice);
@@ -119,7 +124,12 @@ export function resolveInvoiceCommission(invoice: CommissionSourceInvoice): Reso
     || (!!invoice.partner_id && COMMISSION_FREE_PARTNER_IDS.has(invoice.partner_id));
   if (exempt) return { amount: 0, status: "exempt" };
 
-  const pct = getCommissionRate(invoice.partner ?? null, "activity");
+  // Losse factuur: geen boekingsdatum bekend, de factuurdatum is de peildatum.
+  const pct = getCommissionRate(
+    invoice.partner ?? null,
+    "activity",
+    rateCtx ? { ...rateCtx, bookingDate: rateCtx.bookingDate ?? invoice.invoice_date ?? null } : undefined,
+  );
   const base = num(invoice.amount_excl_vat);
   const looseAmount = Number((base * pct / 100).toFixed(2));
   if (!looseAmount) return null;

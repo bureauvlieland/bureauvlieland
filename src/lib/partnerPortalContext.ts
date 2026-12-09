@@ -16,7 +16,8 @@ export interface PartnerInfo {
   /** Contactadres voor boekingen, als dat afwijkt van het accountadres. */
   contact_email?: string | null;
   partner_token: string;
-  commission_percentage: number;
+  /** Eigen percentage uit het profiel; leeg = standaard uit commission_defaults. */
+  commission_percentage: number | null;
   accommodation_commission_percentage?: number | null;
   partner_type: string | null;
   map_tenant_slug: string | null;

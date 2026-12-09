@@ -77,6 +77,7 @@ export type AutoTodoType =
   | "customer_terms_signed"
   | "wedding_referral_claim"
   | "partner_agreement_accepted"
+  | "commission_rate_review"
   // systeem
   | "system_cron_failure"
   | "email_webhook_silent"
@@ -357,6 +358,7 @@ export const autoTodoTypeConfig: Record<AutoTodoType, {
   customer_terms_signed: { label: "Klant getekend", color: "text-emerald-700", bgColor: "bg-emerald-100" },
   wedding_referral_claim: { label: "Doorverwijzing: al bekend", color: "text-emerald-700", bgColor: "bg-emerald-100" },
   partner_agreement_accepted: { label: "Partnerafspraak akkoord", color: "text-emerald-700", bgColor: "bg-emerald-100" },
+  commission_rate_review: { label: "Commissiepercentage nakijken", color: "text-amber-700", bgColor: "bg-amber-100" },
 
   // systeem
   system_cron_failure: { label: "Systeem: taak draait niet", color: "text-slate-700", bgColor: "bg-slate-100" },

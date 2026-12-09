@@ -1,5 +1,6 @@
 // Central business constants and settings utilities
 import type { FeeTier, AppSettingsMap, TodoAgeThreshold, TodoAgeThresholdsConfig } from "@/types/appSettings";
+import { LEGACY_COMMISSION_DEFAULTS, defaultCommissionRate, parseCommissionDefaults, type CommissionDefaultKind } from "@/lib/commissionDefaults";
 
 // ============================================
 // FALLBACK VALUES (used when DB is unavailable)
@@ -17,8 +18,7 @@ export const FALLBACK_SETTINGS: AppSettingsMap = {
   coordination_fee_tiers: FALLBACK_FEE_TIERS,
   default_vat_rate: 21,
   accommodation_vat_rate: 9,
-  default_partner_commission: 10,
-  default_accommodation_commission: 10,
+  commission_defaults: LEGACY_COMMISSION_DEFAULTS,
   request_expiry_days: 90,
   customer_portal_enabled: false,
   partner_invoice_registration_enabled: false,
@@ -128,16 +128,18 @@ export function getVatRate(
 }
 
 /**
- * Get commission rate for a given partner type
+ * Standaardcommissiepercentage voor een soort op een peildatum (boekingsdatum).
+ * Alleen voor partners zonder eigen percentage; het profiel gaat altijd voor
+ * (zie `_shared/commissionRates.ts`).
  */
-export function getCommissionRate(
-  type: "partner" | "accommodation",
-  settings?: Partial<AppSettingsMap>
+export function getDefaultCommissionRate(
+  kind: CommissionDefaultKind,
+  settings?: Partial<AppSettingsMap>,
+  bookingDate?: string | null,
+  today: string = new Date().toISOString().slice(0, 10),
 ): number {
-  if (type === "accommodation") {
-    return settings?.default_accommodation_commission ?? FALLBACK_SETTINGS.default_accommodation_commission;
-  }
-  return settings?.default_partner_commission ?? FALLBACK_SETTINGS.default_partner_commission;
+  const defaults = parseCommissionDefaults(settings?.commission_defaults ?? FALLBACK_SETTINGS.commission_defaults);
+  return defaultCommissionRate(defaults, kind, bookingDate ?? null, today);
 }
 
 /**

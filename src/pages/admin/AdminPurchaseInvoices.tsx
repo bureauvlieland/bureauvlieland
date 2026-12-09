@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePurchaseInvoices } from "@/hooks/usePurchaseInvoices";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -85,6 +86,7 @@ export default function AdminPurchaseInvoices() {
   const [distributeInvoice, setDistributeInvoice] = useState<PurchaseInvoiceWithRelations | null>(null);
 
 
+  const { commissionDefaults } = useAppSettings();
   const { invoices, isLoading, stats, markAsPaid, markAsForwarded, updateInvoice, deleteInvoice, getDownloadUrl } = usePurchaseInvoices({
     requestId: selectedRequestId !== "all" ? selectedRequestId : undefined,
     partnerId: selectedPartnerId !== "all" ? selectedPartnerId : undefined,
@@ -538,7 +540,7 @@ export default function AdminPurchaseInvoices() {
                       </TableCell>
                       <TableCell className="text-right">
                         {(() => {
-                          const resolved = resolveInvoiceCommission(invoice);
+                          const resolved = resolveInvoiceCommission(invoice, { defaults: commissionDefaults });
                           if (!resolved) {
                             return <span className="text-xs text-muted-foreground">—</span>;
                           }

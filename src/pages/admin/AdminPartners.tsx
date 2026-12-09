@@ -56,6 +56,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { logAdminActivity } from "@/lib/adminLogger";
 import { usePartnerUnavailability } from "@/hooks/usePartnerUnavailability";
 import { format } from "date-fns";
@@ -76,7 +77,7 @@ interface Partner {
   address_postal: string | null;
   address_city: string | null;
   is_active: boolean;
-  commission_percentage: number;
+  commission_percentage: number | null;
   accommodation_commission_percentage: number | null;
   extras_commission_percentage: number | null;
   auth_user_id: string | null;
@@ -115,6 +116,10 @@ function OnboardingBadge({ status }: { status: "not_invited" | "pending" | "acti
 }
 
 export const AdminPartnersContent = () => {
+  const { getDefaultCommissionRate } = useAppSettings();
+  /** Eigen percentage, of de standaard van vandaag met een sterretje. */
+  const pctLabel = (value: number | null | undefined, kind: "activity" | "lodging") =>
+    value != null ? `${value}%` : `${getDefaultCommissionRate(kind)}%*`;
   const navigate = useNavigate();
   const { toast } = useToast();
   const [partners, setPartners] = useState<Partner[]>([]);
@@ -586,9 +591,9 @@ export const AdminPartnersContent = () => {
                     <TableCell>
                       <div className="text-sm">
                         <span className="font-medium">
-                          {partner.commission_percentage}% / {partner.accommodation_commission_percentage ?? 10}% / {partner.extras_commission_percentage ?? partner.accommodation_commission_percentage ?? 10}%
+                          {pctLabel(partner.commission_percentage, "activity")} / {pctLabel(partner.accommodation_commission_percentage, "lodging")} / {pctLabel(partner.extras_commission_percentage ?? partner.accommodation_commission_percentage, "lodging")}
                         </span>
-                        <p className="text-xs text-muted-foreground">act. / logies / extras</p>
+                        <p className="text-xs text-muted-foreground">act. / logies / extras (* = standaard)</p>
                       </div>
                     </TableCell>
                     <TableCell>

@@ -1153,3 +1153,96 @@ describe("factuur aan de gast (billed_to = customer)", () => {
     expect(row.purchaseInvoices?.[0].billedTo).toBe("customer");
   });
 });
+
+describe("standaardpercentage op de boekingsdatum", () => {
+  const defaults = [
+    { from: "2000-01-01", activity: 10, lodging: 10, fb: 10 },
+    { from: "2027-01-01", activity: 20, lodging: 15, fb: 8 },
+  ];
+  const settings = { toleranceEur: 5, tolerancePct: 2, commissionDefaults: defaults };
+  const zonderProfiel = [{ id: "oliva", name: "Trattoria Oliva", commission_percentage: null }];
+  const now = new Date("2027-02-01T10:00:00Z");
+
+  it("een boeking van voor 1 januari houdt het oude percentage, ook als hij in 2027 wordt uitgevoerd", () => {
+    const rows = buildReconciliationRows({
+      items: [item({ commission_percentage: null, booking_date: "2026-11-20", execution_date: "2027-01-15" })],
+      invoices: [],
+      projects,
+      partners: zonderProfiel,
+      settings,
+      now,
+    });
+    expect(rows[0].commissionPercentage).toBe(10);
+    expect(rows[0].rateSource).toBe("default");
+    expect(rows[0].bookingDate).toBe("2026-11-20");
+    expect(rows[0].ratePeriodFrom).toBe("2000-01-01");
+    expect(rows[0].newRate).toBe(false);
+  });
+
+  it("een boeking vanaf 1 januari krijgt het nieuwe percentage en de markering", () => {
+    const rows = buildReconciliationRows({
+      items: [item({ commission_percentage: null, booking_date: "2027-01-05T09:00:00Z" })],
+      invoices: [],
+      projects,
+      partners: zonderProfiel,
+      settings,
+      now,
+    });
+    expect(rows[0].commissionPercentage).toBe(20);
+    expect(rows[0].ratePeriodFrom).toBe("2027-01-01");
+    expect(rows[0].newRate).toBe(true);
+  });
+
+  it("zonder klantakkoord geldt de aanmaakdatum van het project", () => {
+    const rows = buildReconciliationRows({
+      items: [item({ commission_percentage: null, booking_date: null })],
+      invoices: [],
+      projects: [{ ...projects[0], booking_date: "2027-01-02" }],
+      partners: zonderProfiel,
+      settings,
+      now,
+    });
+    expect(rows[0].commissionPercentage).toBe(20);
+    expect(rows[0].bookingDate).toBe("2027-01-02");
+  });
+
+  it("een percentage op het onderdeel of in het profiel gaat voor op de standaard", () => {
+    const rows = buildReconciliationRows({
+      items: [item({ commission_percentage: 12, booking_date: "2027-01-05" }), item({ id: "item-2", commission_percentage: null, booking_date: "2027-01-05" })],
+      invoices: [],
+      projects,
+      partners: [{ id: "oliva", name: "Trattoria Oliva", commission_percentage: 7 }],
+      settings,
+      now,
+    });
+    expect(rows.map((r) => [r.commissionPercentage, r.rateSource, r.newRate])).toEqual([[12, "item", false], [7, "profile", false]]);
+  });
+
+  it("een losse inkoopfactuur neemt de boekingsdatum van het project, anders de factuurdatum", () => {
+    const rows = buildReconciliationRows({
+      items: [],
+      invoices: [invoice({ request_id: "req-1", invoice_date: "2027-03-01" }), invoice({ id: "inv-2", request_id: null, invoice_date: "2027-03-01" })],
+      projects: [{ ...projects[0], booking_date: "2026-12-30" }],
+      partners: zonderProfiel,
+      settings,
+      now,
+    });
+    const perFactuur = new Map(rows.map((r) => [r.invoiceId, r]));
+    expect(perFactuur.get("inv-1")?.commissionPercentage).toBe(10);
+    expect(perFactuur.get("inv-1")?.bookingDate).toBe("2026-12-30");
+    expect(perFactuur.get("inv-2")?.commissionPercentage).toBe(20);
+    expect(perFactuur.get("inv-2")?.newRate).toBe(true);
+  });
+
+  it("zonder instelling blijft 10 procent gelden", () => {
+    const rows = buildReconciliationRows({
+      items: [item({ commission_percentage: null, booking_date: "2027-01-05" })],
+      invoices: [],
+      projects,
+      partners: zonderProfiel,
+      now,
+    });
+    expect(rows[0].commissionPercentage).toBe(10);
+    expect(rows[0].newRate).toBe(false);
+  });
+});

@@ -11,7 +11,7 @@ export interface Partner {
   address_street: string | null;
   address_postal: string | null;
   address_city: string | null;
-  commission_percentage: number;
+  commission_percentage: number | null;
   is_active: boolean;
   about_text: string | null;
   gallery_images: { url: string; alt?: string }[];
@@ -183,8 +183,11 @@ export interface PartnerDashboardData {
     id: string;
     name: string;
     email: string;
+    /** Effectief percentage (vandaag): profiel, anders de standaard uit commission_defaults. */
     commission_percentage: number;
-    accommodation_commission_percentage?: number;
+    accommodation_commission_percentage?: number | null;
+    commission_rate_source?: "profile" | "default";
+    accommodation_commission_rate_source?: "profile" | "default";
     partner_type?: string;
     partner_token?: string;
   };
@@ -294,7 +297,7 @@ export interface CommissionItem {
   invoiced_amount: number;
   invoiced_number: string;
   invoiced_date: string;
-  commission_percentage: number;
+  commission_percentage: number | null;
   commission_amount: number;
   commission_status: string;
   commission_invoiced_at: string | null;

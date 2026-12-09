@@ -1,6 +1,9 @@
 // Bulk invite partners: create auth users without passwords and send one-time set-password links.
 // Uses the DB-managed `partner_invitation` template (single source of truth).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCommissionRate } from "../_shared/commissionRates.ts";
+import { loadCommissionDefaults } from "../_shared/commissionDefaultsLoader.ts";
+import type { CommissionDefaults } from "../_shared/commissionDefaults.ts";
 import {
   getRenderedTemplate,
   getSubjectPrefix,
@@ -39,7 +42,8 @@ async function delay(ms: number): Promise<void> {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function invitePartner(
   adminClient: any,
-  partner: { id: string; name: string; email: string; auth_user_id: string | null; commission_percentage?: number; accommodation_commission_percentage?: number },
+  partner: { id: string; name: string; email: string; auth_user_id: string | null; commission_percentage?: number | null; accommodation_commission_percentage?: number | null },
+  defaults: CommissionDefaults,
   origin: string
 ): Promise<InviteResult> {
   try {
@@ -88,8 +92,8 @@ async function invitePartner(
       partner_email: partner.email,
       set_password_link: setPasswordLink,
       partner_portal_link: portalLink,
-      commission_activity: partner.commission_percentage ?? 10,
-      commission_accommodation: partner.accommodation_commission_percentage ?? 10,
+      commission_activity: getCommissionRate(partner, "activity", { defaults }),
+      commission_accommodation: getCommissionRate(partner, "lodging", { defaults }),
     });
 
     if (!rendered) {
@@ -252,11 +256,12 @@ Deno.serve(async (req) => {
     }
 
     const origin = req.headers.get("origin") || "https://bureauvlieland.nl";
+    const commissionDefaults = await loadCommissionDefaults(adminClient);
     const results: InviteResult[] = [];
 
     for (let i = 0; i < partners.length; i++) {
       const partner = partners[i];
-      const result = await invitePartner(adminClient, partner, origin);
+      const result = await invitePartner(adminClient, partner, commissionDefaults, origin);
       results.push(result);
 
       if (i < partners.length - 1) {

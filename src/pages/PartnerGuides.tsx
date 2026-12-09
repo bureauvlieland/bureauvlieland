@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { PartnerLayout } from "@/components/partner-portal/PartnerLayout";
 import { PartnerPage } from "@/components/partner-portal/PartnerPage";
 import { usePartnerContext } from "@/lib/partnerPortalContext";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Notice } from "@/components/system";
 import { BedDouble, BookOpen, Calendar, ClipboardList, HelpCircle, MessageSquare, Package, Receipt, UserPlus } from "lucide-react";
@@ -39,10 +40,11 @@ const Points = ({ items }: { items: ReactNode[] }) => (
 
 export const PartnerGuidesContent = () => {
   const { partner } = usePartnerContext();
+  const { getDefaultCommissionRate } = useAppSettings();
   const isActivityPartner = partner.partner_type === "activity_provider" || partner.partner_type === "both" || !partner.partner_type;
   const isAccommodationPartner = partner.partner_type === "accommodation" || partner.partner_type === "both";
-  const activityCommission = `${partner.commission_percentage ?? 10}%`;
-  const accommodationCommission = `${partner.accommodation_commission_percentage ?? 10}%`;
+  const activityCommission = `${partner.commission_percentage ?? getDefaultCommissionRate("activity")}%`;
+  const accommodationCommission = `${partner.accommodation_commission_percentage ?? getDefaultCommissionRate("lodging")}%`;
 
   const topics: Topic[] = [
     {

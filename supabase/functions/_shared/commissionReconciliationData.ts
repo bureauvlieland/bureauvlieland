@@ -10,7 +10,8 @@
  * voor `buildReconciliationRows` wordt opgehaald.
  */
 
-import { getCommissionRate } from "./commissionRates.ts";
+import { getCommissionRate, resolveCommissionRate } from "./commissionRates.ts";
+import { parseCommissionDefaults, toDateOnly } from "./commissionDefaults.ts";
 import { expectsPartnerInvoice } from "./itemHandling.ts";
 import {
   amountExclVat,
@@ -46,6 +47,7 @@ export const UNSENT_COMMISSION_INVOICE_STATUSES = ["draft", "final"];
 
 const ITEM_COLUMNS =
   "id, request_id, provider_id, block_id, block_name, quoted_price, vat_rate, commission_percentage, " +
+  "customer_approved_at, customer_accepted_at, " +
   "commission_status, commission_basis, commission_invoice_id, invoiced_number, invoiced_amount, " +
   "status, block_type, proposed_date, commission_exempt, commission_exempt_reason, " +
   "commission_exempt_at, partner_dismissed_at, partner_handling, billing_route";
@@ -78,7 +80,7 @@ export async function loadReconciliationSettings(client: AnyClient): Promise<Rec
   const { data } = await client
     .from("app_settings")
     .select("id, value")
-    .in("id", ["commission_match_tolerance_eur", "commission_match_tolerance_pct"]);
+    .in("id", ["commission_match_tolerance_eur", "commission_match_tolerance_pct", "commission_defaults"]);
 
   // deno-lint-ignore no-explicit-any
   const map = new Map((data ?? []).map((r: any) => [r.id, r.value]));
@@ -91,6 +93,7 @@ export async function loadReconciliationSettings(client: AnyClient): Promise<Rec
   return {
     toleranceEur: num("commission_match_tolerance_eur", DEFAULT_RECON_SETTINGS.toleranceEur),
     tolerancePct: num("commission_match_tolerance_pct", DEFAULT_RECON_SETTINGS.tolerancePct),
+    commissionDefaults: parseCommissionDefaults(map.get("commission_defaults")),
   };
 }
 
@@ -127,10 +130,10 @@ export async function loadReconciliationInputs(
     .select(
       "id, request_id, partner_id, accommodation_name, price_total, price_includes_vat, vat_rate, " +
         "commission_percentage, commission_status, invoiced_number, invoiced_amount, status, " +
-        "purchase_invoice_id, commission_invoice_id, invoiced_billed_to, " +
+        "purchase_invoice_id, commission_invoice_id, invoiced_billed_to, selected_at, created_at, " +
         "commission_exempt, commission_exempt_reason, commission_exempt_at, " +
         "accommodation_requests!inner(id, reference_number, customer_name, customer_company, " +
-        "arrival_date, departure_date, completion_status, completed_at, linked_program_id)",
+        "arrival_date, departure_date, completion_status, completed_at, linked_program_id, created_at)",
 
     )
     .eq("status", "selected");
@@ -334,7 +337,7 @@ export async function loadReconciliationInputs(
           .from("program_requests")
           .select(
             "id, reference_number, customer_name, customer_company, selected_dates, cancelled_at, " +
-              "snoozed_until, completion_status, completed_at",
+              "snoozed_until, completion_status, completed_at, created_at",
           )
           .in("id", requestIds)
       : Promise.resolve({ data: [], error: null }),
@@ -391,6 +394,9 @@ export async function loadReconciliationInputs(
       status: i.status,
       block_type: i.block_type,
       execution_date: i.proposed_date ?? null,
+      // Boekingsdatum: het klantakkoord; zonder akkoord valt de reconciliatie
+      // terug op de aanmaakdatum van het project.
+      booking_date: toDateOnly(i.customer_approved_at ?? i.customer_accepted_at ?? null),
       item_type: "activity" as const,
       commission_exempt: i.commission_exempt ?? false,
       commission_exempt_reason: i.commission_exempt_reason ?? null,
@@ -409,6 +415,7 @@ export async function loadReconciliationInputs(
     if (request) {
       accommodationProjects.push({
         id: request.id,
+        booking_date: toDateOnly(request.created_at ?? null),
         reference_number: request.reference_number ?? null,
         customer_name: request.customer_name,
         customer_company: request.customer_company,
@@ -434,14 +441,20 @@ export async function loadReconciliationInputs(
     });
     const totalExcl = roomExcl + (extrasExclByQuote.get(q.id) ?? 0);
     const partner = partnerById.get(q.partner_id);
+    // Boekingsdatum van logies: het moment waarop de klant deze offerte koos,
+    // anders de aanmaakdatum van de aanvraag of van de offerte.
+    const quoteBookingDate = toDateOnly(q.selected_at ?? request?.created_at ?? q.created_at ?? null);
+    const rateCtx = { defaults: settings.commissionDefaults, bookingDate: quoteBookingDate, today: toDateOnly(now) };
     // Kamer en extra's elk tegen hun eigen btw-tarief en percentage. Een
     // percentage op de offerte is de afspraak voor de kamer en gaat voor.
-    const lodgingRate = q.commission_percentage ?? getCommissionRate(partner, "lodging");
+    const resolvedLodging = resolveCommissionRate(partner, "lodging", rateCtx);
+    const lodgingRate = q.commission_percentage ?? resolvedLodging.rate;
+    const extrasRate = getCommissionRate(partner, "extras", rateCtx);
     const calculation = calculateLodgingCommission({
       room: { amount: q.price_total, vatRate: q.vat_rate, priceIncludesVat: q.price_includes_vat, label: q.accommodation_name },
       extras: extrasByQuote.get(q.id) ?? [],
       lodgingRate,
-      extrasRate: getCommissionRate(partner, "extras"),
+      extrasRate,
     });
     return {
       id: q.id,
@@ -459,6 +472,9 @@ export async function loadReconciliationInputs(
       block_type: "partner",
       execution_date: request?.arrival_date ?? null,
       execution_end_date: request?.departure_date ?? null,
+      booking_date: quoteBookingDate,
+      rate_source: q.commission_percentage != null ? "item" : resolvedLodging.source,
+      rate_period_from: q.commission_percentage != null ? null : (resolvedLodging.period?.from ?? null),
       item_type: "accommodation" as const,
       commission_components: calculation.components.length > 0 ? calculation.components : null,
       purchase_invoice_applied: !!q.purchase_invoice_id,
@@ -470,8 +486,7 @@ export async function loadReconciliationInputs(
       commission_exempt_at: q.commission_exempt_at ?? null,
       // Kamer en extra's vallen onder één percentage. Wijkt het extra's-tarief
       // van deze partner daarvan af, dan moet de admin de regel nalopen.
-      extras_rate_mismatch: quotesWithExtras.has(q.id) &&
-        getCommissionRate(partner, "extras") !== getCommissionRate(partner, "lodging"),
+      extras_rate_mismatch: quotesWithExtras.has(q.id) && extrasRate !== lodgingRate,
     } satisfies ReconItemInput;
   });
 
@@ -512,6 +527,7 @@ export async function loadReconciliationInputs(
   const projects: ReconProjectInput[] = [
     ...rawProjects.map((p) => ({
       id: p.id,
+      booking_date: toDateOnly(p.created_at ?? null),
       reference_number: p.reference_number ?? null,
       customer_name: p.customer_name,
       customer_company: p.customer_company,

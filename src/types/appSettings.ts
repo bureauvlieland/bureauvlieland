@@ -1,4 +1,5 @@
 // App Settings types
+import type { CommissionDefaults } from "@/lib/commissionDefaults";
 
 export interface FeeTier {
   maxPeople: number;
@@ -37,8 +38,11 @@ export interface AppSettingsMap {
   coordination_fee_tiers: FeeTier[];
   default_vat_rate: number;
   accommodation_vat_rate: number;
-  default_partner_commission: number;
-  default_accommodation_commission: number;
+  /**
+   * Standaardcommissiepercentages per ingangsdatum (plan-partnerafspraken-commissie.md, fase 5).
+   * Geldt alleen voor partners zonder eigen percentage in het profiel.
+   */
+  commission_defaults: CommissionDefaults;
   request_expiry_days: number;
   customer_portal_enabled: boolean;
   /** Noodrem: de oude registratiedialogen in het partnerportaal weer tonen (plan-inkoopfacturen-via-inbox.md). */
