@@ -112,6 +112,7 @@ export const EMAIL_TYPES: Record<string, EmailTypeInfo> = {
   partner_invitation: { label: "Uitnodiging partnerportaal", category: "Partner" },
   partner_password_reset: { label: "Wachtwoord partnerportaal", category: "Partner" },
   partner_mailing: { label: "Mailing aan partners", category: "Partner" },
+  partner_agreement_published: { label: "Partnerafspraak gepubliceerd", category: "Partner" },
 
   // Chat
   chat_notification: { label: "Chatmelding aan bureau", category: "Chat" },

@@ -2,7 +2,7 @@
 
 Status: onderzoek en plan 9 december 2026; de twee conceptafspraken staan in
 migratie `20261209120000_partnerafspraken-commissie.sql` (versie 1, ingang
-1 januari 2027, status concept). Fase 1 gebouwd op 9 december (zie
+1 januari 2027, status concept). Fase 1 en 2 gebouwd op 9 december (zie
 Voortgang). Publiceren blijft handwerk in Systeem, Partnerafspraken.
 
 ## Voortgang
@@ -18,6 +18,28 @@ in `src/lib/partnerAgreements.ts` en laat een liggend streepje staan, zodat
 "Nieuwe versie" onder dezelfde sleutel blijft; `appliesToPartner` kent de
 twee nieuwe bereiken, `useAgreementPartners` en `useCurrentPartner` laden
 `partner_type` mee. Tests in `partnerAgreements.test.ts`.
+
+**Fase 2 (9 december 2026).** `send-partner-mailing` heeft een tweede
+modus: met `agreementId` bepaalt de function zelf tekst en ontvangers. De
+tekst komt uit `_shared/partnerAgreementMail.ts` (zuiver, met Deno-tests):
+onderwerp "Nieuwe afspraak: …" of "Nieuwe versie van de afspraak: …",
+titel, ingangsdatum, de samenvatting als "Wat is er veranderd", een knop
+naar `/partner/afspraken`, in de u-vorm; de function wikkelt hem in
+`wrapEmailHtml` en personaliseert `{{partner_name}}`. Ontvangers zijn de
+actieve partners waarvoor de afspraak geldt (`agreementAppliesToPartner`,
+dezelfde regel als in de database) met portaalaccount en e-mailadres;
+partners zonder account komen terug als `withoutAccount`. Elke mail wordt
+gelogd als `partner_agreement_published` met `related_partner_id`,
+`agreement_id` in de metadata en een idempotentiesleutel per afspraak en
+partner; `findRecentIdempotentSend` (venster 30 dagen) slaat partners over
+die deze versie al kregen, zodat nog eens mailen veilig is. In de admin:
+"Publiceren" is "Publiceren en mailen" (`usePublishPartnerAgreement`:
+eerst de status, dan de mail; mislukt de mail, dan blijft de publicatie
+staan en zegt de toast dat), "Opnieuw publiceren" vraagt met of zonder
+mail, een gepubliceerde versie heeft de knop "Partners mailen" (of "Nog
+niet gemailde partners mailen"), en onder de status staat hoeveel partners
+de mail kregen (`usePartnerAgreementMailSummaries`, `agreementMailSummaries`
+met test). Niet gebouwd: de herinnering na 14 dagen.
 
 ## Waarom
 
@@ -159,6 +181,8 @@ Gebouwd op 9 december, zie Voortgang.
 partners met e-mailadres, Mailjet, `logEmail`, `{{variabelen}}` per partner
 via `partnerVariables`, en een voorbeeld naar het bureau. Hergebruik dus
 die function in plaats van een nieuwe.
+
+Gebouwd op 9 december, zie Voortgang.
 
 ### Wat erbij moet
 
@@ -326,7 +350,7 @@ van voor 1 januari 2027 het oude percentage houden.
 ## Volgorde en omvang
 
 1. Fase 1 eerst: anders gelden de concepten voor alle partners (gebouwd).
-2. Fase 2 voor het publiceren van de twee afspraken (een dag).
+2. Fase 2 voor het publiceren van de twee afspraken (gebouwd).
 3. Fase 5 en 4 samen, voor 1 januari 2027: de standaard verandert op de
    ingangsdatum, het akkoord wordt zichtbaar (twee dagen).
 4. Fase 3 kan erna; tot die tijd werkt f&b via `extras_commission_percentage`

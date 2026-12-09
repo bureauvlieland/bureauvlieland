@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet";
 import { Link } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
-import { Eye, Loader2, Plus } from "lucide-react";
+import { Eye, Loader2, Mail, Plus } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { PartnerAgreementSheet } from "@/components/admin/PartnerAgreementSheet";
 import { MarkdownText } from "@/components/shared/MarkdownText";
@@ -26,7 +26,10 @@ import {
   useAgreementPartners,
   useDeletePartnerAgreement,
   usePartnerAgreementAcceptances,
+  useMailPartnerAgreement,
+  usePartnerAgreementMailSummaries,
   usePartnerAgreements,
+  usePublishPartnerAgreement,
   useSetPartnerAgreementStatus,
   type PartnerAgreementRow,
 } from "@/hooks/usePartnerAgreements";
@@ -58,6 +61,9 @@ const AdminPartnerAgreements = () => {
   const { data: acceptances = [] } = usePartnerAgreementAcceptances();
   const { data: partners = [] } = useAgreementPartners();
   const zetStatus = useSetPartnerAgreementStatus();
+  const publiceren = usePublishPartnerAgreement();
+  const mailen = useMailPartnerAgreement();
+  const { data: mailStand } = usePartnerAgreementMailSummaries();
   const verwijder = useDeletePartnerAgreement();
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -65,6 +71,16 @@ const AdminPartnerAgreements = () => {
   const [alsNieuweVersie, setAlsNieuweVersie] = useState(false);
   const [bekijk, setBekijk] = useState<PartnerAgreementRow | null>(null);
   const [publiceer, setPubliceer] = useState<PartnerAgreementRow | null>(null);
+  /** Ingetrokken versie opnieuw publiceren: met of zonder mail. */
+  const [herpubliceer, setHerpubliceer] = useState<PartnerAgreementRow | null>(null);
+
+  const mailTekst = (id: string): string | null => {
+    const m = mailStand?.get(id);
+    if (!m || (m.sent === 0 && m.failed === 0)) return null;
+    const delen = [`${m.sent} partner${m.sent === 1 ? "" : "s"} gemaild`];
+    if (m.failed) delen.push(`${m.failed} mislukt`);
+    return delen.join(", ");
+  };
 
   const matrix = useMemo(() => acceptanceMatrix(agreements, acceptances, partners), [agreements, acceptances, partners]);
   const perSleutel = useMemo(() => {
@@ -204,6 +220,7 @@ const AdminPartnerAgreements = () => {
                               <TableCell>
                                 <Badge variant={statusVariant(v.status)}>{AGREEMENT_STATUS_LABEL[v.status as AgreementStatus] ?? v.status}</Badge>
                                 {v.published_at && <div className="mt-1 text-xs text-muted-foreground">gepubliceerd {kort(v.published_at.slice(0, 10))}</div>}
+                                {mailTekst(v.id) && <div className="text-xs text-muted-foreground">{mailTekst(v.id)}</div>}
                               </TableCell>
                               <TableCell className="whitespace-nowrap">{kort(v.effective_from)}</TableCell>
                               <TableCell className="max-w-[360px] text-sm text-muted-foreground">{v.summary}</TableCell>
@@ -218,7 +235,7 @@ const AdminPartnerAgreements = () => {
                                       <Button size="sm" variant="outline" onClick={() => openSheet(v, false)}>
                                         Bewerken
                                       </Button>
-                                      <Button size="sm" onClick={() => setPubliceer(v)} disabled={zetStatus.isPending}>
+                                      <Button size="sm" onClick={() => setPubliceer(v)} disabled={publiceren.isPending}>
                                         Publiceren
                                       </Button>
                                       <Button size="sm" variant="ghost" className="text-destructive" onClick={() => verwijder.mutate(v.id)} disabled={verwijder.isPending}>
@@ -227,12 +244,24 @@ const AdminPartnerAgreements = () => {
                                     </>
                                   )}
                                   {v.status === "published" && (
-                                    <Button size="sm" variant="ghost" onClick={() => zetStatus.mutate({ id: v.id, status: "withdrawn" })} disabled={zetStatus.isPending}>
-                                      Intrekken
-                                    </Button>
+                                    <>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => mailen.mutate(v.id)}
+                                        disabled={mailen.isPending}
+                                        title="Mailt de partners waarvoor deze afspraak geldt; wie deze versie al kreeg, wordt overgeslagen"
+                                      >
+                                        <Mail className="mr-1 h-4 w-4" aria-hidden="true" />
+                                        {mailTekst(v.id) ? "Nog niet gemailde partners mailen" : "Partners mailen"}
+                                      </Button>
+                                      <Button size="sm" variant="ghost" onClick={() => zetStatus.mutate({ id: v.id, status: "withdrawn" })} disabled={zetStatus.isPending}>
+                                        Intrekken
+                                      </Button>
+                                    </>
                                   )}
                                   {v.status === "withdrawn" && (
-                                    <Button size="sm" variant="ghost" onClick={() => zetStatus.mutate({ id: v.id, status: "published" })} disabled={zetStatus.isPending}>
+                                    <Button size="sm" variant="ghost" onClick={() => setHerpubliceer(v)} disabled={publiceren.isPending}>
                                       Opnieuw publiceren
                                     </Button>
                                   )}
@@ -272,19 +301,52 @@ const AdminPartnerAgreements = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Versie {publiceer?.version} publiceren?</AlertDialogTitle>
             <AlertDialogDescription>
-              Partners waarvoor deze afspraak geldt zien hem direct in hun portaal met het verzoek om akkoord. De tekst is daarna niet meer te wijzigen; een
-              aanpassing wordt een nieuwe versie.
+              Partners waarvoor deze afspraak geldt ({publiceer ? APPLIES_TO_LABEL[publiceer.applies_to as AgreementAppliesTo] ?? publiceer.applies_to : ""}) zien hem direct in
+              hun portaal met het verzoek om akkoord en krijgen daar een mail over, met de toelichting en een link naar het portaal. De tekst is daarna niet meer te
+              wijzigen; een aanpassing wordt een nieuwe versie.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuleren</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                if (publiceer) zetStatus.mutate({ id: publiceer.id, status: "published" });
+                if (publiceer) void publiceren.publish(publiceer.id, { sendMail: true });
                 setPubliceer(null);
               }}
             >
-              Publiceren
+              Publiceren en mailen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={herpubliceer !== null} onOpenChange={(o) => !o && setHerpubliceer(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Versie {herpubliceer?.version} opnieuw publiceren?</AlertDialogTitle>
+            <AlertDialogDescription>
+              De afspraak komt terug in het portaal. Partners die deze versie al eerder per mail kregen, krijgen hem niet nog een keer; alleen partners die nog geen
+              mail kregen worden gemaild als u dat kiest.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (herpubliceer) void publiceren.publish(herpubliceer.id, { sendMail: false });
+                setHerpubliceer(null);
+              }}
+            >
+              Publiceren zonder mail
+            </Button>
+            <AlertDialogAction
+              onClick={() => {
+                if (herpubliceer) void publiceren.publish(herpubliceer.id, { sendMail: true });
+                setHerpubliceer(null);
+              }}
+            >
+              Publiceren en mailen
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
