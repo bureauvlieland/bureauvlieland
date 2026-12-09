@@ -55,7 +55,7 @@ export const ProgramTemplatesPreview = ({ number }: { number: string }) => {
               Klaar om <span className="italic text-primary">te boeken.</span>
             </>
           }
-          intro="Meerdaagse programma's voor grote groepen, zoals wij ze eerder maakten. Kies een programma als vertrekpunt en wij passen het aan op uw groep: activiteiten via onze eilandpartners, samen eten, overnachting en de boot."
+          intro="Programma's voor grote groepen, zoals wij ze eerder maakten. Kies een programma als vertrekpunt en wij passen het aan op uw groep: activiteiten via onze eilandpartners, samen eten, overnachting en de boot."
         />
 
         {/* Redactionele kaartstapel */}

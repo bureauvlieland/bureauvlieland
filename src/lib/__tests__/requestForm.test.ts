@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   accommodationFromTemplate,
   accommodationPhrase,
-  BUDGET_BANDS,
-  budgetBandLabel,
   describeRequest,
-  isBudgetBand,
   needsFromTemplate,
   parseAccommodationParam,
   parseEventTypeParam,
@@ -52,18 +49,6 @@ describe("parseAccommodationParam", () => {
     expect(parseAccommodationParam("Logies")).toBe(true);
     expect(parseAccommodationParam("eten,boot")).toBe(false);
     expect(parseAccommodationParam(null)).toBe(false);
-  });
-});
-
-describe("budget", () => {
-  it("kent de bandbreedtes en 'weet ik nog niet' als geldig antwoord", () => {
-    expect(BUDGET_BANDS.map((b) => b.key)).toEqual(["tot_100", "100_250", "250_450", "boven_450", "onbekend"]);
-    expect(isBudgetBand("250_450")).toBe(true);
-    expect(isBudgetBand("onbekend")).toBe(true);
-    expect(isBudgetBand("")).toBe(false);
-    expect(isBudgetBand("veel")).toBe(false);
-    expect(budgetBandLabel("100_250")).toBe("€ 100 tot € 250 per persoon");
-    expect(budgetBandLabel(null)).toBeNull();
   });
 });
 
@@ -124,16 +109,16 @@ describe("describeRequest en summaryForNotes", () => {
     expect(summaryForNotes({ ...input, needs: [...input.needs] })).toBe("Soort: Heisessie / MT-dag\nGewenst: activiteiten, eten en drinken\nPeriode: voorjaar 2027");
   });
 
-  it("zet overnachting en budget vooraan in de regel en de notities", () => {
-    const input = { programType: "zakelijk" as const, eventType: "bedrijfsuitje", needs: ["activiteiten"] as const, wantsAccommodation: true, nights: 2, budgetBand: "100_250" };
+  it("zet overnachting vooraan in de regel en de notities", () => {
+    const input = { programType: "zakelijk" as const, eventType: "bedrijfsuitje", needs: ["activiteiten"] as const, wantsAccommodation: true, nights: 2 };
     expect(describeRequest({ ...input, needs: [...input.needs] })).toBe(
-      "Maatwerk zakelijk · Bedrijfsuitje · met overnachting, 2 nachten · budget € 100 tot € 250 per persoon · activiteiten",
+      "Maatwerk zakelijk · Bedrijfsuitje · met overnachting, 2 nachten · activiteiten",
     );
     expect(summaryForNotes({ ...input, needs: [...input.needs] })).toBe(
-      "Soort: Bedrijfsuitje\nOvernachting: ja, 2 nachten\nBudget: € 100 tot € 250 per persoon\nGewenst: activiteiten",
+      "Soort: Bedrijfsuitje\nOvernachting: ja, 2 nachten\nGewenst: activiteiten",
     );
-    expect(describeRequest({ programType: "prive", eventType: null, needs: [], wantsAccommodation: false, budgetBand: "onbekend" })).toBe(
-      "Maatwerk prive · dagprogramma zonder overnachting · budget weet ik nog niet, graag advies",
+    expect(describeRequest({ programType: "prive", eventType: null, needs: [], wantsAccommodation: false })).toBe(
+      "Maatwerk prive · dagprogramma zonder overnachting",
     );
     expect(summaryForNotes({ programType: "prive", eventType: null, needs: [], wantsAccommodation: false })).toBe("Overnachting: nee, dagprogramma");
   });

@@ -12,6 +12,7 @@ import { ErwinManifesto } from "@/components/home/ErwinManifesto";
 import { FinalCTA } from "@/components/home/FinalCTA";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { GroupDiningHighlight } from "@/components/home/GroupDiningHighlight";
+import { ReferenceHighlights } from "@/components/home/ReferenceHighlights";
 import { StickyMobileCTA } from "@/components/home/StickyMobileCTA";
 import { useHomepageAnalytics } from "@/hooks/useHomepageAnalytics";
 
@@ -40,12 +41,13 @@ const Index = () => {
         {/* Genummerde hoofdstukken. Eén voordeur: het formulier (plan klantreis en ondertekening, fase 1). */}
         <div data-analytics-section="hero"><HeroEditorial /></div>
         <div data-analytics-section="how-it-works"><HowItWorks number="01" /></div>
-        <div data-analytics-section="testimonials"><Testimonials number="02" /></div>
-        <div data-analytics-section="activities"><ActivitiesShowcase number="03" /></div>
-        <div data-analytics-section="catering"><GroupDiningHighlight number="04" /></div>
-        <div data-analytics-section="templates"><ProgramTemplatesPreview number="05" /></div>
-        <div data-analytics-section="manifesto"><ErwinManifesto number="06" /></div>
-        <div data-analytics-section="final-cta"><FinalCTA number="07" /></div>
+        <div data-analytics-section="references"><ReferenceHighlights number="02" /></div>
+        <div data-analytics-section="testimonials"><Testimonials number="03" /></div>
+        <div data-analytics-section="activities"><ActivitiesShowcase number="04" /></div>
+        <div data-analytics-section="catering"><GroupDiningHighlight number="05" /></div>
+        <div data-analytics-section="templates"><ProgramTemplatesPreview number="06" /></div>
+        <div data-analytics-section="manifesto"><ErwinManifesto number="07" /></div>
+        <div data-analytics-section="final-cta"><FinalCTA number="08" /></div>
       </main>
       <StickyMobileCTA />
       <Footer />

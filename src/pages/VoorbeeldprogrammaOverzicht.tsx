@@ -74,8 +74,8 @@ const faq = [
 
 const VoorbeeldprogrammaOverzicht = () => {
   const { data: templates, isLoading } = usePublishedTemplates();
-  // Meerdaagse programma's voor grote groepen zijn de kern (plan website 2027): die staan standaard voorop.
-  const [duration, setDuration] = useState<DurationFilter>("meerdaags");
+  // Geen standaardfilter op duur (besluit Erwin, 9 december): dagprogramma's doen wij ook.
+  const [duration, setDuration] = useState<DurationFilter>("all");
   const [theme, setTheme] = useState<ThemeFilter>("all");
 
   const filtered = useMemo(() => {
@@ -116,11 +116,11 @@ const VoorbeeldprogrammaOverzicht = () => {
         <title>Voorbeeldprogramma's Vlieland | Bureau Vlieland</title>
         <meta
           name="description"
-          content="Meerdaagse programma's voor grote groepen op Vlieland, zoals wij ze eerder maakten. Kies een voorbeeld als startpunt en vraag het aan voor uw groep van 20 tot 150 personen."
+          content="Programma's voor grote groepen op Vlieland, zoals wij ze eerder maakten. Kies een voorbeeld als startpunt en vraag het aan voor uw groep van 20 tot 150 personen."
         />
         <link rel="canonical" href={URL} />
         <meta property="og:title" content="Voorbeeldprogramma's Vlieland | Bureau Vlieland" />
-        <meta property="og:description" content="Meerdaagse programma's voor grote groepen op Vlieland, zoals wij ze eerder maakten." />
+        <meta property="og:description" content="Programma's voor grote groepen op Vlieland, zoals wij ze eerder maakten." />
         <meta property="og:url" content={URL} />
         {socialImageMeta("/og/voorbeeldprogrammas.jpg")}
         {itemListJsonLd && <script type="application/ld+json">{JSON.stringify(itemListJsonLd)}</script>}
@@ -133,7 +133,7 @@ const VoorbeeldprogrammaOverzicht = () => {
           image={heroImage}
           alt="Groep fietst over een bospad door de duinen van Vlieland"
           eyebrow="Voorbeeldprogramma's"
-          title="Meerdaagse programma's voor grote groepen, zoals wij ze eerder maakten"
+          title="Programma's voor grote groepen, zoals wij ze eerder maakten"
           intro="Programma's van eerdere groepen van 20 tot 150 personen, met overnachting. Laat u inspireren en vraag een voorbeeld aan als startpunt; wij passen het aan uw groep en datum aan."
           cta={{ label: "Start uw aanvraag", to: "/programma-op-maat" }}
           secondary={{ label: "Liever zelf samenstellen?", to: "/programma-samenstellen" }}
@@ -145,7 +145,7 @@ const VoorbeeldprogrammaOverzicht = () => {
               eyebrow="Voorbeeldprogramma's"
               number="01"
               title="Onze programma's"
-              intro="Meerdaagse programma's staan voorop. Filter op duur of thema; klik op een programma voor de volledige dagindeling."
+              intro="Filter op duur of thema; klik op een programma voor de volledige dagindeling."
             />
 
             <div className="mt-8 flex flex-col gap-3">

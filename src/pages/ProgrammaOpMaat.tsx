@@ -25,12 +25,9 @@ import { MultiDatePicker } from "@/components/configurator/MultiDatePicker";
 import { useTemplateWithItems } from "@/hooks/useProgramTemplates";
 import {
   accommodationFromTemplate,
-  BUDGET_BANDS,
-  budgetBandLabel,
   describeRequest,
   EVENT_TYPES,
   eventTypeLabel,
-  isBudgetBand,
   NEEDS,
   needsFromTemplate,
   parseAccommodationParam,
@@ -67,7 +64,7 @@ type ProgramType = "zakelijk" | "prive";
 
 /**
  * Het ene aanvraagformulier (plan klantreis en ondertekening, fase 2; plan
- * website 2027, fase 1: groep, overnachting en budget vooraan). Opent vanuit
+ * website 2027, fase 1: groep en overnachting vooraan). Opent vanuit
  * elke "Start uw aanvraag"-knop, met voorinvulling via de URL:
  * `?template=<slug>` (voorbeeldprogramma als startpunt), `?nodig=eten,overnachting`
  * (vinkjes en de overnachtingsvraag, ook via de oude paden voor catering en
@@ -104,13 +101,13 @@ const ProgrammaOpMaat = () => {
   );
   const [needs, setNeeds] = useState<NeedKey[]>(() => parseNeedsParam(searchParams.get("nodig")));
   const [numberOfPeople, setNumberOfPeople] = useState<number>(20);
-  // De vragen vooraan: overnachting (ja of nee, verplicht) met optioneel het
-  // aantal nachten, en de budgetindicatie (verplicht, "weet ik nog niet" mag).
+  // De vraag vooraan: overnachting (ja of nee, verplicht) met optioneel het
+  // aantal nachten. Geen budgetvraag (besluit Erwin, 9 december): gasten
+  // weten dat vaak nog niet.
   const [wantsAccommodation, setWantsAccommodation] = useState<boolean | null>(() =>
     parseAccommodationParam(searchParams.get("nodig")) ? true : null,
   );
   const [nights, setNights] = useState<string>("");
-  const [budgetBand, setBudgetBand] = useState<string>("");
   const [selectedDates, setSelectedDates] = useState<Date[]>([]);
   const [dateUnknown, setDateUnknown] = useState<boolean>(false);
   const [periodText, setPeriodText] = useState<string>("");
@@ -189,10 +186,6 @@ const ProgrammaOpMaat = () => {
       toast({ title: "Met of zonder overnachting?", description: "Kies of uw groep op het eiland blijft slapen.", variant: "destructive" });
       return;
     }
-    if (!isBudgetBand(budgetBand)) {
-      toast({ title: "Budgetindicatie", description: "Kies een bandbreedte, of \"weet ik nog niet\".", variant: "destructive" });
-      return;
-    }
 
     const result = formSchema.safeParse(formData);
     if (!result.success) {
@@ -218,7 +211,6 @@ const ProgrammaOpMaat = () => {
         needs,
         wantsAccommodation,
         nights: nightsNumber,
-        budgetBand,
         periodText: dateUnknown ? periodText : null,
         templateName: template?.name ?? null,
       };
@@ -230,7 +222,6 @@ const ProgrammaOpMaat = () => {
         needs,
         wants_accommodation: wantsAccommodation,
         nights: nightsNumber,
-        budget_band: budgetBand,
         event_type: eventType,
         date_unknown: dateUnknown,
         period_text: dateUnknown && periodText.trim() ? periodText.trim() : null,
@@ -270,7 +261,6 @@ const ProgrammaOpMaat = () => {
           needs,
           wants_accommodation: wantsAccommodation,
           nights: nightsNumber,
-          budget_band: budgetBand,
           date_unknown: dateUnknown,
           template_id: template?.id ?? null,
           source: "programma-op-maat-page",
@@ -294,7 +284,6 @@ const ProgrammaOpMaat = () => {
           origin: window.location.origin,
           wantsAccommodation,
           nights: nightsNumber,
-          budgetBand: budgetBandLabel(budgetBand),
           eventType,
         },
       });
@@ -393,7 +382,7 @@ const ProgrammaOpMaat = () => {
                     size="md"
                     weight="medium"
                     title="Uw groep"
-                    intro="Hoeveel personen, blijft u slapen, en wat is ongeveer het budget? Daarmee weten wij meteen wat bij uw groep past."
+                    intro="Hoeveel personen, en blijft u slapen? Daarmee weten wij meteen wat bij uw groep past."
                     className="mb-4"
                   />
                   <div className="space-y-5">
@@ -451,33 +440,6 @@ const ProgrammaOpMaat = () => {
                         <p id="maat-nachten-help" className="text-xs text-muted-foreground">Optioneel; een inschatting is genoeg.</p>
                       </div>
                     )}
-                    <div className="space-y-1.5">
-                      <Label htmlFor="maat-budget" className="flex items-center gap-1">
-                        Budgetindicatie per persoon
-                        <span className="text-destructive" aria-hidden="true">*</span>
-                      </Label>
-                      <Select
-                        value={budgetBand}
-                        onValueChange={(v) => {
-                          markFormStart();
-                          setBudgetBand(v);
-                        }}
-                      >
-                        <SelectTrigger id="maat-budget" className="w-full sm:w-80" aria-describedby="maat-budget-help">
-                          <SelectValue placeholder="Kies een bandbreedte" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {BUDGET_BANDS.map((b) => (
-                            <SelectItem key={b.key} value={b.key}>
-                              {b.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <p id="maat-budget-help" className="text-xs text-muted-foreground">
-                        Alles inbegrepen, zoals u het zelf inschat. Weet u het nog niet, kies dan de laatste optie.
-                      </p>
-                    </div>
                   </div>
                 </Card>
 

@@ -56,7 +56,7 @@ const GROUPS: { id: string; title: string; items: FaqItem[] }[] = [
       {
         id: "groepsgrootte",
         q: "Wat is de minimale of maximale groepsgrootte?",
-        a: "Wij organiseren programma's voor groepen van 20 tot 150 personen. Kleinere groepen en dagbezoek brengen wij onder bij een van onze vaste eilandpartners. Bij grote groepen splitsen wij op in deelactiviteiten, zodat alles logistiek soepel verloopt.",
+        a: "Wij organiseren programma's voor groepen van 20 tot 150 personen, voor een dag of meerdere dagen. Kleinere groepen brengen wij onder bij een van onze vaste eilandpartners. Bij grote groepen splitsen wij op in deelactiviteiten, zodat alles logistiek soepel verloopt.",
       },
       {
         id: "bruiloft",

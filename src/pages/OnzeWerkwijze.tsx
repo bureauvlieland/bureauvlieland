@@ -77,7 +77,7 @@ const OnzeWerkwijze = () => {
         <ProcessSteps
           number={process.number}
           tone={process.tone}
-          note="Bent u met een kleinere groep of komt u voor een dag? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners."
+          note="Een dagprogramma kan ook; de stappen zijn dan korter. Bent u met een kleinere groep? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners."
         />
         <RouteChooser />
         <FaqSection schemaId="werkwijze" pageUrl={URL} items={FAQ} />

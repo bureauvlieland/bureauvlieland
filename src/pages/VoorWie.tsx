@@ -26,7 +26,7 @@ const FAQ = [
   {
     question: "Kan Bureau Vlieland ook een programma voor één dag maken?",
     answer:
-      "Onze kern is het meerdaagse programma met overnachting. Komt u voor een dag? Doe gewoon uw aanvraag: wij brengen die onder bij een van onze vaste eilandpartners en laten u binnen 5 werkdagen weten hoe wij u verder helpen.",
+      "Ja. Een dagprogramma voor een groep van 20 tot 150 personen maken wij net zo graag als een meerdaags programma. Doe gewoon uw aanvraag; wij laten binnen 5 werkdagen weten hoe wij u verder helpen.",
   },
   {
     question: "Regelt Bureau Vlieland ook de overnachting?",

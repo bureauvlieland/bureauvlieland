@@ -16,6 +16,10 @@ import heroImage from "@/assets/hero-vlieland.jpg";
 import outdoorDiningImage from "@/assets/outdoor-dining.jpg";
 import bolderImage from "@/assets/lexence/lexence-marquee-setup.jpg";
 import fortunaImage from "@/assets/lexence/lexence-venue-crowd.jpg";
+import sfeerPlating from "@/assets/lexence/lexence-chef-plating.jpg";
+import sfeerAmuses from "@/assets/lexence/lexence-amuses-row.jpg";
+import sfeerTafel from "@/assets/lexence/lexence-tablesetting.jpg";
+import sfeerDessert from "@/assets/lexence/lexence-dessert.jpg";
 
 const URL = "https://bureauvlieland.nl/catering";
 const EYEBROW = "Groepsdiners op Vlieland";
@@ -95,6 +99,19 @@ const buiten: LandingSection = {
   cta: { label: "Vraag een groepsdiner aan", to: "/catering-aanvragen" },
 };
 
+/** Sfeerbeeld van een groepsdiner op locatie (besluit Erwin, 9 december: de foto's geven een indruk van de kwaliteit). */
+const sfeer: LandingSection = {
+  kind: "gallery",
+  title: "Zo ziet een groepsdiner op locatie eruit",
+  intro: "Beelden van een diner dat wij met onze eilandpartners verzorgden voor een groep van ruim honderd gasten: op locatie bereid en aan tafel uitgeserveerd.",
+  images: [
+    { src: sfeerPlating, alt: "Gerechten worden op locatie opgemaakt" },
+    { src: sfeerAmuses, alt: "Een rij amuses, klaar om uit te serveren" },
+    { src: sfeerTafel, alt: "Gedekte dinertafel op Vlieland" },
+    { src: sfeerDessert, alt: "Dessert, uitgeserveerd aan tafel" },
+  ],
+};
+
 const lunchpakketten: LandingSection = {
   kind: "prose",
   title: "Lunchpakketten voor onderweg",
@@ -129,6 +146,7 @@ const Catering = () => {
   const bolderAt = next();
   const fortunaAt = next();
   const buitenAt = next();
+  const sfeerAt = next();
   const lunchAt = next();
   const numbered = (section: LandingSection, at: { number: string; tone: SectionTone }) => (
     <BodySection section={section} tone={at.tone} eyebrow={EYEBROW} number={at.number} />
@@ -221,6 +239,7 @@ const Catering = () => {
         {numbered(bolder, bolderAt)}
         {numbered(fortuna, fortunaAt)}
         {numbered(buiten, buitenAt)}
+        {numbered(sfeer, sfeerAt)}
         {numbered(lunchpakketten, lunchAt)}
 
         <RouteChooser

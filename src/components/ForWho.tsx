@@ -81,7 +81,7 @@ export const ForWho = () => {
             ]}
           />
           <Notice tone="info" title="Goed om te weten" icon={<Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />} className="mx-auto mt-8 max-w-3xl">
-            Bent u met een kleinere groep of komt u voor een dag? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners. U doet gewoon uw aanvraag; wij laten binnen 5 werkdagen weten hoe wij u verder helpen.
+            Bent u met een kleinere groep? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners. U doet gewoon uw aanvraag; wij laten binnen 5 werkdagen weten hoe wij u verder helpen.
           </Notice>
         </Container>
       </Section>

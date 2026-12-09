@@ -105,7 +105,7 @@ export const groepsreizenVlieland: LandingContent = {
     {
       question: "Vanaf hoeveel personen organiseert Bureau Vlieland een groepsreis?",
       answer:
-        "Een volledig verzorgd programma maken wij voor groepen van 20 tot 150 personen, bij voorkeur meerdaags met overnachting. Kleinere gezelschappen brengen wij onder bij een van onze vaste eilandpartners; zij kunnen ook online zelf een [dagprogramma samenstellen](/programma-samenstellen) of [losse activiteiten](/activiteiten-boeken) direct boeken.",
+        "Een volledig verzorgd programma maken wij voor groepen van 20 tot 150 personen, voor een dag of meerdaags met overnachting. Kleinere gezelschappen brengen wij onder bij een van onze vaste eilandpartners; zij kunnen ook online zelf een [dagprogramma samenstellen](/programma-samenstellen) of [losse activiteiten](/activiteiten-boeken) direct boeken.",
     },
     {
       question: "Wat kost een groepsreis naar Vlieland?",

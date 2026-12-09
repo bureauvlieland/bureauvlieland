@@ -21,7 +21,7 @@ export const incentiveReisVlieland: LandingContent = {
     alt: "Exclusieve incentive reis op Vlieland",
     eyebrow: "Incentive",
     title: "Incentive op Vlieland",
-    intro: "Een reis als beloning voor wie het verschil maakt, voor groepen van 20 tot 150 personen en altijd meerdaags met overnachting. Exclusief, overzichtelijk en volledig verzorgd.",
+    intro: "Een reis als beloning voor wie het verschil maakt, voor groepen van 20 tot 150 personen, meestal meerdaags met overnachting. Exclusief, overzichtelijk en volledig verzorgd.",
   },
   intro: {
     title: "Een beloning die een herinnering wordt",
