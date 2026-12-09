@@ -11,7 +11,7 @@ import { ProgramTemplatesPreview } from "@/components/home/ProgramTemplatesPrevi
 import { ErwinManifesto } from "@/components/home/ErwinManifesto";
 import { FinalCTA } from "@/components/home/FinalCTA";
 import { HowItWorks } from "@/components/home/HowItWorks";
-import { CateringHighlight } from "@/components/home/CateringHighlight";
+import { GroupDiningHighlight } from "@/components/home/GroupDiningHighlight";
 import { StickyMobileCTA } from "@/components/home/StickyMobileCTA";
 import { useHomepageAnalytics } from "@/hooks/useHomepageAnalytics";
 
@@ -21,14 +21,14 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Bureau Vlieland – Groepsprogramma's op Vlieland</title>
+        <title>Bureau Vlieland | Meerdaagse programma's voor groepen op Vlieland</title>
         <meta
           name="description"
-          content="Bureau Vlieland is uw lokale specialist voor groepsbezoek aan Vlieland: één partij, één factuur. Wij ontwikkelen het programma en boeken alle eilandpartners."
+          content="Bureau Vlieland is de onafhankelijke eilandregisseur voor groepen van 20 tot 150 personen. Wij bemiddelen, regelen, begeleiden en lossen op. Eén aanspreekpunt, één factuur, ook tijdens uw verblijf."
         />
         <link rel="canonical" href="https://bureauvlieland.nl" />
-        <meta property="og:title" content="Bureau Vlieland – Lokale specialist voor Vlieland" />
-        <meta property="og:description" content="Uw lokale specialist voor groepsprogramma's op Vlieland. Eén partij, één factuur — wij regelen alles met de eilanders." />
+        <meta property="og:title" content="Bureau Vlieland | De onafhankelijke eilandregisseur voor groepen" />
+        <meta property="og:description" content="Meerdaagse programma's voor groepen van 20 tot 150 personen op Vlieland. Eén aanspreekpunt, één factuur, ook tijdens uw verblijf." />
         {socialImageMeta("/og/home.jpg")}
         <meta property="og:url" content="https://bureauvlieland.nl" />
         <meta property="og:type" content="website" />
@@ -42,7 +42,7 @@ const Index = () => {
         <div data-analytics-section="how-it-works"><HowItWorks number="01" /></div>
         <div data-analytics-section="testimonials"><Testimonials number="02" /></div>
         <div data-analytics-section="activities"><ActivitiesShowcase number="03" /></div>
-        <div data-analytics-section="catering"><CateringHighlight number="04" /></div>
+        <div data-analytics-section="catering"><GroupDiningHighlight number="04" /></div>
         <div data-analytics-section="templates"><ProgramTemplatesPreview number="05" /></div>
         <div data-analytics-section="manifesto"><ErwinManifesto number="06" /></div>
         <div data-analytics-section="final-cta"><FinalCTA number="07" /></div>

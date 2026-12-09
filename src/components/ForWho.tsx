@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Briefcase, Building2, CheckCircle2, Compass, Handshake, Shield, Sparkles, Target, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Building2, CheckCircle2, Compass, Handshake, Shield, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Container, FactList, Notice, Section, SectionHeader, type SectionTone } from "@/components/system";
@@ -52,14 +52,14 @@ const Audience = ({ id, number, tone, icon: Icon, eyebrow, title, text, points, 
   </Section>
 );
 
-/** Voor wie Bureau Vlieland werkt: de vier doelgroepen. */
+/** Voor wie Bureau Vlieland werkt: de vier doelgroepen (plan website 2027, fase 2). */
 export const ForWho = () => {
   const next = sectionCounter();
   const intro = next();
   const bedrijven = next();
-  const management = next();
-  const organisaties = next();
-  const partners = next();
+  const verenigingen = next();
+  const families = next();
+  const bijeenkomsten = next();
   return (
     <>
       <Section tone={intro.tone}>
@@ -68,20 +68,20 @@ export const ForWho = () => {
             eyebrow="Voor wie"
             number={intro.number}
             title="Voor wie wij werken"
-            intro="Wij werken voor groepen die begrijpen dat een goede dag of een goed weekend op Vlieland ontstaat door goede voorbereiding, ervaring en de juiste lokale partners. Groepen waarbij kwaliteit centraal staat."
+            intro="Groepen van 20 tot 150 personen die met de hele club naar Vlieland komen, meestal voor meer dan een dag. Wij zijn onafhankelijk van hotels en accommodaties en kiezen per groep de eilandpartners die passen."
             align="center"
           />
           <FeatureGrid
             className="mt-12"
             items={[
-              { icon: Target, title: "Zakelijke teams", text: "Teamdagen, heidagen en meerdaagse retreats met een helder doel." },
-              { icon: Compass, title: "Duidelijke doelen", text: "Organisaties met een helder thema of doel voor hun programma." },
-              { icon: Shield, title: "Volledige ontzorging", text: "Eén partij, één factuur: programma, begeleiding en catering geregeld." },
+              { icon: Users, title: "De hele club mee", text: "Bedrijven, verenigingen en families die samen op het eiland zijn, met overnachting." },
+              { icon: Compass, title: "Een helder doel", text: "Een jubileum, een nascholing, een bestuursweekend of gewoon samen een weekend weg." },
+              { icon: Shield, title: "Volledige ontzorging", text: "Eén aanspreekpunt, één factuur: verblijf, programma, eten en vervoer geregeld, ook tijdens het verblijf." },
               { icon: CheckCircle2, title: "Kwaliteitsbewust", text: "Een realistisch budget waarin lokale kwaliteit past." },
             ]}
           />
           <Notice tone="info" title="Goed om te weten" icon={<Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />} className="mx-auto mt-8 max-w-3xl">
-            Wij nemen bewust geen losse excursies of standaard dagjes uit aan. Voor eenvoudige arrangementen, of als budget leidend is, adviseren wij rechtstreeks contact op te nemen met ondernemers op Vlieland.
+            Bent u met een kleinere groep of komt u voor een dag? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners. U doet gewoon uw aanvraag; wij laten binnen 5 werkdagen weten hoe wij u verder helpen.
           </Notice>
         </Container>
       </Section>
@@ -90,92 +90,92 @@ export const ForWho = () => {
         id="bedrijven"
         number={bedrijven.number}
         tone={bedrijven.tone}
-        icon={Users}
+        icon={Briefcase}
         eyebrow="Doelgroep"
-        title="Bedrijven en teams"
-        text="Voor bedrijven en teams die meer willen dan een standaard uitje. Of het nu gaat om een eendaags teamuitje, een tweedaagse met overnachting of een complete bedrijfsreis: wij zorgen voor een programma dat past bij uw team en doelstellingen."
+        title="Bedrijven en organisaties"
+        text="Voor bedrijven en organisaties van 20 tot 150 personen die met de hele club naar Vlieland komen: een meerdaags bedrijfsuitje, een personeelsweekend of een jubileum. Wij zorgen voor een programma dat past bij uw mensen en uw doel, met het verblijf erbij."
         points={[
-          "Teambuilding met echte impact op samenwerking",
           "Volledig ontzorgd: van boot tot borrel",
-          "Flexibele programma's voor kleine en grote teams",
-          "Professionele begeleiding op de dag zelf",
+          "Verblijf, programma, eten en vervoer in één voorstel",
+          "Eén aanspreekpunt, ook tijdens het verblijf",
+          "Transparante prijsopbouw, één factuur",
         ]}
-        primary={{ label: "Bekijk bedrijfsuitjes", to: "/bedrijfsuitje-vlieland" }}
-        secondary={{ label: "Teambuilding organiseren", to: "/teamuitje-vlieland" }}
+        primary={{ label: "Meerdaags bedrijfsuitje", to: "/meerdaags-bedrijfsuitje-vlieland" }}
+        secondary={{ label: "Personeelsuitje organiseren", to: "/personeelsuitje-vlieland" }}
         facts={[
-          { label: "Ideaal voor", value: "Afdelingen, projectteams, volledige organisaties, startups en scale-ups die investeren in hun mensen." },
-          { label: "Populaire formats", value: "Eendaagse teamdagen, tweedaagse met overnachting, kick-offs en afsluitingen, seizoensuitjes en jubilea." },
-          { label: "Groepsgrootte", value: "Van 10 tot 150 personen. Voor grotere groepen overleggen wij graag over de mogelijkheden." },
+          { label: "Ideaal voor", value: "Hele organisaties, grote afdelingen en vestigingen die samen een paar dagen weg willen." },
+          { label: "Populaire formats", value: "Tweedaagse met overnachting, personeelsweekend, kick-off, jubileum en afsluiting van het jaar." },
+          { label: "Groepsgrootte", value: "Van 20 tot 150 personen. Kleinere teams brengen wij onder bij een van onze vaste eilandpartners." },
         ]}
       />
 
       <Audience
-        id="management"
-        number={management.number}
-        tone={management.tone}
-        icon={Briefcase}
+        id="verenigingen"
+        number={verenigingen.number}
+        tone={verenigingen.tone}
+        icon={Users}
         eyebrow="Doelgroep"
-        title="Management en directie"
-        text="Voor directieteams, managementgroepen en besturen die in alle rust willen werken aan strategie, visie of onderlinge samenwerking. Vlieland biedt de perfecte afzondering voor heisessies en strategiedagen."
+        title="Verenigingen en clubs"
+        text="Voor verenigingen en clubs van 20 tot 150 leden die samen een weekend naar het eiland willen: sportclubs, muziekverenigingen, studentenverenigingen en vriendenclubs met traditie. Wij regelen het verblijf, het programma en het eten, u hoeft alleen te komen."
         points={[
-          "Strategiesessies zonder onderbrekingen",
-          "MT-dagen met ruimte voor reflectie",
-          "Visietrajecten in een inspirerende omgeving",
-          "Bestuursvergaderingen met toegevoegde waarde",
+          "Groepsaccommodatie, hotel, camping of een combinatie",
+          "Programma voor de hele groep of in deelgroepen",
+          "Samen eten met de hele club op locatie",
+          "Eén factuur voor de penningmeester",
         ]}
-        primary={{ label: "Heisessie organiseren", to: "/heisessie-vlieland" }}
-        secondary={{ label: "Meerdaags programma", to: "/meerdaags-bedrijfsuitje-vlieland" }}
+        primary={{ label: "Groepsweekend organiseren", to: "/groepsweekend-vlieland" }}
+        secondary={{ label: "Groepsreis bekijken", to: "/groepsreizen-vlieland" }}
         facts={[
-          { label: "Focus en verdieping", value: "Weg van de waan van de dag. Op Vlieland is er ruimte om echt na te denken, zonder onderbrekingen of afleidingen." },
-          { label: "Discretie en kwaliteit", value: "Exclusieve locaties, hoogwaardige catering en volledige privacy. Alles afgestemd op de verwachtingen van directieniveau." },
-          { label: "Flexibele invulling", value: "Van puur werkinhoudelijke sessies tot programma's met ruimte voor ontspanning en verbinding." },
+          { label: "Ideaal voor", value: "Sportverenigingen, muziek- en studentenverenigingen, serviceclubs en vriendengroepen met een jaarlijks weekend." },
+          { label: "Populaire formats", value: "Weekend met twee nachten, kampweek voor de jeugd, jubileumweekend van de vereniging." },
+          { label: "Groepsgrootte", value: "Van 20 tot 150 personen. Voor kleinere clubs schakelen wij een van onze vaste eilandpartners in." },
         ]}
         flip
       />
 
       <Audience
-        id="organisaties"
-        number={organisaties.number}
-        tone={organisaties.tone}
-        icon={Building2}
+        id="families"
+        number={families.number}
+        tone={families.tone}
+        icon={Handshake}
         eyebrow="Doelgroep"
-        title="Organisaties en instellingen"
-        text="Voor zorginstellingen, onderwijsorganisaties, overheden, stichtingen en verenigingen die een bijzonder programma zoeken. Wij begrijpen de specifieke context en verwachtingen van non-profit en publieke organisaties."
+        title="Families en reünies"
+        text="Voor families en reünies van 20 tot 150 personen: een familieweekend met drie generaties, een reünie van de oude klas of een jubileum dat u groot wilt vieren. Wij regelen een verblijf waar iedereen past en een programma waarin jong en oud meekunnen."
         points={[
-          "Programma's passend bij maatschappelijke doelen",
-          "Ervaring met grotere en diverse groepen",
-          "Transparante prijsopbouw voor aanbestedingen",
-          "Aandacht voor inclusiviteit en toegankelijkheid",
+          "Verblijf dat past bij de samenstelling van de groep",
+          "Programma met ruimte voor ieders tempo",
+          "Groepsdiner op locatie, ook met dieetwensen",
+          "Eén aanspreekpunt voor de organisator",
         ]}
-        primary={{ label: "Evenement organiseren", to: "/zakelijk-evenement-vlieland" }}
-        secondary={{ label: "Liever maatwerk?", to: "/programma-op-maat" }}
+        primary={{ label: "Familieweekend organiseren", to: "/familieweekend-vlieland" }}
+        secondary={{ label: "Jubileum vieren", to: "/jubileum-vlieland" }}
         facts={[
-          { label: "Voorbeelden", value: "Ziekenhuizen, scholen, gemeenten, provincies, zorginstellingen, woningcorporaties, brancheverenigingen en goede doelen." },
-          { label: "Type programma's", value: "Teamdagen, personeelsuitjes, vrijwilligersdagen, bestuursweekenden, congressen en netwerkbijeenkomsten." },
-          { label: "Onze aanpak", value: "Altijd in overleg, met oog voor budget, de samenstelling van de groep en de specifieke wensen van uw organisatie." },
+          { label: "Ideaal voor", value: "Familieweekenden, reünies, grote verjaardagen en jubilea met vrienden en familie." },
+          { label: "Populaire formats", value: "Weekend met twee nachten, lang weekend rond een feestdag, midweek buiten het seizoen." },
+          { label: "Groepsgrootte", value: "Van 20 tot 150 personen. Een kleiner gezelschap brengen wij onder bij een van onze vaste eilandpartners." },
         ]}
       />
 
       <Audience
-        id="partners"
-        number={partners.number}
-        tone={partners.tone}
-        icon={Handshake}
-        eyebrow="Samenwerking"
-        title="Evenementenbureaus en trainers"
-        text="Wilt u als evenementenbureau, trainer of coach uw klanten of deelnemers naar Vlieland brengen? Bureau Vlieland is uw betrouwbare lokale partner. Wij leveren de kennis, logistiek en uitvoering; u de inhoud en de klant."
+        id="bijeenkomsten"
+        number={bijeenkomsten.number}
+        tone={bijeenkomsten.tone}
+        icon={Building2}
+        eyebrow="Doelgroep"
+        title="Meerdaagse bijeenkomsten"
+        text="Voor meerdaagse bijeenkomsten van 20 tot 150 deelnemers: een nascholing, een congres, een bestuursweekend of een heisessie met de hele organisatie. Vlieland biedt de rust en de afzondering; wij regelen de zalen, het verblijf, het eten en het programma eromheen."
         points={[
-          "Lokale kennis van locaties, leveranciers en mogelijkheden",
-          "Coördinatie en begeleiding op de dag zelf",
-          "Geen overhead van een eigen kantoor op het eiland nodig",
-          "Flexibele samenwerking: per project of structureel",
+          "Vergader- en zaalruimte met techniek",
+          "Verblijf voor alle deelnemers op loopafstand",
+          "Programma buiten als afwisseling van de inhoud",
+          "Transparante prijsopbouw voor uw administratie",
         ]}
-        primary={{ label: "Ontdek de samenwerking", to: "/samenwerken" }}
-        secondary={{ label: "Neem contact op", to: "/contact" }}
+        primary={{ label: "Zakelijk evenement organiseren", to: "/zakelijk-evenement-vlieland" }}
+        secondary={{ label: "Heisessie organiseren", to: "/heisessie-vlieland" }}
         facts={[
-          { label: "Lokale logistiek", value: "Accommodatiebeheer, reserveringen, vervoer op het eiland, fietsen en materiaalverhuur: wij regelen het." },
-          { label: "Catering en horeca", value: "Van ontbijt tot diner, van strandborrel tot walking dinner. Onze cateringpartners kennen het eiland en leveren kwaliteit." },
-          { label: "White-label uitvoering", value: "Uw naam, onze handen. Wij werken op de achtergrond, zodat uw relatie met de klant centraal blijft." },
+          { label: "Ideaal voor", value: "Nascholingen, congressen, bestuursweekenden, directieweekenden en meerdaagse netwerkbijeenkomsten." },
+          { label: "Populaire formats", value: "Tweedaagse met overnachting, driedaags congres, bestuursweekend buiten het seizoen." },
+          { label: "Groepsgrootte", value: "Van 20 tot 150 personen. Een klein bestuur of MT brengen wij onder bij een van onze vaste eilandpartners." },
         ]}
         flip
       />

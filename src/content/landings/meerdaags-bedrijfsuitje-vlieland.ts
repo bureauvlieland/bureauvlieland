@@ -7,7 +7,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Een meerdaags bedrijfsuitje, teambuilding of heisessie op Vlieland met overnachting: programma, logies, catering en overtocht in één hand, geregeld vanaf het eiland.";
+  "Een meerdaags bedrijfsuitje, teambuilding of heisessie op Vlieland met overnachting, voor groepen van 20 tot 150 personen: programma, logies, groepsdiner op locatie en overtocht in één hand, geregeld vanaf het eiland.";
 
 export const meerdaagsBedrijfsuitjeVlieland: LandingContent = {
   slug: "meerdaags-bedrijfsuitje-vlieland",
@@ -22,12 +22,12 @@ export const meerdaagsBedrijfsuitjeVlieland: LandingContent = {
     eyebrow: "Meerdaags",
     title: "Meerdaags bedrijfsuitje op Vlieland",
     intro:
-      "Wie echt de diepte in wil, kiest voor een meerdaags programma. Door te blijven slapen ontstaat ruimte voor verdieping, ontspanning en onderlinge verbinding.",
+      "Voor groepen van 20 tot 150 personen die blijven slapen: wie echt de diepte in wil, kiest voor een meerdaags programma. Door te blijven slapen ontstaat ruimte voor verdieping, ontspanning en onderlinge verbinding.",
   },
   intro: {
     title: "Minder haast, meer aandacht",
     paragraphs: [
-      "Meerdaagse programma's zorgen voor minder haast en meer aandacht. Teams hebben de tijd om te landen, samen te werken en tot inzichten te komen.",
+      "Meerdaagse programma's voor grote groepen zijn de kern van ons werk: zij zorgen voor minder haast en meer aandacht. Teams hebben de tijd om te landen, samen te werken en tot inzichten te komen. Komt u met een kleiner team of voor één dag? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners.",
       "Wij zijn uitsluitend op Vlieland actief. Voor een meerdaags programma betekent dat één vast aanspreekpunt dat zelf hier woont, in plaats van schakelen tussen aanbieders op verschillende eilanden.",
     ],
   },
@@ -46,10 +46,10 @@ export const meerdaagsBedrijfsuitjeVlieland: LandingContent = {
     {
       kind: "gallery",
       title: "Van aankomst tot vertrek verzorgd",
-      intro: "Wij regelen overnachtingen, programma's, activiteiten en catering. Alles op elkaar afgestemd.",
+      intro: "Wij regelen overnachtingen, programma, activiteiten via onze eilandpartners en het groepsdiner. Alles op elkaar afgestemd.",
       images: [
-        { src: outdoorDiningImage, alt: "Diner aan een lange tafel buiten", title: "Gezamenlijk diner", text: "Van borrel tot meergangenmenu: de avond als bindend moment." },
-        { src: beachBonfireImage, alt: "Kampvuur op het strand", title: "Avondprogramma", text: "Strandvuur, silent disco of sterren kijken: informele verbinding." },
+        { src: outdoorDiningImage, alt: "Diner aan een lange tafel buiten", title: "Groepsdiner op locatie", text: "In de Bolder, bij Brouwerij Fortuna of buiten in overleg, via onze vaste eilandpartners: de avond als bindend moment." },
+        { src: beachBonfireImage, alt: "Kampvuur op het strand", title: "Avondprogramma", text: "Een vuur op het strand, sterren kijken of een avond in het dorp: informele verbinding." },
         { src: vlielandMorningImage, alt: "Ochtend op Vlieland", title: "Ontbijt en ochtend", text: "Rustig starten, fris de dag in, of vroeg actief op het strand." },
       ],
       aside: {

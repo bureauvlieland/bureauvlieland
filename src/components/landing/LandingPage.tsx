@@ -110,7 +110,7 @@ export const LandingPage = ({ content }: { content: LandingContent }) => {
           eyebrow={content.hero.eyebrow}
           title={content.hero.title}
           intro={content.hero.intro}
-          cta={{ label: "Start uw aanvraag", to: "/programma-op-maat" }}
+          cta={content.cta ?? { label: "Start uw aanvraag", to: "/programma-op-maat" }}
           secondary={{ label: "Liever zelf samenstellen?", to: "/programma-samenstellen" }}
         />
 

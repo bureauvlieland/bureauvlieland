@@ -13,7 +13,7 @@ import type { LandingContent } from "./types";
  * De pagina verdeelt bezoekers over de specifieke pagina's per gelegenheid.
  */
 const description =
-  "Met een groep naar Vlieland? Bureau Vlieland regelt de groepsreis van boot tot borrel: overtocht, fietsen, logies, activiteiten en eten in één programma en op één factuur. Voor bedrijven, verenigingen, families en vriendengroepen.";
+  "Met een groep van 20 tot 150 personen naar Vlieland? Bureau Vlieland regelt de groepsreis van boot tot borrel: overtocht, fietsen, logies, activiteiten via onze eilandpartners en een groepsdiner in één programma en op één factuur. Voor bedrijven, verenigingen, families en vriendengroepen.";
 
 export const groepsreizenVlieland: LandingContent = {
   slug: "groepsreizen-vlieland",
@@ -28,13 +28,13 @@ export const groepsreizenVlieland: LandingContent = {
     eyebrow: "Groepsreis",
     title: "Met een groep naar Vlieland",
     intro:
-      "Bedrijf, vereniging, familie of vriendengroep: wij wonen op het eiland en regelen de hele reis, van de boot in Harlingen tot de borrel op het strand.",
+      "Bedrijf, vereniging, familie of vriendengroep van 20 tot 150 personen, voor een dag of met overnachting: wij wonen op het eiland en regelen de hele reis, van de boot in Harlingen tot de borrel op het strand.",
   },
   intro: {
     title: "Eén aanspreekpunt voor de hele groep",
     paragraphs: [
       "Een groepsreis naar Vlieland vraagt om afstemming: de overtocht op één reservering, fietsen klaar bij de boot, een logies dat de hele groep past, activiteiten op de juiste tijd van het getij en een tafel die groot genoeg is. Bureau Vlieland regelt dat als één partij, met één factuur.",
-      "Wij zijn uitsluitend op Vlieland actief en werken al jaren met dezelfde gidsen, koks, schippers en hoteliers. U hoeft niemand op het eiland zelf te bellen: wij kennen ze, en zij kennen ons.",
+      "Wij zijn uitsluitend op Vlieland actief en werken al jaren met dezelfde eilandpartners: gidsen, schippers, horeca en hoteliers. U hoeft niemand op het eiland zelf te bellen: wij kennen ze, en zij kennen ons. Komt u met een kleinere groep of voor één dag? Dan brengen wij uw aanvraag onder bij een van hen.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -62,8 +62,8 @@ export const groepsreizenVlieland: LandingContent = {
       items: [
         { icon: Ship, title: "De overtocht", text: "Veerboot of sneldienst vanuit Harlingen, voor de hele groep op één reservering, tickets centraal toegestuurd." },
         { icon: Bike, title: "Fietsen en vervoer", text: "Fietsen staan klaar bij de boot; voor bagage en wie minder goed ter been is regelen wij groepsvervoer." },
-        { icon: Users, title: "Activiteiten", text: "Zeehondentocht, wadexcursie, Vliehors Expres, strandspellen of een workshop: afgestemd op groep en getij." },
-        { icon: Utensils, title: "Eten en drinken", text: "Lunch onderweg, BBQ op locatie, diner in een restaurant of borrel bij zonsondergang." },
+        { icon: Users, title: "Activiteiten", text: "Uit het aanbod van onze eilandpartners, afgestemd op groep en getij; het actuele aanbod staat bij de bouwstenen." },
+        { icon: Utensils, title: "Eten en drinken", text: "Lunchpakketten voor onderweg, een groepsdiner op locatie of een borrel bij zonsondergang." },
         { icon: CalendarCheck, title: "Logies", text: "Hotel, groepsaccommodatie, appartementen of een combinatie, passend bij groepsgrootte en budget." },
         { icon: Receipt, title: "Eén factuur", text: "Alle onderdelen op één overzicht en één factuur, met de btw per onderdeel uitgesplitst." },
       ],
@@ -105,7 +105,7 @@ export const groepsreizenVlieland: LandingContent = {
     {
       question: "Vanaf hoeveel personen organiseert Bureau Vlieland een groepsreis?",
       answer:
-        "Een volledig verzorgd programma maken wij vanaf ongeveer 20 personen, tot groepen van 200. Kleinere gezelschappen stellen online zelf een [dagprogramma samen](/programma-samenstellen) of boeken [losse activiteiten](/activiteiten-boeken) direct.",
+        "Een volledig verzorgd programma maken wij voor groepen van 20 tot 150 personen, bij voorkeur meerdaags met overnachting. Kleinere gezelschappen brengen wij onder bij een van onze vaste eilandpartners; zij kunnen ook online zelf een [dagprogramma samenstellen](/programma-samenstellen) of [losse activiteiten](/activiteiten-boeken) direct boeken.",
     },
     {
       question: "Wat kost een groepsreis naar Vlieland?",
@@ -125,7 +125,7 @@ export const groepsreizenVlieland: LandingContent = {
     {
       question: "Wat als het slecht weer is?",
       answer:
-        "Vlieland heeft voor elk weertype een programma: bij storm wisselen wij een wadexcursie om voor een workshop, museumbezoek of de Kaasbunker, en een zeehondentocht wordt verzet in overleg met de schipper. Dat regelen wij, u hoeft zelf niemand te bellen.",
+        "Vlieland heeft voor elk weertype een programma: bij storm wisselen wij een buitenactiviteit om voor een alternatief uit het aanbod van onze eilandpartners, en een tocht over het water wordt verzet in overleg met de schipper. Dat regelen wij, u hoeft zelf niemand te bellen.",
     },
     {
       question: "Komt u via Visit Vlieland?",

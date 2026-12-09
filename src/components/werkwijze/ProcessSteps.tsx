@@ -1,4 +1,4 @@
-import { CheckCircle2, FileText, MapPin, MessageSquare, Receipt, RefreshCw, type LucideIcon } from "lucide-react";
+import { BedDouble, CheckCircle2, FileText, MapPin, MessageSquare, Receipt, type LucideIcon } from "lucide-react";
 import { RESPONSE_TIME } from "@/content/promises";
 import { cn } from "@/lib/utils";
 import { Container, Section, SectionHeader, type SectionTone } from "@/components/system";
@@ -9,12 +9,13 @@ export interface ProcessStep {
   description: string;
 }
 
+/** De zes stappen van een meerdaags programma voor een grote groep (plan website 2027, fase 2). */
 const WERKWIJZE_STEPS: ProcessStep[] = [
-  { icon: MessageSquare, title: "Uw wens", description: "U deelt datum, groepsgrootte en gewenste sfeer met ons." },
-  { icon: FileText, title: "Voorstel", description: `Direct online in de programma-bouwer, of ${RESPONSE_TIME.within} een voorstel op maat.` },
-  { icon: RefreshCw, title: "Afstemming", description: "Wij stemmen wijzigingen en wensen met u af tot het programma helemaal past." },
-  { icon: CheckCircle2, title: "Bevestiging", description: "U geeft akkoord, wij boeken alle eilandpartners voor u." },
-  { icon: MapPin, title: "Op het eiland", description: "Alle partners zijn voorbereid op uw komst. U kunt direct genieten van uw programma." },
+  { icon: MessageSquare, title: "Uw aanvraag", description: "U vertelt ons groepsgrootte, periode, overnachting en wat u met het programma wilt bereiken." },
+  { icon: FileText, title: "Voorstel", description: `${RESPONSE_TIME.within.charAt(0).toUpperCase()}${RESPONSE_TIME.within.slice(1)} ontvangt u een voorstel met het programma en de prijzen per onderdeel.` },
+  { icon: BedDouble, title: "Keuze van het verblijf", description: "Hotel, groepsaccommodatie, camping of een combinatie: wij zijn onafhankelijk en kiezen wat bij uw groep past." },
+  { icon: CheckCircle2, title: "Akkoord", description: "U geeft akkoord, wij boeken alle eilandpartners en stemmen de details met u af." },
+  { icon: MapPin, title: "Tijdens het verblijf", description: "Wij zijn er. Eén aanspreekpunt op het eiland, ook als er iets anders loopt dan gepland." },
   { icon: Receipt, title: "Eén factuur", description: "Na afloop ontvangt u één overzichtelijke factuur voor het hele programma." },
 ];
 
@@ -26,16 +27,19 @@ interface ProcessStepsProps {
   intro?: string;
   /** Eigen stappen; standaard de zes van de werkwijze. */
   steps?: ProcessStep[];
+  /** Eén alinea onder de stappen, bijvoorbeeld de regel over kleinere groepen. */
+  note?: string;
 }
 
-/** Genummerde stappen als kaarten; standaard de zes van eerste vraag tot factuur. */
+/** Genummerde stappen als kaarten; standaard de zes van aanvraag tot factuur. */
 export const ProcessSteps = ({
   number,
   tone,
   eyebrow = "Werkwijze",
-  title = "Zo verloopt het proces",
-  intro = "Van eerste vraag tot afsluitende factuur, overzichtelijk in zes stappen.",
+  title = "Zo verloopt een meerdaags programma",
+  intro = "Van aanvraag tot factuur, overzichtelijk in zes stappen.",
   steps = WERKWIJZE_STEPS,
+  note,
 }: ProcessStepsProps) => (
   <Section tone={tone}>
     <Container size="wide">
@@ -57,6 +61,7 @@ export const ProcessSteps = ({
           );
         })}
       </ol>
+      {note && <p className="mx-auto mt-10 max-w-3xl text-center text-lg leading-relaxed text-muted-foreground">{note}</p>}
     </Container>
   </Section>
 );

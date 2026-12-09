@@ -1,8 +1,9 @@
 # Plan: de website en de aanvraag voor 2027
 
-Status: akkoord van Erwin op 9 december 2026 ("begin met fase 1"). Fase 1 is
-gebouwd op 9 december (zie "Fase 1: gebouwd" hieronder); fase 2 tot 4
-wachten op het sein van Erwin en op de punten onder "Besluiten gevraagd".
+Status: akkoord van Erwin op 9 december 2026 ("begin met fase 1", daarna
+"doorgaan"). Fase 1 en fase 2 zijn gebouwd op 9 december (zie "Fase 1:
+gebouwd" en "Fase 2: gebouwd" hieronder); fase 3 en 4 wachten op het sein
+van Erwin en op de punten onder "Besluiten gevraagd".
 Het plan is van 9 december 2026, op basis van de koerswijziging van Erwin
 van dezelfde dag. Uitvoeren per fase, elk in een eigen pull request met
 preview. Het geparkeerde plan voor grote groepen
@@ -384,6 +385,50 @@ cuisine, high-end, privéchef, "8 tot", "10 tot", "tot 200", "400",
 Island Events, WestCord, Paal 50). Geen apart controlescript tegen de
 database: de vaste teksten noemen na deze fase geen activiteiten meer bij
 naam, dus er valt niets te vergelijken.
+
+**Fase 2: gebouwd (9 december 2026).** De tabel hierboven is uitgevoerd,
+met deze keuzes op de open punten (allemaal terug te draaien):
+
+- Menu en voettekst in drie groepen: "Programma's" (meerdaags bedrijfsuitje,
+  personeelsuitje, zakelijk evenement, verenigings- en groepsweekend,
+  familieweekend, jubileum, trouwen op Vlieland, plus voorbeeldprogramma's,
+  referenties en alle doelgroepen), "Zelf regelen op Vlieland" (activiteiten
+  direct boeken, fietsen huren, alle activiteiten, overnachten, samen eten,
+  agenda, met de programma-bouwer en snel aanvragen als tekstlink) en "Over
+  ons". De programma-bouwer is uit het menu (vraag 4). De voettekstkolom
+  "Onze horeca" met Café Boven en Trattoria Oliva is weg: zij passen niet bij
+  "onafhankelijk" en de cateringlijn; terugzetten is één lijstje.
+- Trouwen op Vlieland: nieuwe pagina `/trouwen-op-vlieland` op het
+  landingssjabloon (de doorsturing naar vlieland.nl is weg), met de knop naar
+  het formulier met `?soort=bruiloft`. Het sjabloon kreeg daarvoor een
+  optioneel veld `cta`.
+- Catering: de pagina heet "Groepsdiners op locatie voor grote groepen" met
+  één sectie per locatie en "Lunchpakketten voor onderweg" zonder inhoud. De
+  foto's van het plateren, de gedekte tafel en De Lange Paal zijn weg (vraag
+  7); de locatiefoto's van de Bolder en Fortuna blijven. Het formulier
+  `/catering-aanvragen` heeft één format met een verplichte locatiekeuze
+  (vanaf 20 personen); de mailteksten in de edge function
+  `send-catering-request` zijn herschreven, geen migratie nodig.
+- Activiteiten: `/activiteiten-vlieland` leest uit de gepubliceerde
+  bouwstenen; de vaste lijsten (ook `ActivityFilter` en de uitgelichte
+  activiteiten op die pagina) zijn weg. `ActivityFilter`, `activityLinks.ts`
+  en `activityFacets.ts` zijn nu alleen nog via `SeeAlsoActivities` of
+  helemaal niet in gebruik: opruimen in fase 4. `activityContent.ts` (vaste
+  teksten per bouwsteen) is niet aangeraakt; de wadlooppagina blijft
+  (vraag 6).
+- Voorbeeldprogramma's: de doelgroepregels in `programTemplateCopy.ts` op 20
+  tot 150, filter "Meerdaags" standaard aan. De verhalen van bestaande
+  programma's beschrijven nog de inhoud van die programma's; depubliceren
+  van kleine programma's is admin-werk voor Erwin.
+- Niet gebouwd, wacht op besluit: referenties met naam op de homepage
+  (vraag 5), de hub-pagina (vraag 12), het manifest (tekstvraag 7).
+- Bewaking: `src/content/landings/__tests__/publieke-teksten.test.ts` leest
+  llms.txt, de landingsteksten, de homepage, het menu en de publieke
+  pagina's en faalt op BBQ, chefs bij naam, high-end, oude groepsgroottes,
+  partners bij naam, gedachtestreepjes en activiteiten bij naam in vaste
+  teksten (klantcitaten en de twee activiteitpagina's uitgezonderd).
+- Na de deploy: in Search Console het nieuwe adres `/trouwen-op-vlieland`
+  laten indexeren; de sitemap is opnieuw gegenereerd en bevat het.
 
 ### Fase 3: admin en doorverwijzingen (2 dagen)
 

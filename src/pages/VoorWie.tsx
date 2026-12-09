@@ -16,22 +16,22 @@ const FAQ = [
   {
     question: "Voor welke groepen organiseert Bureau Vlieland programma's?",
     answer:
-      "Wij werken voor bedrijven (teamuitjes, heisessies, incentives en jubilea), verenigingen en studiegroepen, en voor families en vriendengroepen. Groepen vanaf 20 personen tot ruim 200 deelnemers zijn mogelijk.",
+      "Wij werken voor bedrijven en organisaties die met de hele club komen, voor verenigingen en clubs, voor families en reünies, en voor meerdaagse bijeenkomsten zoals een nascholing, congres of bestuursweekend. Groepen van 20 tot 150 personen, meestal met overnachting.",
   },
   {
     question: "Wat is de minimale groepsgrootte?",
     answer:
-      "Voor een compleet verzorgd programma werken wij vanaf 20 personen. Kleinere gezelschappen kunnen [losse activiteiten boeken](/activiteiten-boeken) via de website.",
+      "Wij organiseren programma's voor groepen van 20 tot 150 personen. Bent u met een kleinere groep? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners. Losse activiteiten kunt u ook [direct online boeken](/activiteiten-boeken).",
   },
   {
     question: "Kan Bureau Vlieland ook een programma voor één dag maken?",
     answer:
-      "Ja. Veel groepen komen met de ochtendboot en gaan aan het begin van de avond terug. Wij plannen de dag rond de afvaarttijden van Rederij Doeksen.",
+      "Onze kern is het meerdaagse programma met overnachting. Komt u voor een dag? Doe gewoon uw aanvraag: wij brengen die onder bij een van onze vaste eilandpartners en laten u binnen 5 werkdagen weten hoe wij u verder helpen.",
   },
   {
     question: "Regelt Bureau Vlieland ook de overnachting?",
     answer:
-      "Ja. Wij vragen [logies](/logies-vlieland) aan bij hotels, groepsaccommodaties en vakantiehuizen op Vlieland en zetten dat op dezelfde offerte en factuur.",
+      "Ja. Wij zijn onafhankelijk van hotels en accommodaties en kiezen per groep het [verblijf](/logies-vlieland) dat past: hotel, groepsaccommodatie, camping of een combinatie. Het staat op dezelfde offerte en factuur als het programma.",
   },
 ];
 
@@ -49,14 +49,14 @@ const VoorWie = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Voor wie – Bureau Vlieland | Bedrijven, teams en organisaties</title>
+        <title>Voor wie – Bureau Vlieland | Groepen van 20 tot 150 personen</title>
         <meta
           name="description"
-          content="Bureau Vlieland organiseert voor bedrijven, teams en organisaties die kwaliteit en één aanspreekpunt centraal stellen. Van MT tot projectgroep."
+          content="Bureau Vlieland organiseert meerdaagse programma's voor groepen van 20 tot 150 personen: bedrijven en organisaties, verenigingen, families en reünies, meerdaagse bijeenkomsten."
         />
         <link rel="canonical" href={URL} />
         <meta property="og:title" content="Voor wie – Bureau Vlieland" />
-        <meta property="og:description" content="Bureau Vlieland organiseert voor bedrijven, teams en organisaties die kwaliteit en één aanspreekpunt centraal stellen." />
+        <meta property="og:description" content="Meerdaagse programma's voor groepen van 20 tot 150 personen op Vlieland: één aanspreekpunt, één factuur." />
         <meta property="og:url" content={URL} />
         {socialImageMeta("/og/voor-wie.jpg")}
       </Helmet>
@@ -67,7 +67,7 @@ const VoorWie = () => {
           alt="Groep op een speedboot bij Vlieland"
           eyebrow="Voor wie"
           title="Voor wie"
-          intro="Groepen die kwaliteit en één aanspreekpunt centraal stellen: bedrijven en teams, directies, organisaties en de bureaus en trainers die met hen werken."
+          intro="Groepen van 20 tot 150 personen die met de hele club naar Vlieland komen: bedrijven en organisaties, verenigingen en clubs, families en reünies, en meerdaagse bijeenkomsten."
           cta={{ label: "Start uw aanvraag", to: "/programma-op-maat" }}
           secondary={{ label: "Liever zelf samenstellen?", to: "/programma-samenstellen" }}
         />

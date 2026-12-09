@@ -7,7 +7,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Een congres, kick-off, klantendag of bedrijfsfeest op Vlieland. Bureau Vlieland regelt locatie, techniek, catering, logies en programma vanaf het eiland.";
+  "Een congres, kick-off, klantendag of bedrijfsfeest op Vlieland voor 20 tot 150 deelnemers, voor een dag of met overnachting. Bureau Vlieland regelt locatie, techniek, groepsdiner, logies en programma vanaf het eiland.";
 
 export const zakelijkEvenementVlieland: LandingContent = {
   slug: "zakelijk-evenement-vlieland",
@@ -21,7 +21,7 @@ export const zakelijkEvenementVlieland: LandingContent = {
     alt: "Zakelijk evenement op Vlieland",
     eyebrow: "Zakelijk evenement",
     title: "Zakelijk evenement op Vlieland",
-    intro: "Voor congressen, bijeenkomsten en zakelijke evenementen biedt Vlieland een unieke setting. Wij nemen de volledige organisatie uit handen.",
+    intro: "Voor congressen, bijeenkomsten en zakelijke evenementen van 20 tot 150 deelnemers, met of zonder overnachting, biedt Vlieland een unieke setting. Wij nemen de volledige organisatie uit handen.",
   },
   intro: {
     title: "Weg van de waan van de dag",
@@ -39,16 +39,16 @@ export const zakelijkEvenementVlieland: LandingContent = {
       items: [
         { icon: Building2, title: "Professionele setting", text: "Vergaderlocaties met alle faciliteiten." },
         { icon: Mic, title: "Complete organisatie", text: "Van techniek tot catering geregeld." },
-        { icon: Users, title: "Flexibele schaalgrootte", text: "Van 20 tot 200 deelnemers." },
+        { icon: Users, title: "Flexibele schaalgrootte", text: "Van 20 tot 150 deelnemers." },
       ],
     },
     {
       kind: "gallery",
       title: "Complete organisatie",
-      intro: "Van locatie tot logistiek, van catering tot programma: wij verzorgen het complete traject.",
+      intro: "Van locatie tot logistiek, van groepsdiner tot programma: wij verzorgen het complete traject.",
       images: [
         { src: tentSetupImage, alt: "Opbouw van een tent voor een evenement op Vlieland", title: "Locatie en materialen", text: "Tenten, meubilair, techniek en aankleding op maat." },
-        { src: outdoorDiningImage, alt: "Zakelijk diner buiten op Vlieland", title: "Catering op niveau", text: "Van koffiepauze tot galadiner, passend bij uw evenement." },
+        { src: outdoorDiningImage, alt: "Zakelijk diner buiten op Vlieland", title: "Groepsdiner op locatie", text: "In de Bolder, bij Brouwerij Fortuna of buiten in overleg, via onze vaste eilandpartners; lunchpakketten voor onderweg." },
         { src: eventNightImage, alt: "Avondevenement op Vlieland", title: "Netwerkprogramma", text: "Borrels, activiteiten en informele momenten tussendoor." },
       ],
     },
@@ -84,12 +84,12 @@ export const zakelijkEvenementVlieland: LandingContent = {
     {
       question: "Voor hoeveel deelnemers kan een zakelijk evenement op Vlieland?",
       answer:
-        "Comfortabel tot circa 150 deelnemers. Daarboven werken wij met meerdere locaties of een hotelovername. De capaciteit van de boot en van de logies op Vlieland bepalen de bovengrens; wij plannen daarop.",
+        "Van 20 tot 150 deelnemers. De capaciteit van de boot en van de logies op Vlieland bepalen de bovengrens; wij plannen daarop. Een kleiner gezelschap brengen wij onder bij een van onze vaste eilandpartners.",
     },
     {
       question: "Wat kost een zakelijk evenement op Vlieland?",
       answer:
-        "Een eendaags zakelijk evenement start vanaf ongeveer € 150 per persoon (locatie, catering en basisprogramma, exclusief overtocht). Meerdaags met overnachting vanaf € 395 per persoon.",
+        "Een eendaags zakelijk evenement start vanaf ongeveer € 150 per persoon (locatie, groepsdiner en basisprogramma, exclusief overtocht). Meerdaags met overnachting vanaf € 395 per persoon.",
     },
     {
       question: "Welke locaties zijn beschikbaar voor een congres of evenement?",

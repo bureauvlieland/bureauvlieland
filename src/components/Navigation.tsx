@@ -4,33 +4,33 @@ import { useState, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/logo.png";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import {
-  ProgrammasMega,
-  InspiratieDropdown,
-  VoorWieMega,
-  OverOnsDropdown,
-  navItems,
-} from "./navigation/MegaDropdown";
+import { ProgrammasMega, ZelfRegelenMega, OverOnsDropdown, navItems } from "./navigation/MegaDropdown";
 import { MobileNav } from "./navigation/MobileNav";
 import { useCartSafe } from "@/contexts/CartContext";
 
-const watWeOrganiserenHrefs = [
-  ...navItems.watWeOrganiserenItems.map((i) => i.href),
-  // legacy/SEO landings that conceptually belong to this group
+const programmasHrefs = [
+  ...navItems.programmasItems.map((i) => i.href),
+  ...navItems.inspiratieItems.map((i) => i.href).filter((h) => h !== "/voor-wie"),
+  // overige doelgroeppagina's horen bij deze groep
+  "/bedrijfsuitje-vlieland",
+  "/teamuitje-vlieland",
+  "/heisessie-vlieland",
+  "/incentive-reis-vlieland",
+  "/bedrijfsuitje-ideeen-vlieland",
+  "/groepsreizen-vlieland",
+  "/programma-op-maat",
+];
+
+const zelfRegelenHrefs = [
+  ...navItems.zelfRegelenItems.map((i) => i.href),
+  ...navItems.zelfRegelenTekstlinks.map((i) => i.href),
+  // legacy/SEO landings die hier conceptueel bij horen
   "/activiteiten-vlieland",
   "/wadlopen-vlieland",
   "/zeehondentochten-vlieland",
-  "/snel-aanvragen",
-  "/activiteiten-boeken",
-  "/programma-samenstellen",
   "/catering-aanvragen",
-];
-
-const inspiratieHrefs = navItems.inspiratieItems.map((i) => i.href);
-
-const voorWieHrefs = [
-  ...navItems.voorBedrijvenItems.map((i) => i.href),
-  ...navItems.voorPriveItems.map((i) => i.href),
+  "/logies-aanvragen",
+  "/activiteit",
 ];
 
 const overOnsHrefs = navItems.overOnsItems.map((i) => i.href);
@@ -43,7 +43,7 @@ function useNavItemClass(hrefs: string[]) {
     : "text-sm text-muted-foreground hover:text-foreground transition-colors";
 }
 
-type DropdownKey = "programmas" | "inspiratie" | "voorwie" | "overons" | null;
+type DropdownKey = "programmas" | "zelfregelen" | "overons" | null;
 
 export const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -53,9 +53,8 @@ export const Navigation = () => {
   const cartCount = cart?.cartItems.length ?? 0;
   const cartPulse = cart?.itemJustAdded;
 
-  const programmasClass = useNavItemClass(watWeOrganiserenHrefs);
-  const inspiratieClass = useNavItemClass(inspiratieHrefs);
-  const voorWieClass = useNavItemClass(voorWieHrefs);
+  const programmasClass = useNavItemClass(programmasHrefs);
+  const zelfRegelenClass = useNavItemClass(zelfRegelenHrefs);
   const overOnsClass = useNavItemClass(overOnsHrefs);
 
   const open = useCallback((key: Exclude<DropdownKey, null>) => {
@@ -115,9 +114,8 @@ export const Navigation = () => {
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-5">
-              {renderDropdown("programmas", "Wat we organiseren", programmasClass, ProgrammasMega)}
-              {renderDropdown("inspiratie", "Inspiratie", inspiratieClass, InspiratieDropdown)}
-              {renderDropdown("voorwie", "Voor wie", voorWieClass, VoorWieMega)}
+              {renderDropdown("programmas", "Programma's", programmasClass, ProgrammasMega)}
+              {renderDropdown("zelfregelen", "Zelf regelen op Vlieland", zelfRegelenClass, ZelfRegelenMega)}
               {renderDropdown("overons", "Over ons", overOnsClass, OverOnsDropdown)}
 
               {/* CTA */}

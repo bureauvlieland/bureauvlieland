@@ -42,10 +42,6 @@ const Partners = lazy(() => import("./pages/Partners"));
 const Programmas = lazy(() => import("./pages/Programmas"));
 const Evenementen = lazy(() => import("./pages/Evenementen"));
 const LandingRoute = lazy(() => import("./components/landing/LandingRoute"));
-const ExternalRedirect = ({ to }: { to: string }) => {
-  if (typeof window !== "undefined") window.location.replace(to);
-  return null;
-};
 const ProgrammaSamenstellen = lazy(() => import("./pages/ProgrammaSamenstellen"));
 const SnelAanvragen = lazy(() => import("./pages/SnelAanvragen"));
 const ProgrammaOpMaat = lazy(() => import("./pages/ProgrammaOpMaat"));
@@ -204,7 +200,6 @@ const App = () => {
             {ALL_LANDING_PATHS.map((path) => (
               <Route key={path} path={path} element={<LandingRoute path={path} />} />
             ))}
-            <Route path="/trouwen-op-vlieland" element={<ExternalRedirect to="https://www.vlieland.nl/trouwen-op-vlieland" />} />
             <Route path="/programma-samenstellen" element={
               <FeatureGate featureKey="customer_portal_enabled">
                 <ProgrammaSamenstellen />

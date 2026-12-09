@@ -36,17 +36,17 @@ const L = {
   logies: {
     href: "/logies-vlieland",
     label: "Overnachten op Vlieland",
-    description: "Hotels, groepsaccommodaties en kamperen",
+    description: "Hotel, groepsaccommodatie of camping voor uw groep",
   },
   catering: {
     href: "/catering",
-    label: "Catering",
-    description: "Van lunch tot shared dining op locatie",
+    label: "Samen eten",
+    description: "Groepsdiners op locatie en lunchpakketten voor onderweg",
   },
   cateringAanvragen: {
-    href: "/programma-op-maat?nodig=eten",
-    label: "Catering aanvragen",
-    description: "Vertel ons wat u wilt eten en drinken, wij sturen een voorstel",
+    href: "/catering-aanvragen",
+    label: "Groepsdiner aanvragen",
+    description: "Locatie, datum en aantal personen, wij regelen het met onze eilandpartners",
   },
   evenementen: {
     href: "/evenementen",
@@ -56,7 +56,7 @@ const L = {
   voorbeeldprogrammas: {
     href: "/voorbeeldprogrammas",
     label: "Voorbeeldprogramma's",
-    description: "Kant-en-klare dagindelingen van eerdere groepen",
+    description: "Meerdaagse programma's van eerdere groepen",
   },
   samenstellen: {
     href: "/programma-samenstellen",
@@ -161,7 +161,12 @@ const L = {
   voorWie: {
     href: "/voor-wie",
     label: "Voor wie wij werken",
-    description: "Bedrijven, verenigingen en families",
+    description: "Groepen van 20 tot 150 personen: bedrijven, verenigingen en families",
+  },
+  trouwen: {
+    href: "/trouwen-op-vlieland",
+    label: "Trouwen op Vlieland",
+    description: "Wij regelen het met onze partners op het eiland",
   },
 } satisfies Record<string, InternalLink>;
 
@@ -274,11 +279,15 @@ const CLUSTERS: Record<string, Cluster> = {
   },
   "/jubileum-vlieland": {
     title: "Ook interessant",
-    links: [L.opMaat, L.evenementen, L.groepsweekend, L.catering, L.logies, L.bouwstenen],
+    links: [L.opMaat, L.trouwen, L.groepsweekend, L.catering, L.logies, L.bouwstenen],
+  },
+  "/trouwen-op-vlieland": {
+    title: "Ook interessant",
+    links: [L.logies, L.jubileum, L.familieweekend, L.catering, L.faq, L.contact],
   },
   "/familieweekend-vlieland": {
     title: "Ook interessant",
-    links: [L.groepsweekend, L.activiteitenVlieland, L.zeehonden, L.logies, L.bouwstenen, L.voorbeeldprogrammas],
+    links: [L.groepsweekend, L.trouwen, L.jubileum, L.logies, L.bouwstenen, L.voorbeeldprogrammas],
   },
 };
 

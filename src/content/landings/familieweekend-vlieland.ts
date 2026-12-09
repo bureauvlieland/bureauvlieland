@@ -8,7 +8,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Een familieweekend op Vlieland: van opa en oma tot kleinkinderen. Bureau Vlieland regelt groepsaccommodatie, activiteiten voor alle leeftijden, catering en overtocht.";
+  "Een familieweekend op Vlieland met overnachting, voor families van 20 tot 150 personen, van opa en oma tot kleinkinderen. Bureau Vlieland regelt groepsaccommodatie, activiteiten voor alle leeftijden via onze eilandpartners, groepsdiner en overtocht.";
 
 export const familieweekendVlieland: LandingContent = {
   slug: "familieweekend-vlieland",
@@ -22,13 +22,13 @@ export const familieweekendVlieland: LandingContent = {
     alt: "Familie in de duinen van Vlieland",
     eyebrow: "Familieweekend",
     title: "Familieweekend op Vlieland",
-    intro: "Van opa en oma tot kleinkinderen: maak samen herinneringen op het mooiste Waddeneiland.",
+    intro: "Van opa en oma tot kleinkinderen, met 20 tot 150 personen een weekend met overnachting: maak samen herinneringen op het mooiste Waddeneiland.",
   },
   intro: {
     title: "De hele familie bij elkaar",
     paragraphs: [
       "Een familieweekend op Vlieland is dé manier om de hele familie bij elkaar te brengen. Geen drukte, geen autoverkeer, wel eindeloze stranden, prachtige natuur en activiteiten voor alle leeftijden. Wij helpen u het weekend samen te stellen.",
-      "Wij zijn uitsluitend op Vlieland actief en kennen elke strandplek, speeltuin en kindvriendelijke aanbieder van het eiland. Persoonlijk advies, geen algemene lijst.",
+      "Wij zijn uitsluitend op Vlieland actief en kennen elke strandplek, speeltuin en kindvriendelijke aanbieder van het eiland. Persoonlijk advies, geen algemene lijst. Komt u met een kleinere familie? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -48,9 +48,9 @@ export const familieweekendVlieland: LandingContent = {
       title: "Activiteiten voor alle leeftijden",
       intro: "Van actief tot ontspannen: voor ieder familielid is er iets leuks.",
       images: [
-        { src: beachActivityImage, alt: "Strandactiviteit voor families op Vlieland", title: "Strandspelen", text: "Beachvolleybal, vliegeren, schelpen zoeken of zandkastelen bouwen." },
-        { src: sealTourImage, alt: "Zeehondentocht op Vlieland", title: "Natuur ontdekken", text: "Zeehondentochten, vogels spotten en een wadexcursie voor jong en oud." },
-        { src: kiteImage, alt: "Vliegeren op het strand van Vlieland", title: "Samen actief", text: "Fietsen, powerkiten of een eilandspel met de hele familie." },
+        { src: beachActivityImage, alt: "Strandactiviteit voor families op Vlieland", title: "Strandspelen", text: "Schelpen zoeken, zandkastelen bouwen of een actieve ochtend op het strand via onze eilandpartners." },
+        { src: sealTourImage, alt: "Boottocht op de Waddenzee bij Vlieland", title: "Natuur ontdekken", text: "Het wad en de Waddenzee ontdekken met de gidsen en schippers van onze eilandpartners, voor jong en oud." },
+        { src: kiteImage, alt: "Vliegeren op het strand van Vlieland", title: "Samen actief", text: "Fietsen over het eiland of een actieve middag op het strand met de hele familie." },
       ],
       aside: {
         icon: BedDouble,
@@ -61,12 +61,12 @@ export const familieweekendVlieland: LandingContent = {
     },
     {
       kind: "split",
-      title: "Zelf koken of laten verzorgen?",
+      title: "Samen eten met de hele familie",
       paragraphs: [
-        "Van BBQ-pakketten die wij bij uw accommodatie bezorgen tot een volledig verzorgd diner op een strandpaviljoen: wij passen ons aan uw wensen aan. Ook met allergieën en kleine eters houden wij rekening.",
-        "Bekijk de [cateringopties](/catering) of vraag ons om een voorstel dat past bij uw familie.",
+        "Van lunchpakketten voor onderweg tot een groepsdiner op locatie, in de Bolder, bij Brouwerij Fortuna of buiten in overleg, via onze vaste eilandpartners. Ook met allergieën en kleine eters houden wij rekening.",
+        "Bekijk de [mogelijkheden voor een groepsdiner](/catering) of vraag ons om een voorstel dat past bij uw familie.",
       ],
-      checklist: ["BBQ-pakket bij de accommodatie", "Lunch onderweg tijdens een fietstocht", "Diner in een restaurant of op het strand"],
+      checklist: ["Groepsdiner op locatie voor de hele familie", "Lunchpakketten voor onderweg tijdens een fietstocht", "Zelf koken in de groepsaccommodatie kan natuurlijk ook"],
       image: { src: outdoorDiningImage, alt: "Diner buiten met de familie op Vlieland" },
     },
   ],
@@ -84,12 +84,12 @@ export const familieweekendVlieland: LandingContent = {
     {
       question: "Welke logies zijn geschikt voor een grote familie op Vlieland?",
       answer:
-        "Groepsaccommodaties, vakantiehuizen voor 8 tot 20 personen en hotels met aangrenzende kamers. Wij selecteren een logies dat past bij de samenstelling van de groep, inclusief de slaapsituatie voor kinderen.",
+        "Groepsaccommodaties, meerdere vakantiehuizen naast elkaar en hotels met aangrenzende kamers. Wij selecteren een logies dat past bij de samenstelling van de groep, inclusief de slaapsituatie voor kinderen.",
     },
     {
       question: "Welke activiteiten zijn er voor kinderen op Vlieland?",
       answer:
-        "Strandactiviteiten, wadexcursies, fietstochten, paardrijden, het avontuur met de Vliehors Expres en speurtochten door de duinen. Alles op veilige loopafstand en zonder druk autoverkeer.",
+        "Strandactiviteiten, fietstochten en activiteiten voor kinderen via onze eilandpartners; het actuele aanbod staat bij de [bouwstenen](/bouwstenen). Alles dichtbij en zonder druk autoverkeer.",
     },
     {
       question: "Wanneer kunnen wij het beste boeken voor een familieweekend?",

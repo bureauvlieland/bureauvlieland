@@ -22,7 +22,7 @@ export const ErwinManifesto = ({ number }: { number: string }) => {
               <div className="aspect-[4/5] overflow-hidden rounded-sm shadow-dramatic">
                 <img
                   src={erwinPortrait}
-                  alt="Erwin Soolsma — Bureau Vlieland"
+                  alt="Erwin Soolsma, Bureau Vlieland"
                   loading="lazy"
                   className="w-full h-full object-cover grayscale-[30%] hover:grayscale-0 transition-all duration-700"
                 />
@@ -45,7 +45,7 @@ export const ErwinManifesto = ({ number }: { number: string }) => {
             transition={{ duration: 0.9, delay: 0.2 }}
             className="col-span-12 lg:col-span-7"
           >
-            <p className="mb-6 text-eyebrow font-medium uppercase text-sand">· {number} — Het verhaal achter</p>
+            <p className="mb-6 text-eyebrow font-medium uppercase text-sand">· {number} · Het verhaal achter</p>
 
             <blockquote className="font-display font-light text-primary-foreground leading-[1.05] text-[clamp(1.75rem,3.5vw,3rem)] mb-10">
               <span className="text-sunset font-normal italic">"</span>

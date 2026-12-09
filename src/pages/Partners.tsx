@@ -112,7 +112,7 @@ const Partners = () => {
         <title>Onze eilandpartners | Bureau Vlieland</title>
         <meta
           name="description"
-          content="Maak kennis met onze partners op Vlieland: activiteitenaanbieders, accommodaties en lokale ondernemers achter onze programma's."
+          content="Onze eilandpartners op Vlieland: activiteitenaanbieders, accommodaties en lokale ondernemers. Wij zijn onafhankelijk en kiezen per groep wat past."
         />
         <link rel="canonical" href={URL} />
         <meta property="og:title" content="Onze eilandpartners | Bureau Vlieland" />
@@ -128,7 +128,7 @@ const Partners = () => {
           alt="Het landschap van Vlieland"
           eyebrow="Eilandpartners"
           title="Onze eilandpartners"
-          intro="Lokale ondernemers, restaurants, gidsen en accommodaties die uw programma op Vlieland mogelijk maken. Wij kennen ze persoonlijk en boeken ze voor u."
+          intro="Wij zijn onafhankelijk van hotels en accommodaties: uit deze eilandpartners kiezen wij per groep. Lokale ondernemers, gidsen en accommodaties die wij persoonlijk kennen en voor u boeken."
           cta={{ label: "Start uw aanvraag", to: "/programma-op-maat" }}
           secondary={{ label: "Bekijk de bouwstenen", to: "/bouwstenen" }}
         />

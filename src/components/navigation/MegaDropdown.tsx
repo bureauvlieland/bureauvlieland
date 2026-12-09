@@ -1,18 +1,19 @@
 import { Link } from "react-router-dom";
 import {
-  Sparkles,
-  MessageSquareHeart,
   ArrowRight,
-  Compass,
   BedDouble,
-  UtensilsCrossed,
+  Bike,
+  Briefcase,
+  CalendarDays,
+  Compass,
+  ExternalLink,
+  Gem,
+  Heart,
   PartyPopper,
-  Lightbulb,
-  ClipboardList,
-  HelpCircle,
+  Tent,
+  UtensilsCrossed,
+  Users,
   Zap,
-  BookMarked,
-  PenLine,
 } from "lucide-react";
 
 interface NavItem {
@@ -27,122 +28,117 @@ interface MegaDropdownProps {
   onNavigate?: () => void;
 }
 
-// "Wat we organiseren" — four categories the customer recognises.
-// "Bouwstenen" lives under the customer-friendly label "Activiteiten".
-const watWeOrganiserenItems: NavItem[] = [
+// Drie groepen (plan website 2027, fase 2): wat wij voor u regelen, wat u zelf
+// op Vlieland regelt, en over ons. Geen eigen menu-ingang meer voor de
+// programma-bouwer; die blijft als tekstlink onder "Zelf regelen".
+const programmasItems: NavItem[] = [
   {
-    label: "Activiteiten",
-    href: "/bouwstenen",
-    description: "Inspiratie: alle activiteiten op een rij",
+    label: "Meerdaags bedrijfsuitje",
+    href: "/meerdaags-bedrijfsuitje-vlieland",
+    description: "Twee of drie dagen met de hele organisatie op het eiland",
     icon: Compass,
     highlight: true,
   },
   {
-    label: "Direct boeken",
+    label: "Personeelsuitje",
+    href: "/personeelsuitje-vlieland",
+    description: "Met de hele club naar Vlieland, met of zonder overnachting",
+    icon: Users,
+  },
+  {
+    label: "Zakelijk evenement",
+    href: "/zakelijk-evenement-vlieland",
+    description: "Congres, nascholing of bestuursweekend op het eiland",
+    icon: Briefcase,
+  },
+  {
+    label: "Verenigings- en groepsweekend",
+    href: "/groepsweekend-vlieland",
+    description: "Een weekend weg met de vereniging, club of vriendengroep",
+    icon: Tent,
+  },
+  {
+    label: "Familieweekend",
+    href: "/familieweekend-vlieland",
+    description: "Drie generaties samen op het eiland",
+    icon: Heart,
+  },
+  {
+    label: "Jubileum vieren",
+    href: "/jubileum-vlieland",
+    description: "Een mijlpaal vieren met al uw gasten",
+    icon: PartyPopper,
+  },
+  {
+    label: "Trouwen op Vlieland",
+    href: "/trouwen-op-vlieland",
+    description: "Wij regelen het met onze partners op het eiland",
+    icon: Gem,
+  },
+];
+
+// Onder de programma's: kijken hoe anderen het deden.
+const inspiratieItems: NavItem[] = [
+  { label: "Voorbeeldprogramma's", href: "/voorbeeldprogrammas" },
+  { label: "Referenties", href: "/referenties" },
+  { label: "Alle doelgroepen", href: "/voor-wie" },
+];
+
+// "Zelf regelen op Vlieland": wat de klant zonder voorstel kan regelen.
+const zelfRegelenItems: NavItem[] = [
+  {
+    label: "Activiteiten direct boeken",
     href: "/activiteiten-boeken",
-    description: "Bekijk vertrektijden en boek losse activiteiten direct online",
+    description: "Bekijk vertrektijden en boek losse activiteiten online",
     icon: Zap,
+    highlight: true,
+  },
+  {
+    label: "Alle activiteiten",
+    href: "/bouwstenen",
+    description: "De activiteiten van onze eilandpartners op een rij",
+    icon: Compass,
   },
   {
     label: "Overnachten",
     href: "/logies-vlieland",
-    description: "Hotels, groepsaccommodaties en kamperen",
+    description: "Hotel, groepsaccommodatie of camping voor uw groep",
     icon: BedDouble,
   },
   {
-    label: "Catering",
+    label: "Samen eten",
     href: "/catering",
-    description: "Van lunch tot diner, op locatie of in onze horeca",
+    description: "Groepsdiners op locatie en lunchpakketten voor onderweg",
     icon: UtensilsCrossed,
   },
   {
-    label: "Evenementen",
+    label: "Agenda",
     href: "/evenementen",
-    description: "Zakelijke evenementen en bijzondere gelegenheden",
-    icon: PartyPopper,
-  },
-  {
-    label: "Zelf samenstellen",
-    href: "/programma-samenstellen",
-    description: "Liever zelf puzzelen? Bouw een programma en zie direct prijzen",
-    icon: PenLine,
+    description: "Wat er op het eiland te doen is",
+    icon: CalendarDays,
   },
 ];
 
-// "Populair op Vlieland" — long-tail landingspagina's, ook vanuit het menu bereikbaar.
-const populairItems: NavItem[] = [
-  { label: "Activiteiten Vlieland", href: "/activiteiten-vlieland" },
-  { label: "Zeehondentochten", href: "/zeehondentochten-vlieland" },
-  { label: "Wadlopen", href: "/wadlopen-vlieland" },
-  { label: "Direct boeken", href: "/activiteiten-boeken" },
-  { label: "Catering aanvragen", href: "/programma-op-maat?nodig=eten" },
-];
+/** Externe link: fietsen huren, buiten de site. */
+export const FIETSEN_HUREN = {
+  label: "Fietsen huren",
+  href: "https://bureauvlieland.fietsreserveren.nl/",
+};
 
-// "Inspiratie" — oriëntatie, geen directe aanvraag.
-const inspiratieItems: NavItem[] = [
-  {
-    label: "Voorbeeldprogramma's",
-    href: "/voorbeeldprogrammas",
-    description: "Kant-en-klare programma's van eerdere groepen",
-    icon: Sparkles,
-  },
-  {
-    label: "Referenties",
-    href: "/referenties",
-    description: "Zo deden andere groepen het: echte programma's met citaat",
-    icon: BookMarked,
-  },
-  {
-    label: "Bedrijfsuitje ideeën",
-    href: "/bedrijfsuitje-ideeen-vlieland",
-    description: "Inspiratie voor uw volgende bedrijfsuitje",
-    icon: Lightbulb,
-  },
-  {
-    label: "Onze werkwijze",
-    href: "/onze-werkwijze",
-    description: "Zo werkt een aanvraag bij Bureau Vlieland",
-    icon: ClipboardList,
-  },
-  {
-    label: "Programma op maat",
-    href: "/programma-op-maat",
-    description: "Liever dat wij het voor u uitwerken? Vraag maatwerk aan",
-    icon: MessageSquareHeart,
-  },
-  {
-    label: "Veelgestelde vragen",
-    href: "/veelgestelde-vragen",
-    description: "Antwoord op vragen over prijzen, offerte en logistiek",
-    icon: HelpCircle,
-  },
-];
-
-// Voor wie — landings (B2B + B2C)
-const voorBedrijvenItems: NavItem[] = [
-  { label: "Bedrijfsuitje Vlieland", href: "/bedrijfsuitje-vlieland", highlight: true },
-  { label: "Personeelsuitje", href: "/personeelsuitje-vlieland" },
-  { label: "Meerdaags bedrijfsuitje", href: "/meerdaags-bedrijfsuitje-vlieland" },
-  { label: "Teambuilding", href: "/teamuitje-vlieland" },
-  { label: "Heisessie", href: "/heisessie-vlieland" },
-  { label: "Zakelijk evenement", href: "/zakelijk-evenement-vlieland" },
-  { label: "Incentive", href: "/incentive-reis-vlieland" },
-  { label: "Bedrijfsuitje ideeën", href: "/bedrijfsuitje-ideeen-vlieland" },
-];
-
-const voorPriveItems: NavItem[] = [
-  { label: "Groepsreis Vlieland", href: "/groepsreizen-vlieland", highlight: true },
-  { label: "Groepsweekend", href: "/groepsweekend-vlieland" },
-  { label: "Jubileum vieren", href: "/jubileum-vlieland" },
-  { label: "Familieweekend", href: "/familieweekend-vlieland" },
+// Tekstlinks onder "Zelf regelen": de programma-bouwer en snel aanvragen.
+const zelfRegelenTekstlinks: NavItem[] = [
+  { label: "Zelf een programma samenstellen", href: "/programma-samenstellen" },
+  { label: "Snel aanvragen", href: "/snel-aanvragen" },
 ];
 
 const overOnsItems: NavItem[] = [
-  { label: "Over Bureau Vlieland", href: "/over-ons" },
   { label: "Onze werkwijze", href: "/onze-werkwijze" },
+  { label: "Voor wie", href: "/voor-wie" },
+  { label: "Over Bureau Vlieland", href: "/over-ons" },
   { label: "Aangesloten partners", href: "/partners" },
   { label: "Samenwerken", href: "/samenwerken" },
   { label: "Contact", href: "/contact" },
+  { label: "Veelgestelde vragen", href: "/veelgestelde-vragen" },
 ];
 
 const renderIconCard = (item: NavItem, onNavigate?: () => void) => {
@@ -176,19 +172,19 @@ const renderIconCard = (item: NavItem, onNavigate?: () => void) => {
 
 export const ProgrammasMega = ({ onNavigate }: MegaDropdownProps) => {
   return (
-    <div className="bg-card p-6 w-[420px] rounded-lg">
+    <div className="bg-card p-6 w-[440px] rounded-lg">
       <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-4">
-        Wat we organiseren
+        Programma's voor groepen van 20 tot 150 personen
       </h3>
       <div className="space-y-1.5">
-        {watWeOrganiserenItems.map((item) => renderIconCard(item, onNavigate))}
+        {programmasItems.map((item) => renderIconCard(item, onNavigate))}
       </div>
 
       <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mt-5 mb-3 pt-4 border-t border-border">
-        Populair op Vlieland
+        Inspiratie
       </h3>
       <div className="flex flex-wrap gap-2">
-        {populairItems.map((item) => (
+        {inspiratieItems.map((item) => (
           <Link
             key={item.href}
             to={item.href}
@@ -203,58 +199,43 @@ export const ProgrammasMega = ({ onNavigate }: MegaDropdownProps) => {
   );
 };
 
-export const InspiratieDropdown = ({ onNavigate }: MegaDropdownProps) => {
+export const ZelfRegelenMega = ({ onNavigate }: MegaDropdownProps) => {
   return (
     <div className="bg-card p-6 w-[420px] rounded-lg">
       <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-4">
-        Inspiratie & oriëntatie
+        Zelf regelen op Vlieland
       </h3>
       <div className="space-y-1.5">
-        {inspiratieItems.map((item) => renderIconCard(item, onNavigate))}
-      </div>
-    </div>
-  );
-};
-
-export const VoorWieMega = ({ onNavigate }: MegaDropdownProps) => {
-  return (
-    <div className="grid grid-cols-2 gap-6 p-6 min-w-[520px]">
-      <div>
-        <h3 className="text-eyebrow font-semibold uppercase text-muted-foreground mb-3">
-          Voor bedrijven
-        </h3>
-        <div className="space-y-1">
-          {voorBedrijvenItems.map((item) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              onClick={onNavigate}
-              className={`block rounded-md px-3 py-2 text-sm transition-colors hover:bg-accent hover:text-accent-foreground ${
-                item.highlight ? "font-semibold text-foreground" : "text-muted-foreground"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
+        {zelfRegelenItems.map((item) => renderIconCard(item, onNavigate))}
+        <a
+          href={FIETSEN_HUREN.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onNavigate}
+          className="group flex items-start gap-3 rounded-lg p-3 transition-all duration-150 hover:bg-primary/5 hover:translate-x-0.5"
+        >
+          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+            <Bike className="h-4 w-4" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-sm font-semibold text-foreground leading-tight">{FIETSEN_HUREN.label}</span>
+            <span className="block text-xs text-muted-foreground mt-0.5">Reserveer uw fietsen online, u haalt ze op bij de boot</span>
+          </span>
+          <ExternalLink className="h-4 w-4 mt-1 text-muted-foreground" />
+        </a>
       </div>
 
-      <div>
-        <h3 className="text-eyebrow font-semibold uppercase text-muted-foreground mb-3">
-          Voor privé
-        </h3>
-        <div className="space-y-1">
-          {voorPriveItems.map((item) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              onClick={onNavigate}
-              className="block rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
+      <div className="mt-5 pt-4 border-t border-border flex flex-wrap gap-x-4 gap-y-1">
+        {zelfRegelenTekstlinks.map((item) => (
+          <Link
+            key={item.href}
+            to={item.href}
+            onClick={onNavigate}
+            className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+          >
+            {item.label}
+          </Link>
+        ))}
       </div>
     </div>
   );
@@ -278,10 +259,9 @@ export const OverOnsDropdown = ({ onNavigate }: MegaDropdownProps) => {
 };
 
 export const navItems = {
-  watWeOrganiserenItems,
-  populairItems,
+  programmasItems,
   inspiratieItems,
-  voorBedrijvenItems,
-  voorPriveItems,
+  zelfRegelenItems,
+  zelfRegelenTekstlinks,
   overOnsItems,
 };

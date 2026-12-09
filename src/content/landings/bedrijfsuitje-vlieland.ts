@@ -4,7 +4,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Een bedrijfsuitje op het Waddeneiland Vlieland, van 20 tot 200 personen: activiteiten, catering, overtocht en overnachting in één programma, geregeld door een bureau op het eiland zelf.";
+  "Een bedrijfsuitje op het Waddeneiland Vlieland voor groepen van 20 tot 150 personen, met of zonder overnachting: activiteiten via onze eilandpartners, groepsdiner op locatie, overtocht en logies in één programma, geregeld door een bureau op het eiland zelf.";
 
 export const bedrijfsuitjeVlieland: LandingContent = {
   slug: "bedrijfsuitje-vlieland",
@@ -18,13 +18,13 @@ export const bedrijfsuitjeVlieland: LandingContent = {
     eyebrow: "Bedrijfsuitje",
     title: "Bedrijfsuitje op Vlieland",
     intro:
-      "Geen standaard dagje uit, maar samen loskomen van de dagelijkse dynamiek, op een eiland waar rust, ruimte en aandacht vanzelf ontstaan.",
+      "Voor groepen van 20 tot 150 personen, voor een dag of met overnachting: geen standaard dagje uit, maar samen loskomen van de dagelijkse dynamiek, op een eiland waar rust, ruimte en aandacht vanzelf ontstaan.",
   },
   intro: {
     title: "Waarom een bedrijfsuitje op Vlieland?",
     paragraphs: [
-      "Bureau Vlieland organiseert bedrijfsuitjes die verder gaan dan een losse activiteit: inhoudelijk sterk, logistiek kloppend en volledig afgestemd op uw organisatie.",
-      "Vlieland is overzichtelijk, autoluw en ongedwongen. Juist daardoor ontstaat ruimte voor echte aandacht. Geen afleiding, geen haast, maar tijd voor samenwerking, reflectie en ontspanning. Of het nu gaat om een eendaags programma of een [meerdaags bedrijfsuitje met overnachting](/meerdaags-bedrijfsuitje-vlieland): het eiland dwingt tot vertraging, en dat werkt.",
+      "Bureau Vlieland organiseert bedrijfsuitjes voor groepen van 20 tot 150 personen, het liefst meerdaags met overnachting, die verder gaan dan een losse activiteit: inhoudelijk sterk, logistiek kloppend en volledig afgestemd op uw organisatie.",
+      "Vlieland is overzichtelijk, autoluw en ongedwongen. Juist daardoor ontstaat ruimte voor echte aandacht. Geen afleiding, geen haast, maar tijd voor samenwerking, reflectie en ontspanning. Of het nu gaat om een eendaags programma of een [meerdaags bedrijfsuitje met overnachting](/meerdaags-bedrijfsuitje-vlieland): het eiland dwingt tot vertraging, en dat werkt. Komt u met een kleiner team of voor één dag? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -36,7 +36,7 @@ export const bedrijfsuitjeVlieland: LandingContent = {
         "Bureau Vlieland organiseert bedrijfsuitjes voor teams en organisaties die meer zoeken dan alleen vermaak. Denk aan een [personeelsuitje voor de hele organisatie](/personeelsuitje-vlieland), [teambuilding gericht op samenwerking](/teamuitje-vlieland), een [heisessie voor focus en strategie](/heisessie-vlieland) of een [zakelijk evenement](/zakelijk-evenement-vlieland) op unieke locaties.",
       ],
       checklist: [
-        "Personeelsuitjes voor de hele organisatie, tot 150 collega's",
+        "Personeelsuitjes voor de hele organisatie, van 20 tot 150 collega's",
         "Teambuilding met inhoud en begeleiding",
         "Meerdaagse bedrijfsuitjes met overnachting",
         "Heisessies en strategiesessies",
@@ -56,8 +56,8 @@ export const bedrijfsuitjeVlieland: LandingContent = {
         { icon: Ship, title: "Vervoer van en naar het eiland" },
         { icon: MapPin, title: "Overnachtingen" },
         { icon: Calendar, title: "Programma-opbouw" },
-        { icon: Users, title: "Activiteiten" },
-        { icon: Utensils, title: "Catering" },
+        { icon: Users, title: "Activiteiten via onze eilandpartners" },
+        { icon: Utensils, title: "Groepsdiner op locatie" },
         { icon: CheckCircle, title: "Planning en begeleiding ter plaatse" },
       ],
       closing: "Eén aanspreekpunt, korte lijnen, lokaal georganiseerd.",
@@ -99,7 +99,7 @@ export const bedrijfsuitjeVlieland: LandingContent = {
     {
       question: "Welke activiteiten zijn mogelijk voor een bedrijfsuitje op Vlieland?",
       answer:
-        "Onder andere wadexcursies, blokarten, powerkiten, paardrijden, zeilen, kookworkshops en strandactiviteiten. Bureau Vlieland combineert deze tot een samenhangend programma dat past bij het doel van uw uitje.",
+        "Wij stellen het programma samen uit het aanbod van onze eilandpartners: een actieve ochtend op het strand of het wad, een tocht over het water of een wandeling door de duinen. Het actuele aanbod staat bij de [bouwstenen](/bouwstenen); Bureau Vlieland combineert de onderdelen tot een samenhangend programma dat past bij het doel van uw uitje.",
     },
   ],
   also: [

@@ -21,7 +21,7 @@ const SECTIONS: LandingSection[] = [
     title: "U de inhoud, wij de uitvoering",
     align: "center",
     paragraphs: [
-      "Bureau Vlieland werkt samen met professionals die hun klanten of deelnemers naar Vlieland willen brengen. Als lokale partner leveren wij de kennis, logistiek en uitvoering op het eiland, zodat u zich kunt richten op wat u het beste doet.",
+      "Bureau Vlieland werkt samen met professionals die hun klanten of deelnemers naar Vlieland willen brengen, met groepen van 20 tot 150 personen en meestal voor meer dan een dag. Als lokale partner leveren wij de kennis, logistiek en uitvoering op het eiland, zodat u zich kunt richten op wat u het beste doet.",
       "Of het nu gaat om een eenmalig project of een structurele samenwerking: wij zijn uw betrouwbare verlengstuk op Vlieland.",
     ],
   },
@@ -33,7 +33,7 @@ const SECTIONS: LandingSection[] = [
     items: [
       { icon: MapPin, title: "Lokale kennis", text: "Wij kennen alle locaties, leveranciers en mogelijkheden op Vlieland. Van vergaderruimtes tot strandlocaties." },
       { icon: Truck, title: "Logistiek en vervoer", text: "Transfers, fietsen, busjes en materiaalvervoer. Alles geregeld, zonder dat u zich er zorgen over hoeft te maken." },
-      { icon: Utensils, title: "Catering", text: "Van ontbijt tot diner, van strandborrel tot walking dinner. Onze cateringpartners leveren topkwaliteit." },
+      { icon: Utensils, title: "Catering", text: "Groepsdiners op locatie en lunchpakketten voor onderweg, via vaste eilandpartners." },
       { icon: Package, title: "Materiaal en faciliteiten", text: "Tenten, meubilair, AV-apparatuur, flipovers: alles wat u nodig heeft voor een geslaagd programma." },
       { icon: UserCheck, title: "Begeleiding", text: "Lokale gidsen en coördinatie op de dag zelf. Wij zijn de ogen en handen op het eiland." },
       { icon: Handshake, title: "White-label", text: "Uw naam, onze handen. Wij werken op de achtergrond, zodat uw relatie met de klant centraal blijft." },
@@ -49,7 +49,7 @@ const SECTIONS: LandingSection[] = [
       "Flexibele samenwerking: per project of structureel",
       "Transparante prijsopbouw voor doorberekening",
       "Snelle respons en korte lijnen",
-      "Ervaring met groepen van 10 tot 150 personen",
+      "Ervaring met groepen van 20 tot 150 personen",
     ],
     image: { src: rmdBeachGroup, alt: "Groep tijdens een training op het strand van Vlieland" },
   },
@@ -151,7 +151,7 @@ const Programmas = () => {
           alt="Training op het strand van Vlieland"
           eyebrow="Voor professionals"
           title="Samenwerken met Bureau Vlieland"
-          intro="Lokale partner voor evenementenbureaus, trainers en coaches. U de inhoud, wij de uitvoering op het eiland."
+          intro="Lokale partner voor evenementenbureaus, trainers en coaches met groepen van 20 tot 150 personen. U de inhoud, wij de uitvoering op het eiland."
           cta={{ label: "Neem contact op", to: "/contact" }}
           secondary={{ label: "Bekijk de bouwstenen", to: "/bouwstenen" }}
         />

@@ -16,14 +16,14 @@ import heroImage960 from "@/assets/hero-speedboot-960.jpg";
  * kaart links over de foto (op een ultrawide scherm blijft hij even breed en
  * wordt de foto groter); op een telefoon staat de foto bovenaan en schuift
  * de kaart over de onderrand. De feiten staan in een smalle band eronder.
- * De intro zegt wat het bureau is (eilandbureau voor groepen), niet wat het
- * niet is.
+ * De intro zegt wat het bureau is (de onafhankelijke eilandregisseur voor
+ * groepen, besluit 9 december 2026), niet wat het niet is.
  *
  * De foto is een groep in de speedboot in de haven van Vlieland, uit het
  * origineel van 5933 px in de bouwstenen-opslag: 2880, 1600 en 960 px.
  */
 const STATS = [
-  { num: "8-150", label: "personen per groep" },
+  { num: "20-150", label: "personen per groep" },
   { num: "200+", label: "groepen sinds 2017" },
   { num: "1", label: "aanspreekpunt" },
   { num: "1", label: "factuur" },
@@ -71,15 +71,15 @@ export const HeroEditorial = () => {
                 voor uw groep.
               </span>
               <span className="mt-4 block text-[clamp(1.125rem,1.4vw,1.375rem)] leading-snug tracking-normal text-foreground/80">
-                Van 8 tot 150 personen, van boot tot borrel.
+                Van 20 tot 150 personen, van boot tot borrel.
               </span>
             </h1>
 
             <p className="mt-5 text-base leading-relaxed text-foreground/80 lg:text-lg">
-              Bureau Vlieland is <strong className="font-normal text-primary">het eilandbureau voor groepen</strong>.
-              Wij wonen hier, kennen de koks, gidsen en hoteliers, en regelen per groep de overnachting, het eten,
-              het programma en de boot. U krijgt{" "}
-              <strong className="font-normal text-primary">één aanspreekpunt en één factuur</strong>, ook tijdens uw
+              Bureau Vlieland is{" "}
+              <strong className="font-normal text-primary">de onafhankelijke eilandregisseur voor groepen</strong>. Wij
+              bemiddelen, regelen, begeleiden en lossen op.{" "}
+              <strong className="font-normal text-primary">Eén aanspreekpunt, één factuur</strong>, ook tijdens uw
               verblijf.
             </p>
 

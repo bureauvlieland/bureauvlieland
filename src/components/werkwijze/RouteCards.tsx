@@ -10,12 +10,12 @@ const routes = [
     pill: "Met persoonlijk advies",
     icon: Compass,
     title: "Vertel ons wat u zoekt",
-    description: `Groepsgrootte, periode en wensen in twee minuten. Wij denken met u mee en sturen ${RESPONSE_TIME.within} een vrijblijvend voorstel, met prijzen per onderdeel.`,
+    description: `Groepsgrootte, overnachting, periode en wensen in twee minuten. Wij denken met u mee en sturen ${RESPONSE_TIME.within} een vrijblijvend voorstel, met prijzen per onderdeel.`,
     points: [
-      "Voor elke groep, van 8 tot 150 personen",
+      "Voor groepen van 20 tot 150 personen",
       "Voorstel op basis van uw doel en sfeer",
       "Volledige flexibiliteit in opzet",
-      "Eén vast aanspreekpunt gedurende het traject",
+      "Eén vast aanspreekpunt, ook tijdens uw verblijf",
     ],
     cta: { label: "Start uw aanvraag", to: "/programma-op-maat" },
     primary: true,
@@ -45,7 +45,7 @@ export const RouteCards = ({ number, tone }: { number: string; tone: SectionTone
         eyebrow="Werkwijze"
         number={number}
         title="Twee manieren om met ons te starten"
-        intro="Vertel ons wat u zoekt, of puzzel zelf: beide routes leiden tot één compleet programma met één factuur."
+        intro="Vertel ons wat u zoekt, of puzzel zelf in de programma-bouwer: beide routes leiden tot één compleet programma met één factuur."
         align="center"
       />
       <div className="mt-12 grid gap-4 md:grid-cols-2">

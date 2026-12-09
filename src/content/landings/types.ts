@@ -85,6 +85,8 @@ export interface LandingContent {
   seo: { title: string; description: string; image: string };
   /** Voor de Service-structured data. */
   service: { name: string; description: string };
+  /** Hoofdknop in de hero; standaard "Start uw aanvraag" naar het formulier. */
+  cta?: LandingLink;
   hero: {
     image: string;
     alt: string;

@@ -7,7 +7,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Teambuilding op Vlieland: een teamuitje met inhoud, gebouwd rond samenwerking en de gesprekken die op kantoor niet ontstaan. Activiteiten, catering en overtocht in één programma.";
+  "Teambuilding op Vlieland voor de hele organisatie, van 20 tot 150 personen, of als meerdaagse bijeenkomst met overnachting: een teamuitje met inhoud, gebouwd rond samenwerking en de gesprekken die op kantoor niet ontstaan. Activiteiten via onze eilandpartners, groepsdiner en overtocht in één programma.";
 
 export const teamuitjeVlieland: LandingContent = {
   slug: "teamuitje-vlieland",
@@ -22,12 +22,13 @@ export const teamuitjeVlieland: LandingContent = {
     eyebrow: "Teambuilding",
     title: "Teambuilding op Vlieland",
     intro:
-      "Samenwerken, elkaar beter leren kennen en loskomen van de dagelijkse dynamiek: een teamuitje op een eiland dat rust en focus geeft.",
+      "Voor organisaties van 20 tot 150 personen, voor een dag of met overnachting: samenwerken, elkaar beter leren kennen en loskomen van de dagelijkse dynamiek, op een eiland dat rust en focus geeft.",
   },
   intro: {
     title: "Waarom Vlieland voor teambuilding?",
     paragraphs: [
       "Door de kleinschaligheid van Vlieland ontstaat rust en focus. Dat maakt het eiland ideaal voor teamuitjes waarbij vertrouwen, communicatie en samenwerking centraal staan.",
+      "Wij bouwen teamuitjes voor de hele organisatie of voor meerdaagse bijeenkomsten met overnachting, van 20 tot 150 personen. Een kleiner team brengen wij onder bij een van onze vaste eilandpartners.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -37,7 +38,7 @@ export const teamuitjeVlieland: LandingContent = {
       title: "Waar teams voor kiezen",
       columns: 3,
       items: [
-        { icon: Users, title: "Kleine en middelgrote teams", text: "Programma's afgestemd op de groepsdynamiek." },
+        { icon: Users, title: "De hele organisatie", text: "Van 20 tot 150 personen, voor een dag of meerdaags, afgestemd op de groepsdynamiek." },
         { icon: Target, title: "Doelgericht", text: "Focus op samenwerking en verbinding." },
         { icon: MessageCircle, title: "Maatwerk", text: "Geen standaardformats, wel inhoud." },
       ],
@@ -52,7 +53,7 @@ export const teamuitjeVlieland: LandingContent = {
           src: beachActivityImage,
           alt: "Teamactiviteit op het strand",
           title: "Actieve teambuilding",
-          text: "Beachsporten, eilandspellen of een uitdagende tocht door de duinen.",
+          text: "Een actieve ochtend op het strand of in de duinen, uit het aanbod van onze eilandpartners.",
         },
         {
           src: dunesGroupImage,
@@ -63,8 +64,8 @@ export const teamuitjeVlieland: LandingContent = {
         {
           src: outdoorDrinksImage,
           alt: "Borrel buiten op Vlieland",
-          title: "Catering en ontspanning",
-          text: "Borrel, lunch of diner, van informeel tot verzorgd.",
+          title: "Samen eten",
+          text: "Lunchpakketten voor onderweg, een borrel en een groepsdiner op locatie.",
         },
       ],
       aside: {
@@ -113,7 +114,7 @@ export const teamuitjeVlieland: LandingContent = {
     {
       question: "Welke teambuilding-activiteiten zijn er op Vlieland?",
       answer:
-        "Wadexcursies, blokarten, powerkiten, zeilen, paardrijden langs het strand, duinwandelingen en kookworkshops. Wij combineren actieve en reflectieve onderdelen tot een programma dat samenwerking versterkt.",
+        "Wij stellen het programma samen uit het aanbod van onze eilandpartners: een actieve ochtend op het strand of het wad, een tocht over het water of een wandeling door de duinen. Het actuele aanbod staat bij de [bouwstenen](/bouwstenen). Wij combineren actieve en reflectieve onderdelen tot een programma dat samenwerking versterkt.",
     },
     {
       question: "Kunnen wij met de auto naar Vlieland voor een teamuitje?",

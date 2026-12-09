@@ -27,6 +27,7 @@ describe("landingspagina's", () => {
       "/programma-samenstellen",
       "/programma-op-maat",
       "/snel-aanvragen",
+      "/veelgestelde-vragen",
     ]);
     for (const c of ALL) {
       for (const l of c.also) expect(known.has(l.to.split("?")[0]), `${c.slug} → ${l.to}`).toBe(true);

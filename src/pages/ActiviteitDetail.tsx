@@ -200,7 +200,7 @@ const ActiviteitDetail = () => {
         <PageHero
           eyebrow="Bouwstenen"
           title="Deze bouwsteen bestaat niet (meer)"
-          intro="Mogelijk is hij hernoemd of niet meer beschikbaar. Alle bouwstenen die u nu kunt boeken staan in de catalogus."
+          intro="Mogelijk is hij hernoemd of niet meer beschikbaar. Alle activiteiten die wij via onze eilandpartners in uw programma opnemen staan in de catalogus."
           cta={{ label: "Bekijk alle bouwstenen", to: "/bouwstenen" }}
           secondary={{ label: "Activiteiten op Vlieland", to: "/activiteiten-vlieland" }}
         />

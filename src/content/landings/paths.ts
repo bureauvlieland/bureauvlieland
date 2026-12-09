@@ -17,6 +17,7 @@ export const LANDING_PATHS = [
   "/jubileum-vlieland",
   "/familieweekend-vlieland",
   "/groepsreizen-vlieland",
+  "/trouwen-op-vlieland",
 ] as const;
 
 /** Activiteitpagina's (tweede sjabloonvariant). */

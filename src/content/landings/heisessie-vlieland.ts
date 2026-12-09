@@ -7,7 +7,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Een heisessie op Vlieland: vergaderen, strategie en teamgesprekken in alle rust, met vergaderlocatie, logies, catering en overtocht geregeld vanaf het eiland.";
+  "Een heisessie op Vlieland voor organisaties van 20 tot 150 personen, meestal twee dagen met overnachting: vergaderen, strategie en teamgesprekken in alle rust, met vergaderlocatie, logies, groepsdiner en overtocht geregeld vanaf het eiland.";
 
 export const heisessieVlieland: LandingContent = {
   slug: "heisessie-vlieland",
@@ -21,13 +21,13 @@ export const heisessieVlieland: LandingContent = {
     alt: "Heisessie in de duinen van Vlieland",
     eyebrow: "Heisessie",
     title: "Heisessie op Vlieland",
-    intro: "Vergaderen en werken aan strategie, visie of samenwerking, in alle rust en zonder afleiding.",
+    intro: "Voor organisaties van 20 tot 150 personen, meestal twee dagen met overnachting: vergaderen en werken aan strategie, visie of samenwerking, in alle rust en zonder afleiding.",
   },
   intro: {
     title: "Het eiland dwingt tot vertraging",
     paragraphs: [
       "Weg van de dagelijkse omgeving ontstaat ruimte voor focus, reflectie en de gesprekken die er echt toe doen.",
-      "Wij zijn uitsluitend op Vlieland actief en kennen de rustigste locaties, vaste gastheren en de juiste plekken voor een groep die niet gestoord wil worden.",
+      "Wij zijn uitsluitend op Vlieland actief en kennen de rustigste locaties, vaste gastheren en de juiste plekken voor een groep die niet gestoord wil worden. Komt u met een klein managementteam? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -45,11 +45,11 @@ export const heisessieVlieland: LandingContent = {
     {
       kind: "gallery",
       title: "Wij verzorgen de randvoorwaarden",
-      intro: "De inhoud bepaalt u, de organisatie regelen wij. Van locatie tot logistiek, van overnachting tot catering.",
+      intro: "De inhoud bepaalt u, de organisatie regelen wij. Van locatie tot logistiek, van overnachting tot groepsdiner.",
       images: [
         { src: lighthouseImage, alt: "Vuurtoren van Vlieland", title: "Inspirerende locaties", text: "Vergaderruimtes met uitzicht, sessies in de natuur of privésettings." },
         { src: vlielandLandscapeImage, alt: "Landschap van Vlieland", title: "Rust en ruimte", text: "Wandelingen door de duinen, fietsen over het eiland, tijd om na te denken." },
-        { src: outdoorDiningImage, alt: "Diner buiten op Vlieland", title: "Catering op niveau", text: "Van werklunch tot verzorgd diner, passend bij de setting." },
+        { src: outdoorDiningImage, alt: "Diner buiten op Vlieland", title: "Samen eten", text: "Lunchpakketten voor onderweg en een groepsdiner op locatie, passend bij de setting." },
       ],
       aside: {
         icon: BedDouble,
@@ -60,11 +60,11 @@ export const heisessieVlieland: LandingContent = {
     },
     {
       kind: "split",
-      title: "Voor MT's, directies en projectteams",
+      title: "Voor directies, MT's en de hele organisatie",
       paragraphs: [
-        "Een heisessie op Vlieland is ideaal voor teams die strategisch willen nadenken over de toekomst, complexe vraagstukken willen bespreken of simpelweg ruimte nodig hebben voor verdieping.",
+        "Een heisessie op Vlieland is ideaal voor organisaties die met een grote groep strategisch willen nadenken over de toekomst, complexe vraagstukken willen bespreken of een meerdaagse bijeenkomst willen combineren met verdieping.",
       ],
-      checklist: ["Strategiesessies en jaarplannen", "MT-dagen en directieoverleg", "Teamreflectie en koersbepaling", "Complexe besluitvorming"],
+      checklist: ["Strategiesessies en jaarplannen", "Directie- en MT-dagen met de hele organisatie", "Meerdaagse bijeenkomsten met koersbepaling", "Complexe besluitvorming"],
       image: { src: heroImage, alt: "Groep tijdens een heisessie" },
     },
   ],
@@ -96,7 +96,7 @@ export const heisessieVlieland: LandingContent = {
     {
       question: "Kunnen wij een heisessie combineren met een teamuitje?",
       answer:
-        "Ja, een halve dag teamuitje op Vlieland combineert goed met een vergaderochtend. Zie ook onze pagina over een teamuitje op Vlieland voor activiteiten.",
+        "Ja, een actieve middag met activiteiten via onze eilandpartners combineert goed met een vergaderochtend. Zie ook onze pagina over [teambuilding op Vlieland](/teamuitje-vlieland).",
     },
   ],
   also: [
