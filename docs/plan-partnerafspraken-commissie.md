@@ -190,9 +190,10 @@ twee regels toont.
   `fb_commission_percentage` voor categorie `fb`, anders
   `extras_commission_percentage`, anders het kamerpercentage.
 - `accommodation_quotes.fb_base_excl_vat numeric null` en
-  `fb_base_source text` (`manual`, `purchase_invoice`): de f&b-grondslag
-  uit de definitieve rekening, als die niet als extra-regels in de offerte
-  staat.
+  `fb_base_source text` (`purchase_invoice`, `manual`): de f&b-grondslag
+  uit de definitieve rekening van de partner. Bron is de partnerfactuur
+  (besluit 9 december); handmatig alleen als correctie wanneer de factuur
+  geen bruikbare regels heeft.
 
 ### Logica (getest)
 
@@ -200,17 +201,29 @@ twee regels toont.
   hierboven; `lodgingCommission.ts` kiest per extra op categorie.
 - `calculateLodgingCommission` krijgt een optionele f&b-grondslag; die telt
   als één component `fb` tegen het f&b-percentage en vervangt de losse
-  f&b-extra's als hij is ingevuld (anders dubbel).
+  f&b-extra's als hij is ingevuld (anders dubbel). Zonder toegepaste
+  partnerfactuur blijft de huidige berekening over de offerte-extra's
+  gelden, met de status "Verwacht".
 - `commissionInvoiceLines.ts`: voor logies altijd twee regels, "Logies" en
   "F&b", elk met grondslag ex btw en percentage; overige extra's
   (faciliteiten, transport) als derde regel alleen als ze er zijn.
 
 ### Schermen
 
-- Logiesaanvraag in de admin: veld "F&b volgens eindrekening (ex btw)" met
-  bron. Bij `apply-purchase-invoice-to-lodging` wordt de f&b-som van de
-  factuurregels met categorie `fb` als voorstel ingevuld; de admin kan hem
-  overschrijven (handmatig).
+- `apply-purchase-invoice-to-lodging` kent de categorie per factuurregel
+  al (`fb`, `facilities`, `transport`, `other`). Bij het toepassen van de
+  partnerfactuur op de offerte somt de function de regels met categorie
+  `fb` ex btw op en schrijft die som naar `fb_base_excl_vat` met bron
+  `purchase_invoice`. De bestaande f&b-extra's uit de offerte tellen dan
+  niet meer apart mee; faciliteiten en transport blijven eigen componenten.
+- Logiesaanvraag in de admin: het veld "F&b volgens partnerfactuur (ex
+  btw)" toont de som en de regels waaruit hij komt. Overschrijven kan, en
+  zet de bron op `manual` met een verplichte reden; de werklijst toont dan
+  de pill "F&b handmatig".
+- Partnerportaal: bij het registreren van een logiesfactuur moet de partner
+  de f&b-regels als zodanig markeren, anders kan de factuur niet worden
+  toegepast. `InvoiceRegistrationDialog` krijgt daarvoor de categorie per
+  regel, met uitleg dat f&b tegen een ander percentage wordt afgerekend.
 - Partnerprofiel: percentage f&b naast logies en extra's.
 - Werklijst: de pill "Gesplitst tarief" blijft; de factuurpagina toont de
   twee regels.
@@ -260,13 +273,15 @@ van voor 1 januari 2027 het oude percentage houden.
   `[{from: "2020-01-01", activity: 10, lodging: 10, fb: 10}, {from:
   "2027-01-01", activity: 20, lodging: 15, fb: 8}]`. De oude losse
   instellingen blijven voor de overgang en worden daarna opgeruimd.
-- De peildatum is de uitvoeringsdatum van het onderdeel of de
-  aankomstdatum van het verblijf (`execution_date`, eerste
-  `selected_dates`), niet de factuurdatum. Een lopende offerte van 2026
-  met uitvoering in 2027 valt dus onder het nieuwe percentage; de tekst
-  van de afspraak zegt "nieuwe boekingen", dus óf de peildatum wordt de
-  boekingsdatum (`created_at` van de aanvraag), óf de tekst wordt
-  aangescherpt. Besluit nodig voor de bouw.
+- De peildatum is de boekingsdatum (besluit 9 december): het moment
+  waarop de klant het onderdeel of de logies heeft goedgekeurd
+  (`customer_approved_at`, anders `customer_accepted_at`), en voor een
+  onderdeel zonder klantakkoord de `created_at` van de aanvraag. Een lopende
+  offerte uit 2026 die in 2027 wordt uitgevoerd houdt zo het oude
+  percentage, zoals de tekst van de afspraak zegt. De reconciliatie krijgt
+  de peildatum uit `commissionReconciliationData.ts` mee, per onderdeel en
+  per logiesofferte; een losse inkoopfactuur gebruikt de boekingsdatum van
+  het project waaraan hij hangt, anders de factuurdatum.
 
 ### Logica (getest)
 
@@ -284,8 +299,9 @@ van voor 1 januari 2027 het oude percentage houden.
 - Instellingen, Commissies: tabel met periodes (ingangsdatum, drie
   percentages) in plaats van drie losse getallen, met de uitleg dat het
   profiel voorgaat.
-- Werklijst: pill "Nieuw tarief" op regels met peildatum vanaf 1 januari
-  2027 in de eerste maanden, zodat afwijkingen opvallen.
+- Werklijst: pill "Nieuw tarief" op regels met boekingsdatum vanaf 1
+  januari 2027 in de eerste maanden, zodat afwijkingen opvallen, en de
+  boekingsdatum in het uitklapdetail van de regel.
 
 ## Volgorde en omvang
 
@@ -295,12 +311,17 @@ van voor 1 januari 2027 het oude percentage houden.
 3. Fase 5 en 4 samen, voor 1 januari 2027: de standaard verandert op de
    ingangsdatum, het akkoord wordt zichtbaar (twee dagen).
 4. Fase 3 kan erna; tot die tijd werkt f&b via `extras_commission_percentage`
-   en de extra-regels uit de offerte (twee dagen).
+   en de extra-regels uit de offerte (twee en een halve dag, door de
+   categorie per regel in het portaal).
 
-## Besluiten die nog openstaan
+## Besluiten (9 december 2026)
 
-- Peildatum voor het nieuwe percentage: uitvoeringsdatum of boekingsdatum.
+- Peildatum voor het nieuwe percentage is de boekingsdatum (klantakkoord,
+  anders aanmaakdatum van de aanvraag), niet de uitvoeringsdatum.
+- De f&b-grondslag komt uit de partnerfactuur, via de categorie per
+  factuurregel; handmatig invoeren is alleen een correctie met reden.
+
+## Nog open
+
 - Of de sleutels alsnog een liggend streepje krijgen (dan eerst `sleutelNet`
   verruimen).
-- Of de f&b-grondslag altijd handmatig wordt ingevoerd of bij voorkeur uit
-  de verdeelde partnerfactuur komt.
