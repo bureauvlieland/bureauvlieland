@@ -60,7 +60,38 @@ const ProgramRequestSchema = z.object({
   bureauFee: z.number(),
   customerToken: z.string().min(8).max(32).optional(),
   origin: z.string().optional(), // For test mode detection
+  // Plan website 2027, fase 1: de vragen vooraan in het formulier. Optioneel,
+  // zodat oudere ingangen zonder deze vragen blijven werken.
+  wantsAccommodation: z.boolean().nullable().optional(),
+  nights: z.number().int().min(0).max(60).nullable().optional(),
+  /** Het gekozen label, bijvoorbeeld "€ 100 tot € 250 per persoon". */
+  budgetBand: z.string().trim().max(80).nullable().optional(),
+  /** Soort uitje uit het formulier (`bruiloft` kiest de bruiloftstekst in de bevestiging). */
+  eventType: z.string().trim().max(40).nullable().optional(),
 });
+
+/**
+ * De regel "Groep" voor beide mails: overnachting, nachten en budget. Leeg als
+ * de ingang de vragen niet stelde (dan laat het sjabloon het blok weg).
+ */
+export function describeGroup(input: {
+  wantsAccommodation?: boolean | null;
+  nights?: number | null;
+  budgetBand?: string | null;
+}): { accommodation: string; budget: string; groupDetails: string } {
+  let accommodation = "";
+  if (input.wantsAccommodation === true) {
+    const n = input.nights && input.nights > 0 ? Math.floor(input.nights) : null;
+    accommodation = n ? `ja, ${n} ${n === 1 ? "nacht" : "nachten"}` : "ja";
+  } else if (input.wantsAccommodation === false) {
+    accommodation = "nee, dagprogramma";
+  }
+  const budget = (input.budgetBand ?? "").trim();
+  const parts: string[] = [];
+  if (accommodation) parts.push(`overnachting ${accommodation}`);
+  if (budget) parts.push(`budget ${budget.charAt(0).toLowerCase()}${budget.slice(1)}`);
+  return { accommodation, budget, groupDetails: parts.join(" · ") };
+}
 
 // Import shared email utilities
 import { 
@@ -165,6 +196,12 @@ const handler = async (req: Request): Promise<Response> => {
     const customerToken = requestData.customerToken || null;
     const portalUrl = customerToken ? `https://bureauvlieland.nl/mijn-programma/${customerToken}` : null;
 
+    const group = describeGroup(requestData);
+    const safeAccommodation = sanitizeHtml(group.accommodation);
+    const safeBudget = sanitizeHtml(group.budget);
+    const safeGroupDetails = sanitizeHtml(group.groupDetails);
+    const isWedding = requestData.eventType === "bruiloft";
+
     const groupedBlocks = groupBlocksByType(requestData.blocks);
     const hasBillableItems = groupedBlocks.bureau.length > 0 || groupedBlocks.partner.length > 0;
 
@@ -210,6 +247,7 @@ const handler = async (req: Request): Promise<Response> => {
       customer_email: safeEmail,
       customer_phone: safePhone,
       number_of_people: String(requestData.numberOfPeople),
+      group_details: safeGroupDetails,
       selected_date: safeDate || 'Nog niet gekozen',
       bureau_fee: String(requestData.bureauFee),
       bureau_items: bureauItemsHtml,
@@ -225,6 +263,9 @@ const handler = async (req: Request): Promise<Response> => {
       customer_name: safeName,
       selected_date: safeDate || 'Nog niet gekozen',
       number_of_people: String(requestData.numberOfPeople),
+      accommodation: safeAccommodation,
+      budget: safeBudget,
+      is_wedding: isWedding ? "ja" : "",
       coordinated_items: coordinatedItemsHtml,
       self_arranged_items: selfArrangedCustomerHtml,
       notes: safeNotes ? safeNotes.replace(/\n/g, '<br>') : '',
@@ -242,8 +283,8 @@ const handler = async (req: Request): Promise<Response> => {
       <p><strong>Telefoon:</strong> ${safePhone}</p>
       <h3>Programma Details</h3>
       <p><strong>Aantal personen:</strong> ${requestData.numberOfPeople}</p>
+      ${safeGroupDetails ? `<p><strong>Groep:</strong> ${safeGroupDetails}</p>` : ''}
       <p><strong>Gewenste datum:</strong> ${safeDate || 'Nog niet gekozen'}</p>
-      <p><strong>Handling fee:</strong> € ${requestData.bureauFee}</p>
       ${groupedBlocks.bureau.length > 0 ? `<h3>Bureau Vlieland factureert</h3><ul>${bureauItemsHtml}</ul>` : ''}
       ${groupedBlocks.partner.length > 0 ? `<h3>Door te zetten naar partners</h3><ul>${partnerItemsHtml}</ul>` : ''}
       ${groupedBlocks.self_arranged.length > 0 ? `<h3>Zelf te regelen door klant</h3><ul>${selfArrangedItemsHtml}</ul>` : ''}
@@ -254,8 +295,10 @@ const handler = async (req: Request): Promise<Response> => {
     const customerEmailHtml = customerTemplate?.body || `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #1a365d;">Beste ${safeName},</h2>
-        <p>Bedankt voor uw programma-aanvraag bij Bureau Vlieland!</p>
-        <p>Wij hebben uw aanvraag goed ontvangen. Bureau Vlieland beoordeelt uw aanvraag en neemt contact met u op over de volgende stappen.</p>
+        <p>Hartelijk dank voor uw aanvraag bij Bureau Vlieland.</p>
+        ${isWedding
+          ? `<p>Trouwen op Vlieland regelen wij samen met onze partners op het eiland. Binnen 5 werkdagen hoort u van ons of van onze partner hoe wij u verder helpen.</p>`
+          : `<p>Wij bekijken uw aanvraag en laten u binnen 5 werkdagen weten hoe wij u verder helpen: met een eigen voorstel, of via een van onze vaste eilandpartners als dat beter bij uw groep past.</p>`}
         <p>Met vriendelijke groet,<br><strong>Erwin & Team Bureau Vlieland</strong></p>
       </div>
     `;

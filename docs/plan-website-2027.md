@@ -1,9 +1,11 @@
 # Plan: de website en de aanvraag voor 2027
 
-Status: voorstel, 9 december 2026, op basis van de koerswijziging van Erwin
-van dezelfde dag. Niets is gebouwd. Uitvoeren per fase, elk in een eigen
-pull request met preview, pas na akkoord op dit plan en antwoord op de
-punten onder "Besluiten gevraagd". Het geparkeerde plan voor grote groepen
+Status: akkoord van Erwin op 9 december 2026 ("begin met fase 1"). Fase 1 is
+gebouwd op 9 december (zie "Fase 1: gebouwd" hieronder); fase 2 tot 4
+wachten op het sein van Erwin en op de punten onder "Besluiten gevraagd".
+Het plan is van 9 december 2026, op basis van de koerswijziging van Erwin
+van dezelfde dag. Uitvoeren per fase, elk in een eigen pull request met
+preview. Het geparkeerde plan voor grote groepen
 (`docs/plan-grote-groepen.md`, 22 september) is erbij gepakt; wat daarvan
 nog past staat hieronder overgenomen, wat niet meer past staat benoemd.
 
@@ -277,6 +279,46 @@ staffel aan of zet hij de fee uit, zoals nu.
 Tests: de formuliertests (`requestForm.test.ts`) uitgebreid met de
 samenvatting van overnachting en budget; een Deno-test dat de
 bevestigingsmail de route-zin bevat en bij een bruiloft de partnerzin.
+
+**Fase 1: gebouwd (9 december 2026).** Wat afwijkt van het voorstel
+hierboven staat hier, de rest is gebouwd zoals beschreven.
+
+- Formulier `/programma-op-maat`: nieuwe eerste kaart "Uw groep" met
+  personen, overnachting (ja of nee, bij ja het aantal nachten) en
+  budgetindicatie. Het vinkje "Overnachting" in de behoeftenlijst is weg,
+  `?nodig=overnachting` zet nu het antwoord op ja. Een voorbeeldprogramma
+  van meer dan één dag vult overnachting en nachten vooraf in.
+- Budgetbanden als aanname, in afwachting van vraag 3: tot € 100, € 100
+  tot € 250, € 250 tot € 450, meer dan € 450 per persoon, en "Weet ik nog
+  niet, graag advies". Aanpassen is één lijst in `src/lib/requestForm.ts`.
+- Programma-bouwer en snel aanvragen: alleen de budgetvraag erbij in het
+  contactformulier (de overnachtingswens zit in de bouwer al in de
+  basisstap; snel aanvragen stelt die vraag niet).
+- Opslag zonder migratie van tabellen: eerste regels van `general_notes`
+  en `program_description`, velden `wants_accommodation`, `nights` en
+  `budget_band` in `attribution`, en de geschiedenis.
+- Bevestiging: één migratie op het sjabloon `program_request_customer`
+  met een voorwaardelijke alinea `{{#if is_wedding}}` (in plaats van de
+  placeholder `{{route_zin}}`), plus regels Overnachting en
+  Budgetindicatie die wegvallen als ze leeg zijn. Het bedankscherm na
+  verzenden zegt hetzelfde als de mail. De bureaumail krijgt de regel
+  "Groep: overnachting ja, 2 nachten · budget …" onder het aantal
+  personen. De sjablonen blijven bewerkbaar bij Email Templates.
+- Werkbank: het detailpaneel van een project met een aanvraag toont de
+  omschrijving met die regel en krijgt de knop "Doorverwijzen", die het
+  bestaande dialoog opent met soort (Bruiloft bij soort bruiloft, anders
+  Evenement), naam, e-mail, telefoon, eerste datum en aantal gasten
+  ingevuld. Niet bij een geannuleerd project of een project dat al
+  doorverwezen is.
+- Organisatiefee: niets gebouwd, blijft vraag 2.
+- Tests: `requestForm.test.ts` uitgebreid; nieuwe Deno-test
+  `send-program-request/index_test.ts` rendert het echte sjabloon uit de
+  migratie en controleert de route-zin, de partnerzin bij een bruiloft,
+  en dat geen partner bij naam in de klantmail staat.
+- Na de deploy: de migratie draait mee; controleer bij Email Templates
+  dat de sjablonen `program_request_customer` en `program_request_bureau`
+  de nieuwe tekst tonen (een handmatig bewerkt klantsjabloon wordt door
+  de migratie overschreven).
 
 ### Fase 2: content (3 tot 4 dagen)
 

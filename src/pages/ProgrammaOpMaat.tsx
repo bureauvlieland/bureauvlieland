@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Building2, Calendar as CalendarIcon, Heart, Mail, Phone, User, Users } from "lucide-react";
+import { BedDouble, Building2, Calendar as CalendarIcon, Heart, Mail, Phone, Sun, User, Users } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { z } from "zod";
@@ -23,11 +24,16 @@ import { buildAttribution, getEntryPage } from "@/lib/entryPageTracker";
 import { MultiDatePicker } from "@/components/configurator/MultiDatePicker";
 import { useTemplateWithItems } from "@/hooks/useProgramTemplates";
 import {
+  accommodationFromTemplate,
+  BUDGET_BANDS,
+  budgetBandLabel,
   describeRequest,
   EVENT_TYPES,
   eventTypeLabel,
+  isBudgetBand,
   NEEDS,
   needsFromTemplate,
+  parseAccommodationParam,
   parseEventTypeParam,
   parseNeedsParam,
   summaryForNotes,
@@ -60,10 +66,13 @@ const formSchema = z.object({
 type ProgramType = "zakelijk" | "prive";
 
 /**
- * Het ene aanvraagformulier (plan klantreis en ondertekening, fase 2). Opent
- * vanuit elke "Start uw aanvraag"-knop, met voorinvulling via de URL:
+ * Het ene aanvraagformulier (plan klantreis en ondertekening, fase 2; plan
+ * website 2027, fase 1: groep, overnachting en budget vooraan). Opent vanuit
+ * elke "Start uw aanvraag"-knop, met voorinvulling via de URL:
  * `?template=<slug>` (voorbeeldprogramma als startpunt), `?nodig=eten,overnachting`
- * (vinkjes, ook via de oude paden voor catering en logies) en `?soort=heisessie`.
+ * (vinkjes en de overnachtingsvraag, ook via de oude paden voor catering en
+ * logies) en `?soort=heisessie`. Het formulier beslist niets over wie de
+ * aanvraag oppakt: elke aanvraag komt gewoon binnen en Erwin kiest.
  */
 const ProgrammaOpMaat = () => {
   const { toast } = useToast();
@@ -95,6 +104,13 @@ const ProgrammaOpMaat = () => {
   );
   const [needs, setNeeds] = useState<NeedKey[]>(() => parseNeedsParam(searchParams.get("nodig")));
   const [numberOfPeople, setNumberOfPeople] = useState<number>(20);
+  // De vragen vooraan: overnachting (ja of nee, verplicht) met optioneel het
+  // aantal nachten, en de budgetindicatie (verplicht, "weet ik nog niet" mag).
+  const [wantsAccommodation, setWantsAccommodation] = useState<boolean | null>(() =>
+    parseAccommodationParam(searchParams.get("nodig")) ? true : null,
+  );
+  const [nights, setNights] = useState<string>("");
+  const [budgetBand, setBudgetBand] = useState<string>("");
   const [selectedDates, setSelectedDates] = useState<Date[]>([]);
   const [dateUnknown, setDateUnknown] = useState<boolean>(false);
   const [periodText, setPeriodText] = useState<string>("");
@@ -122,6 +138,10 @@ const ProgrammaOpMaat = () => {
     }
     const fromTemplate = needsFromTemplate(template);
     setNeeds((prev) => NEEDS.map((n) => n.key).filter((k) => prev.includes(k) || fromTemplate.includes(k)));
+    if (accommodationFromTemplate(template)) {
+      setWantsAccommodation((prev) => (prev === null ? true : prev));
+      setNights((prev) => prev || String(Math.max(1, (template.duration_days ?? 1) - 1)));
+    }
   }, [template]);
 
   const handleAddDate = (date: Date): boolean => {
@@ -165,6 +185,14 @@ const ProgrammaOpMaat = () => {
       toast({ title: "Aantal personen", description: "Vul een geldig aantal in.", variant: "destructive" });
       return;
     }
+    if (wantsAccommodation === null) {
+      toast({ title: "Met of zonder overnachting?", description: "Kies of uw groep op het eiland blijft slapen.", variant: "destructive" });
+      return;
+    }
+    if (!isBudgetBand(budgetBand)) {
+      toast({ title: "Budgetindicatie", description: "Kies een bandbreedte, of \"weet ik nog niet\".", variant: "destructive" });
+      return;
+    }
 
     const result = formSchema.safeParse(formData);
     if (!result.success) {
@@ -183,10 +211,14 @@ const ProgrammaOpMaat = () => {
       const dates = dateUnknown ? [] : selectedDates;
       const isoDates = dates.map((d) => format(d, "yyyy-MM-dd"));
       const formattedDates = dates.map((d) => format(d, "EEEE d MMMM yyyy", { locale: nl }));
+      const nightsNumber = wantsAccommodation && nights ? Number(nights) : null;
       const summaryInput = {
         programType,
         eventType,
         needs,
+        wantsAccommodation,
+        nights: nightsNumber,
+        budgetBand,
         periodText: dateUnknown ? periodText : null,
         templateName: template?.name ?? null,
       };
@@ -196,6 +228,9 @@ const ProgrammaOpMaat = () => {
         ...(buildAttribution() ?? {}),
         template_id: template?.id ?? templateSlug ?? null,
         needs,
+        wants_accommodation: wantsAccommodation,
+        nights: nightsNumber,
+        budget_band: budgetBand,
         event_type: eventType,
         date_unknown: dateUnknown,
         period_text: dateUnknown && periodText.trim() ? periodText.trim() : null,
@@ -233,7 +268,9 @@ const ProgrammaOpMaat = () => {
           origin: programType,
           event_type: eventType,
           needs,
-          wants_accommodation: needs.includes("overnachting"),
+          wants_accommodation: wantsAccommodation,
+          nights: nightsNumber,
+          budget_band: budgetBand,
           date_unknown: dateUnknown,
           template_id: template?.id ?? null,
           source: "programma-op-maat-page",
@@ -255,6 +292,10 @@ const ProgrammaOpMaat = () => {
           blocks: [],
           customerToken: token,
           origin: window.location.origin,
+          wantsAccommodation,
+          nights: nightsNumber,
+          budgetBand: budgetBandLabel(budgetBand),
+          eventType,
         },
       });
 
@@ -325,7 +366,11 @@ const ProgrammaOpMaat = () => {
             {isSuccess ? (
               <SuccessScreen
                 title="Uw aanvraag is verstuurd"
-                intro={`Controleer uw inbox voor de bevestigingsmail. ${RESPONSE_TIME.sentence} Op uw programmapagina volgt u de stand van zaken.`}
+                intro={
+                  eventType === "bruiloft"
+                    ? "Controleer uw inbox voor de bevestigingsmail. Trouwen op het eiland regelen wij samen met onze partners op Vlieland. Binnen 5 werkdagen hoort u van ons of van onze partner."
+                    : "Controleer uw inbox voor de bevestigingsmail. Wij bekijken uw aanvraag en laten u binnen 5 werkdagen weten hoe wij u verder helpen: met een eigen voorstel, of via een van onze vaste eilandpartners als dat beter bij uw groep past. Op uw programmapagina volgt u de stand van zaken."
+                }
                 primary={customerToken ? { label: "Bekijk uw programmapagina", to: `/mijn-programma/${customerToken}` } : undefined}
                 secondary={{ label: "Terug naar de homepage", to: "/" }}
               />
@@ -341,7 +386,102 @@ const ProgrammaOpMaat = () => {
                   </Notice>
                 )}
 
-                {/* Groep */}
+                {/* Uw groep: de vragen die bepalen wat wij voor u kunnen doen (plan website 2027, fase 1) */}
+                <Card className="p-5 sm:p-6">
+                  <SectionHeader
+                    as="h2"
+                    size="md"
+                    weight="medium"
+                    title="Uw groep"
+                    intro="Hoeveel personen, blijft u slapen, en wat is ongeveer het budget? Daarmee weten wij meteen wat bij uw groep past."
+                    className="mb-4"
+                  />
+                  <div className="space-y-5">
+                    <FormField label="Aantal personen" htmlFor="maat-personen" required leading={<Users />}>
+                      <Input
+                        id="maat-personen"
+                        type="number"
+                        min={1}
+                        max={500}
+                        value={numberOfPeople}
+                        onChange={(e) => {
+                          markFormStart();
+                          setNumberOfPeople(Math.max(1, parseInt(e.target.value) || 1));
+                        }}
+                        className="w-40"
+                      />
+                    </FormField>
+                    <OptionGroup label="Overnachting" name="Overnachting" columns={2}>
+                      <OptionCard
+                        selected={wantsAccommodation === true}
+                        onSelect={() => {
+                          markFormStart();
+                          setWantsAccommodation(true);
+                        }}
+                        title="Ja, met overnachting"
+                        description="Hotel, groepsaccommodatie of camping; wij kiezen wat bij uw groep past"
+                        icon={<BedDouble />}
+                      />
+                      <OptionCard
+                        selected={wantsAccommodation === false}
+                        onSelect={() => {
+                          markFormStart();
+                          setWantsAccommodation(false);
+                          setNights("");
+                        }}
+                        title="Nee, een dagprogramma"
+                        description="Heen en terug op één dag, of u regelt het slapen zelf"
+                        icon={<Sun />}
+                      />
+                    </OptionGroup>
+                    {wantsAccommodation && (
+                      <div className="space-y-1.5">
+                        <Label htmlFor="maat-nachten">Hoeveel nachten?</Label>
+                        <Select value={nights} onValueChange={setNights}>
+                          <SelectTrigger id="maat-nachten" className="w-56" aria-describedby="maat-nachten-help">
+                            <SelectValue placeholder="Kies een aantal" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="1">1 nacht</SelectItem>
+                            <SelectItem value="2">2 nachten</SelectItem>
+                            <SelectItem value="3">3 nachten</SelectItem>
+                            <SelectItem value="4">4 nachten of meer</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p id="maat-nachten-help" className="text-xs text-muted-foreground">Optioneel; een inschatting is genoeg.</p>
+                      </div>
+                    )}
+                    <div className="space-y-1.5">
+                      <Label htmlFor="maat-budget" className="flex items-center gap-1">
+                        Budgetindicatie per persoon
+                        <span className="text-destructive" aria-hidden="true">*</span>
+                      </Label>
+                      <Select
+                        value={budgetBand}
+                        onValueChange={(v) => {
+                          markFormStart();
+                          setBudgetBand(v);
+                        }}
+                      >
+                        <SelectTrigger id="maat-budget" className="w-full sm:w-80" aria-describedby="maat-budget-help">
+                          <SelectValue placeholder="Kies een bandbreedte" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {BUDGET_BANDS.map((b) => (
+                            <SelectItem key={b.key} value={b.key}>
+                              {b.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p id="maat-budget-help" className="text-xs text-muted-foreground">
+                        Alles inbegrepen, zoals u het zelf inschat. Weet u het nog niet, kies dan de laatste optie.
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+
+                {/* Soort groep */}
                 <Card className="p-5 sm:p-6">
                   <SectionHeader as="h2" size="md" weight="medium" title="Wat voor groep?" intro="Kies wat het beste past." className="mb-4" />
                   <OptionGroup name="Type aanvraag" columns={2}>
@@ -374,7 +514,7 @@ const ProgrammaOpMaat = () => {
                     size="md"
                     weight="medium"
                     title="Wat heeft u nodig?"
-                    intro="Vink aan wat wij voor u mogen regelen. Twijfelt u? Laat het open, dan denken wij mee."
+                    intro="Vink aan wat wij naast de overnachting voor u mogen regelen. Twijfelt u? Laat het open, dan denken wij mee."
                     className="mb-4"
                   />
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -402,28 +542,17 @@ const ProgrammaOpMaat = () => {
                   </div>
                 </Card>
 
-                {/* Groep en datums */}
+                {/* Datums */}
                 <Card className="p-5 sm:p-6">
                   <SectionHeader
                     as="h2"
                     size="md"
                     weight="medium"
-                    title="Wanneer en met hoeveel personen?"
+                    title="Wanneer?"
                     intro="Datums zijn vrijblijvend en aanpasbaar. Weet u het nog niet, dan is een periode genoeg."
                     className="mb-4"
                   />
                   <div className="space-y-5">
-                    <FormField label="Aantal personen" htmlFor="maat-personen" required leading={<Users />}>
-                      <Input
-                        id="maat-personen"
-                        type="number"
-                        min={1}
-                        max={500}
-                        value={numberOfPeople}
-                        onChange={(e) => setNumberOfPeople(Math.max(1, parseInt(e.target.value) || 1))}
-                        className="w-40"
-                      />
-                    </FormField>
                     <div className="space-y-1.5">
                       <Label className="flex items-center gap-1">
                         <CalendarIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
@@ -497,7 +626,7 @@ const ProgrammaOpMaat = () => {
                         name="wishes"
                         value={formData.wishes}
                         onChange={handleChange}
-                        placeholder="Vertel ons wat u voor ogen heeft: soort activiteiten, sfeer, budget, bijzondere wensen, dieetwensen."
+                        placeholder="Vertel ons wat u voor ogen heeft: aanleiding, sfeer, soort activiteiten, bijzondere wensen, dieetwensen."
                         rows={template ? 8 : 5}
                         maxLength={2000}
                       />
