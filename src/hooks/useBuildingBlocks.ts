@@ -1,6 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { BuildingBlock, BuildingBlockFormData } from "@/types/buildingBlock";
+import type {
+  BuildingBlock,
+  BuildingBlockFormData,
+  BuildingBlockStatus,
+  BuildingBlockCategory,
+  BuildingBlockType,
+} from "@/types/buildingBlock";
 import { BUILDING_BLOCK_PUBLIC_COLUMNS, BUILDING_BLOCK_PUBLIC_SELECT_WITH_PROVIDER } from "@/lib/buildingBlockColumns";
 
 // Fetch all published building blocks (for public configurator)
@@ -122,6 +128,37 @@ export const useUpdateBuildingBlock = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["building-blocks"] });
       queryClient.invalidateQueries({ queryKey: ["building-blocks", id] });
+    },
+  });
+};
+
+// Bulk update building blocks (admin): same fields for a set of ids
+export type BuildingBlockBulkUpdates = {
+  status?: BuildingBlockStatus;
+  is_published?: boolean;
+  is_active?: boolean;
+  category?: BuildingBlockCategory;
+  block_type?: BuildingBlockType;
+  provider_id?: string | null;
+};
+
+export const useBulkUpdateBuildingBlocks = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ ids, updates }: { ids: string[]; updates: BuildingBlockBulkUpdates }) => {
+      if (ids.length === 0) return [];
+      const { data, error } = await supabase
+        .from("building_blocks")
+        .update(updates)
+        .in("id", ids)
+        .select("id");
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["building-blocks"] });
     },
   });
 };

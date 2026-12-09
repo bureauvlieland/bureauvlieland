@@ -20,6 +20,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Plus,
   Search,
@@ -27,8 +38,15 @@ import {
   Blocks,
   Filter,
   Copy,
+  X,
+  Loader2,
 } from "lucide-react";
-import { useAdminBuildingBlocks, useDuplicateBuildingBlock } from "@/hooks/useBuildingBlocks";
+import {
+  useAdminBuildingBlocks,
+  useDuplicateBuildingBlock,
+  useBulkUpdateBuildingBlocks,
+  type BuildingBlockBulkUpdates,
+} from "@/hooks/useBuildingBlocks";
 import { BuildingBlockSheet } from "@/components/admin/BuildingBlockSheet";
 import { categoryLabels, blockTypeLabels, statusLabels } from "@/types/buildingBlock";
 import { getBlockImage } from "@/lib/buildingBlockUtils";
@@ -41,9 +59,44 @@ const statusBadgeStyles: Record<BuildingBlockStatus, string> = {
   published: "bg-green-100 text-green-700 border-green-200",
 };
 
+/**
+ * Een bulkactie: welk veld verandert, naar welke waarde en hoe we dat tonen.
+ * De waarde is altijd een string (uit een Select); "none" bij partner = geen partner.
+ */
+type BulkField = "status" | "category" | "block_type" | "provider_id";
+type PendingBulkAction = { field: BulkField; value: string; label: string };
+
+const bulkFieldLabels: Record<BulkField, string> = {
+  status: "Status",
+  category: "Categorie",
+  block_type: "Type",
+  provider_id: "Partner",
+};
+
+/** Zet een bulkactie om in de kolommen die naar de database gaan (zelfde regels als de bewerk-sheet). */
+const bulkActionToUpdates = (action: PendingBulkAction): BuildingBlockBulkUpdates => {
+  switch (action.field) {
+    case "status": {
+      const status = action.value as BuildingBlockStatus;
+      return {
+        status,
+        is_published: status === "published",
+        is_active: status !== "concept",
+      };
+    }
+    case "category":
+      return { category: action.value as BuildingBlockCategory };
+    case "block_type":
+      return { block_type: action.value as BuildingBlockType };
+    case "provider_id":
+      return { provider_id: action.value === "none" ? null : action.value };
+  }
+};
+
 const AdminBuildingBlocks = () => {
   const { data: blocks, isLoading } = useAdminBuildingBlocks();
   const duplicateBlock = useDuplicateBuildingBlock();
+  const bulkUpdate = useBulkUpdateBuildingBlocks();
   const { toast } = useToast();
   
   const [searchQuery, setSearchQuery] = useState("");
@@ -54,6 +107,20 @@ const AdminBuildingBlocks = () => {
   
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selectedBlock, setSelectedBlock] = useState<BuildingBlock | null>(null);
+
+  // Bulk-selectie: ids van aangevinkte bouwstenen + de actie die op bevestiging wacht
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [pendingBulkAction, setPendingBulkAction] = useState<PendingBulkAction | null>(null);
+
+  // Bouwstenen die (na een update) niet meer in de lijst staan vallen uit de selectie
+  useEffect(() => {
+    if (!blocks) return;
+    const known = new Set(blocks.map((b) => b.id));
+    setSelectedIds((prev) => {
+      const next = new Set(Array.from(prev).filter((id) => known.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [blocks]);
 
   // ?edit=<id> opent een bouwsteen direct (link vanuit Partnerdetail → MAP-overzicht).
   const [searchParams, setSearchParams] = useSearchParams();
@@ -90,6 +157,57 @@ const AdminBuildingBlocks = () => {
     
     return matchesSearch && matchesCategory && matchesType && matchesStatus && matchesPartner;
   }) || [];
+
+  const filteredIds = filteredBlocks.map((b) => b.id);
+  const selectedInViewCount = filteredIds.filter((id) => selectedIds.has(id)).length;
+  const allInViewSelected = filteredIds.length > 0 && selectedInViewCount === filteredIds.length;
+  const someInViewSelected = selectedInViewCount > 0 && !allInViewSelected;
+
+  const toggleSelectAllInView = (checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) filteredIds.forEach((id) => next.add(id));
+      else filteredIds.forEach((id) => next.delete(id));
+      return next;
+    });
+  };
+
+  const toggleSelect = (id: string, checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+
+  const clearSelection = () => setSelectedIds(new Set());
+
+  const askBulkAction = (field: BulkField, value: string, label: string) => {
+    if (selectedIds.size === 0) return;
+    setPendingBulkAction({ field, value, label });
+  };
+
+  const runBulkAction = async () => {
+    if (!pendingBulkAction) return;
+    const ids = Array.from(selectedIds);
+    const action = pendingBulkAction;
+    try {
+      await bulkUpdate.mutateAsync({ ids, updates: bulkActionToUpdates(action) });
+      toast({
+        title: "Bouwstenen bijgewerkt",
+        description: `${ids.length} bouwsteen${ids.length === 1 ? "" : "en"}: ${bulkFieldLabels[action.field].toLowerCase()} → ${action.label}.`,
+      });
+      setPendingBulkAction(null);
+      clearSelection();
+    } catch (error) {
+      toast({
+        title: "Fout",
+        description: error instanceof Error ? error.message : "Er ging iets mis bij het bijwerken.",
+        variant: "destructive",
+      });
+    }
+  };
 
   
   const handleEdit = (block: BuildingBlock) => {
@@ -230,6 +348,91 @@ const AdminBuildingBlocks = () => {
           </div>
         </div>
         
+        {/* Bulkacties voor de geselecteerde bouwstenen */}
+        {selectedIds.size > 0 && (
+          <div
+            className="bg-slate-900 text-white rounded-lg px-4 py-3 flex flex-wrap items-center gap-3"
+            data-testid="bulk-action-bar"
+          >
+            <span className="font-medium">
+              {selectedIds.size} geselecteerd
+              {selectedInViewCount !== selectedIds.size && (
+                <span className="text-slate-300 font-normal"> ({selectedInViewCount} in huidige filter)</span>
+              )}
+            </span>
+
+            <Select value="" onValueChange={(v) => askBulkAction("status", v, statusLabels[v as BuildingBlockStatus])}>
+              <SelectTrigger className="w-[170px] bg-slate-800 border-slate-700 text-white">
+                <SelectValue placeholder="Status wijzigen…" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="concept">Concept</SelectItem>
+                <SelectItem value="active">Actief</SelectItem>
+                <SelectItem value="published">Gepubliceerd</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select value="" onValueChange={(v) => askBulkAction("category", v, categoryLabels[v as BuildingBlockCategory])}>
+              <SelectTrigger className="w-[180px] bg-slate-800 border-slate-700 text-white">
+                <SelectValue placeholder="Categorie wijzigen…" />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(categoryLabels) as BuildingBlockCategory[]).map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {categoryLabels[key]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value="" onValueChange={(v) => askBulkAction("block_type", v, blockTypeLabels[v as BuildingBlockType])}>
+              <SelectTrigger className="w-[160px] bg-slate-800 border-slate-700 text-white">
+                <SelectValue placeholder="Type wijzigen…" />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(blockTypeLabels) as BuildingBlockType[]).map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {blockTypeLabels[key]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value=""
+              onValueChange={(v) =>
+                askBulkAction(
+                  "provider_id",
+                  v,
+                  v === "none" ? "Geen partner" : partnerOptions.find(([id]) => id === v)?.[1] ?? v,
+                )
+              }
+            >
+              <SelectTrigger className="w-[190px] bg-slate-800 border-slate-700 text-white">
+                <SelectValue placeholder="Partner wijzigen…" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Geen partner</SelectItem>
+                {partnerOptions.map(([id, name]) => (
+                  <SelectItem key={id} value={id}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearSelection}
+              className="ml-auto text-white hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-4 w-4 mr-1" />
+              Selectie wissen
+            </Button>
+          </div>
+        )}
+
         {/* Table */}
         <div className="bg-white rounded-lg border overflow-hidden">
           {isLoading ? (
@@ -247,6 +450,13 @@ const AdminBuildingBlocks = () => {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-[40px]">
+                    <Checkbox
+                      checked={allInViewSelected ? true : someInViewSelected ? "indeterminate" : false}
+                      onCheckedChange={(checked) => toggleSelectAllInView(checked === true)}
+                      aria-label="Alle gefilterde bouwstenen selecteren"
+                    />
+                  </TableHead>
                   <TableHead className="w-[300px]">Bouwsteen</TableHead>
                   <TableHead>Categorie</TableHead>
                   <TableHead>Type</TableHead>
@@ -258,7 +468,14 @@ const AdminBuildingBlocks = () => {
               </TableHeader>
               <TableBody>
                 {filteredBlocks.map((block) => (
-                  <TableRow key={block.id}>
+                  <TableRow key={block.id} data-state={selectedIds.has(block.id) ? "selected" : undefined}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedIds.has(block.id)}
+                        onCheckedChange={(checked) => toggleSelect(block.id, checked === true)}
+                        aria-label={`${block.name} selecteren`}
+                      />
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-14 rounded overflow-hidden bg-muted flex-shrink-0">
@@ -348,6 +565,50 @@ const AdminBuildingBlocks = () => {
         onOpenChange={setSheetOpen}
         block={selectedBlock}
       />
+
+      {/* Bevestiging van een bulkactie */}
+      <AlertDialog
+        open={!!pendingBulkAction}
+        onOpenChange={(open) => {
+          if (!open && !bulkUpdate.isPending) setPendingBulkAction(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {pendingBulkAction ? bulkFieldLabels[pendingBulkAction.field] : ""} wijzigen voor {selectedIds.size}{" "}
+              bouwsteen{selectedIds.size === 1 ? "" : "en"}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingBulkAction && (
+                <>
+                  De {bulkFieldLabels[pendingBulkAction.field].toLowerCase()} van de geselecteerde bouwstenen wordt{" "}
+                  <strong>{pendingBulkAction.label}</strong>.
+                  {pendingBulkAction.field === "status" && pendingBulkAction.value === "concept" && (
+                    <> Concept-bouwstenen zijn niet meer actief en verdwijnen uit deze lijst.</>
+                  )}
+                  {pendingBulkAction.field === "status" && pendingBulkAction.value === "published" && (
+                    <> Gepubliceerde bouwstenen zijn direct zichtbaar voor klanten in de configurator.</>
+                  )}
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={bulkUpdate.isPending}>Annuleren</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void runBulkAction();
+              }}
+              disabled={bulkUpdate.isPending}
+            >
+              {bulkUpdate.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Toepassen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 };
