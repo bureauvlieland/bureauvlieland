@@ -1,10 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import type { AppSetting, AppSettingsMap, FeeTier } from "@/types/appSettings";
+import type { AppSetting, AppSettingsMap } from "@/types/appSettings";
 import { 
   FALLBACK_SETTINGS, 
-  getCoordinationFee as calcCoordinationFee,
   getVatRate as calcVatRate,
   getCommissionRate as calcCommissionRate,
 } from "@/lib/appSettings";
@@ -85,17 +84,11 @@ export function useAppSettings() {
     updateSetting,
 
     // Helper functions with cached settings
-    getCoordinationFee: (numberOfPeople: number) => 
-      calcCoordinationFee(numberOfPeople, mergedSettings.coordination_fee_tiers),
-    
     getVatRate: (type: "standard" | "accommodation") => 
       calcVatRate(type, mergedSettings),
     
     getCommissionRate: (type: "partner" | "accommodation") => 
       calcCommissionRate(type, mergedSettings),
-
-    // Fee tiers for display
-    feeTiers: mergedSettings.coordination_fee_tiers as FeeTier[],
 
     // Get arbitrary setting
     getSetting,

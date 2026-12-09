@@ -21,18 +21,16 @@ import {
 } from "lucide-react";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { SETTING_CATEGORIES } from "@/types/appSettings";
-import type { FeeTier, AppSetting, TodoAgeThresholdsConfig } from "@/types/appSettings";
-import { formatFeeTierRange } from "@/lib/appSettings";
+import type { AppSetting, TodoAgeThresholdsConfig } from "@/types/appSettings";
 import { TodoThresholdsEditor } from "@/components/admin/TodoThresholdsEditor";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { PricingStructurePanel } from "@/components/admin/PricingStructurePanel";
 
 export default function AdminSettings() {
-  const { rawSettings, isLoading, updateSetting, feeTiers } = useAppSettings();
+  const { rawSettings, isLoading, updateSetting } = useAppSettings();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>("");
-  const [editingTiers, setEditingTiers] = useState<FeeTier[] | null>(null);
 
   if (isLoading) {
     return (
@@ -62,8 +60,10 @@ export default function AdminSettings() {
     );
   }
 
-  // Group settings by category
+  // Group settings by category. De oude coördinatiefee-staffel (app_settings)
+  // is vervangen door de prijsstructuur hierboven en wordt niet meer getoond.
   const settingsByCategory = rawSettings?.reduce((acc, setting) => {
+    if (setting.id === "coordination_fee_tiers") return acc;
     const category = setting.category;
     if (!acc[category]) acc[category] = [];
     acc[category].push(setting);
@@ -72,19 +72,13 @@ export default function AdminSettings() {
 
   const handleEdit = (setting: AppSetting) => {
     setEditingId(setting.id);
-    if (setting.id === "coordination_fee_tiers") {
-      setEditingTiers(setting.value as FeeTier[]);
-    } else {
-      setEditValue(String(setting.value));
-    }
+    setEditValue(String(setting.value));
   };
 
   const handleSave = async (setting: AppSetting) => {
     let newValue: unknown;
     
-    if (setting.id === "coordination_fee_tiers") {
-      newValue = editingTiers;
-    } else if (setting.value_type === "number") {
+    if (setting.value_type === "number") {
       newValue = parseFloat(editValue);
       if (isNaN(newValue as number)) {
         return;
@@ -95,23 +89,11 @@ export default function AdminSettings() {
 
     await updateSetting.mutateAsync({ id: setting.id, value: newValue });
     setEditingId(null);
-    setEditingTiers(null);
   };
 
   const handleCancel = () => {
     setEditingId(null);
     setEditValue("");
-    setEditingTiers(null);
-  };
-
-  const handleTierChange = (index: number, field: "maxPeople" | "fee", value: string) => {
-    if (!editingTiers) return;
-    const newTiers = [...editingTiers];
-    newTiers[index] = {
-      ...newTiers[index],
-      [field]: parseInt(value) || 0,
-    };
-    setEditingTiers(newTiers);
   };
 
   const renderSettingValue = (setting: AppSetting) => {
@@ -128,38 +110,6 @@ export default function AdminSettings() {
             updateSetting.mutate({ id: setting.id, value: next });
           }}
         />
-      );
-    }
-
-    // Special handling for fee tiers
-    if (setting.id === "coordination_fee_tiers") {
-      const tiers = (isEditing ? editingTiers : setting.value) as FeeTier[];
-      
-      return (
-        <div className="space-y-2">
-          {tiers.map((tier, index) => (
-            <div key={index} className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground w-36">
-                {formatFeeTierRange(tier, index, tiers)}
-              </span>
-              {isEditing ? (
-                <div className="flex items-center gap-2">
-                  <span>€</span>
-                  <Input
-                    type="number"
-                    value={tier.fee}
-                    onChange={(e) => handleTierChange(index, "fee", e.target.value)}
-                    className="w-24"
-                  />
-                </div>
-              ) : (
-                <Badge variant="secondary" className="font-mono">
-                  €{tier.fee}
-                </Badge>
-              )}
-            </div>
-          ))}
-        </div>
       );
     }
 
@@ -274,7 +224,7 @@ export default function AdminSettings() {
                   <CardDescription>
                     {categoryKey === "features" && "Schakel functies in of uit voor de publieke website"}
                     {categoryKey === "bureau" && "Bedrijfsgegevens die op facturen, e-mails en in juridische documenten verschijnen"}
-                    {categoryKey === "pricing" && "Coördinatiefee staffel gebaseerd op groepsgrootte"}
+                    {categoryKey === "pricing" && "Belastingen en bijdragen per persoon"}
                     {categoryKey === "vat" && "BTW tarieven voor verschillende diensten"}
                     {categoryKey === "commission" && "Standaard commissie percentages voor partners"}
                     {categoryKey === "reminders" && "Automatische herinnerings-e-mails instellen"}

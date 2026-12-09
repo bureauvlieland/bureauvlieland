@@ -34,7 +34,6 @@ export interface AppSetting {
 }
 
 export interface AppSettingsMap {
-  coordination_fee_tiers: FeeTier[];
   default_vat_rate: number;
   accommodation_vat_rate: number;
   default_partner_commission: number;
