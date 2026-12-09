@@ -225,7 +225,8 @@ groep, dan de rest.
    wensen.
 
 Het formulier toont geen melding over de grens van 50 en niets over
-groepen onder de 20. De verzendknop en de belofte ("vrijblijvend, binnen 5
+groepen onder de 20; de grens van 20 bestaat alleen in de teksten, niet in
+de code (besluit Erwin, 9 december). De verzendknop en de belofte ("vrijblijvend, binnen 5
 werkdagen een voorstel") blijven voor iedereen gelijk; de bedankpagina en
 de bevestigingsmail verschillen wel (hieronder).
 
@@ -481,11 +482,12 @@ Input van Erwin nodig:
 1. **De regel.** 50 of meer én overnachting als voorwaarde voor "zelf
    doen", instelbaar in admin (`intake_rule`). Akkoord? En telt een groep
    van precies 50 mee (ja in het voorstel)?
-2. **Onder de 20.** Lees ik het goed dat een aanvraag onder de 20 dezelfde
-   partnerroute volgt als elke aanvraag onder de 50, en dat de
-   organisatiefee per groepsgrootte alleen telt als Erwin zo'n aanvraag
-   toch zelf doet ("Toch zelf doen")? Alternatief: onder de 20 wél als
-   gewone aanvraag opnemen (route bureau) en de fee-afwijking gebruiken.
+2. **Onder de 20.** Besloten (Erwin, 9 december): de grens van 20 is
+   alleen een communicatiegrens. Technisch is er geen aparte behandeling:
+   een aanvraag onder de 20 wordt gewoon ingediend, valt onder de 50 en
+   is dus een doorverwijskandidaat, en Erwin bepaalt zelf met één klik of
+   hij doorstuurt of toch zelf doet. De fee-afwijking per project is er
+   voor dat laatste geval.
 3. **Budget.** Bandbreedtes per persoon (voorstel hierboven) of een
    totaalbudget? En "weet ik nog niet" als toegestane keuze (de vraag
    blijft verplicht, het antwoord mag open zijn)?
