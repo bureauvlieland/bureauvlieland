@@ -12,33 +12,50 @@
 -- lodgingCommission.ts (logies per component). De grondslag is overal
 -- exclusief btw.
 --
--- De eigen tekst van de afspraak (de onderdelen die Erwin aanlevert) staat
--- hier nog als invulplek; een concept is in de admin te bewerken.
+-- De eigen tekst van de logiesafspraak staat nog als invulplek; een concept
+-- is in de admin te bewerken.
 
 insert into public.partner_agreements (key, version, title, summary, body_markdown, effective_from, applies_to, status)
 values (
   'commissie_activiteiten',
   1,
   'Commissieafspraak activiteiten',
-  'Eerste versie: hoe Bureau Vlieland de commissie over activiteiten berekent en factureert, met ingang van 1 januari 2027.',
+  'Eerste versie: de commissieregeling voor activiteiten, catering en vervoer, met ingang van 1 januari 2027.',
   $md$
-Deze afspraak geldt tussen Bureau Vlieland en de partner voor activiteiten en andere programmaonderdelen die Bureau Vlieland bij de partner inkoopt voor zijn klanten.
+## Waar deze afspraak over gaat
 
-> [Hier komt de door Bureau Vlieland aangeleverde tekst van de afspraak. Deze ontbrak bij het aanmaken van dit concept.]
+Bureau Vlieland verkoopt groepsprogramma's op Vlieland en koopt daarvoor activiteiten, catering en vervoer in bij eilandpartners. Deze regeling legt vast welke commissie Bureau Vlieland rekent over boekingen die via Bureau Vlieland bij u terechtkomen.
 
-## Afrekening van de commissie
+## Commissie
 
-**Grondslag.** De commissie wordt berekend over een bedrag exclusief btw. Dat is het bedrag van de inkoopfactuur die u voor het onderdeel bij Bureau Vlieland indient, of die Bureau Vlieland voor u registreert. Is er geen inkoopfactuur, dan geldt de prijs exclusief btw die Bureau Vlieland voor het onderdeel aan de klant rekent. Een factuur die u rechtstreeks aan de gast richt, telt op dezelfde manier mee in de grondslag.
+- Standaardcommissie: **20%** van de grondslag exclusief btw van elk onderdeel dat via Bureau Vlieland wordt geboekt (zie Afrekening voor de grondslag).
+- Voor boottochten en catering geldt **15%**.
+- Bij een exclusiviteitsafspraak voor een categorie activiteiten geldt **25%**. Die afspraak wordt apart en schriftelijk vastgelegd.
+- Afwijkende percentages per partner worden vastgelegd in het partnerprofiel en gaan voor op deze regeling.
 
-**Afwijkingen.** Wijkt uw inkoopfactuur meer dan € 5 of meer dan 2 procent af van de prijs die Bureau Vlieland aan de klant rekende, dan merkt Bureau Vlieland dat als afwijking en kijkt het de regel na voordat het factureert. Bureau Vlieland kan per onderdeel kiezen of de inkoopfactuur of de verkoopprijs de grondslag is; standaard is dat de inkoopfactuur.
+## Wat Bureau Vlieland daarvoor doet
 
-**Percentage.** Het percentage is het activiteitenpercentage dat in uw partnerprofiel staat. Zonder afwijkende afspraak is dat 10 procent. Een afwijkend percentage voor uw bedrijf, of voor een afzonderlijk onderdeel, legt Bureau Vlieland vast in het profiel of op het onderdeel en gaat dan voor.
+- Werving en eerste contact met de groep, voorstel en programma.
+- Eén aanspreekpunt en één factuur voor de klant, inclusief betaling en annuleringsafhandeling.
+- Afstemming van aantallen, tijden en wijzigingen tot aan de uitvoering.
 
-**Losse inkoopfacturen.** Een inkoopfactuur die aan een project hangt maar niet aan een afzonderlijk onderdeel, telt voor het hele bedrag exclusief btw tegen uw activiteitenpercentage.
+## Afrekening
 
-**Commissievrij.** Bureau Vlieland kan een onderdeel of een factuur met opgave van reden buiten de commissie houden. Verrekent u de commissie zelf op uw factuur aan Bureau Vlieland, dan ontvangt u daarvoor geen commissiefactuur; die verrekening geldt dan als afrekening.
+- De commissie wordt berekend over een bedrag exclusief btw. De grondslag is het bedrag exclusief btw van de inkoopfactuur die u voor het onderdeel bij Bureau Vlieland indient, of die Bureau Vlieland voor u registreert. Is er geen inkoopfactuur, dan geldt de verkoopprijs exclusief btw die Bureau Vlieland voor het onderdeel aan de klant rekent. Een factuur die u rechtstreeks aan de gast richt, telt op dezelfde manier mee.
+- Wijkt uw inkoopfactuur meer dan € 5 of meer dan 2 procent af van de verkoopprijs, dan kijkt Bureau Vlieland de regel na voordat het factureert. Bureau Vlieland kan per onderdeel de verkoopprijs als grondslag kiezen.
+- Een inkoopfactuur die aan een project hangt maar niet aan een afzonderlijk onderdeel, telt voor het hele bedrag exclusief btw tegen het percentage in uw partnerprofiel.
+- Afdrachten aan derden, zoals Staatsbosbeheer, blijven buiten de grondslag als ze als aparte regel op uw inkoopfactuur staan en niet aan de klant worden doorbelast.
+- Bureau Vlieland kan een onderdeel of een factuur met opgave van reden buiten de commissie houden. Verrekent u de commissie zelf op uw factuur aan Bureau Vlieland, dan ontvangt u daarvoor geen commissiefactuur.
+- Na uitvoering stuurt Bureau Vlieland u een commissiefactuur, waar nodig gebundeld over meerdere onderdelen, met btw over het commissiebedrag. De betaaltermijn is 14 dagen. U vindt de factuur in het partnerportaal onder Facturatie, Commissiefacturen. Een correctie verloopt via een creditnota.
 
-**Commissiefactuur.** Na uitvoering stuurt Bureau Vlieland u een commissiefactuur, waar nodig gebundeld over meerdere onderdelen, met btw over het commissiebedrag. De betaaltermijn is 14 dagen. U vindt de factuur en de bijbehorende regels in het partnerportaal onder Facturatie, Commissiefacturen. Een correctie verloopt via een creditnota.
+## Klanten
+
+- Een groep die via Bureau Vlieland is aangebracht, blijft bij herhaling een klant van Bureau Vlieland. Rechtstreekse boekingen van zo'n groep bij u vallen onder deze regeling.
+
+## Looptijd
+
+- Geldt vanaf 1 januari 2027 voor nieuwe boekingen. Lopende offertes en boekingen van voor die datum houden het oude percentage.
+- Na het seizoen van 2027 evalueren we de regeling samen.
 $md$,
   '2027-01-01',
   'all',

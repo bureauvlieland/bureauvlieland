@@ -3,9 +3,9 @@
 Status: onderzoek en plan, 9 december 2026. Twee concepten staan in migratie
 `20261209120000_partnerafspraken-commissie.sql` (sleutels
 `commissie_activiteiten` en `commissie_logies`, ingang 1 januari 2027, voor
-alle actieve partners, status concept). De tekst van de afspraak zelf ontbrak
-bij het aanmaken; in beide concepten staat daarvoor een invulplek boven de
-afrekenparagraaf. Een concept is in de admin te bewerken (Systeem,
+alle actieve partners, status concept). De activiteitenafspraak heeft de
+aangeleverde tekst; de tekst van de logiesafspraak ontbrak nog en staat als
+invulplek boven de afrekenparagraaf. Een concept is in de admin te bewerken (Systeem,
 Partnerafspraken). Niets hieronder is gebouwd.
 
 De sleutels hebben een laag streepje in plaats van een liggend streepje: de
@@ -32,6 +32,11 @@ modules via `src/lib`.
   ex btw tegen het eigen tarief, toeristenbelasting buiten de grondslag. Is
   de eindfactuur op de offerte toegepast (`purchase_invoice_applied`), dan is
   de offerte de grondslag en is een afwijking uitgesloten.
+- **De percentages uit de afspraak (20, 15, 25) staan niet in de code.** De
+  rekenmodules lezen alleen het partnerprofiel (terugval 10). De afspraak
+  kan dus pas rekenen als het profiel wordt bijgewerkt; dat is onderdeel 3
+  hieronder. Het onderscheid boottochten en catering (15) bestaat niet als
+  regel; het is een profielpercentage per partner.
 - **Percentages per partner.** `commission_percentage` voor activiteiten,
   `accommodation_commission_percentage` voor de kamerprijs,
   `extras_commission_percentage` voor extra's met terugval op het
@@ -50,10 +55,14 @@ modules via `src/lib`.
   inkoopfactuur: het bedrag dat de leverancier zelf verrekent (Doeksen).
   Dat is de enige vorm van netto factureren in de code; er is geen
   partnerinstelling "netto in plaats van commissiefactuur".
-- **SBB-afdracht komt in de code niet voor.** Geen kolom, instelling,
-  berekening of tekst verwijst ernaar. De concepten noemen het dus niet;
-  als die afdracht in de afspraak moet, is dat een inhoudelijke keuze die
-  los van de code gemaakt moet worden.
+- **SBB-afdracht komt in de code niet als begrip voor.** Geen kolom,
+  instelling of berekening verwijst ernaar. Het enige mechanisme dat een
+  afdracht buiten de grondslag houdt, is de verdeling van een inkoopfactuur:
+  bij een verdeelde factuur telt alleen wat aan onderdelen is toegewezen, en
+  een niet-doorbelaste regel (zoals een SBB-afdracht) valt erbuiten. Een
+  factuur zonder verdeling telt voor het hele bedrag. De activiteitenafspraak
+  formuleert het zo; wilt u dit zonder handwerk, dan hoort een vast veld of
+  een regelsoort "afdracht derden" op de inkoopfactuur bij het plan.
 - **Commissiefactuur.** Per partner gebundeld, btw over de commissie,
   vervaldatum standaard 14 dagen na factuurdatum (`bureau_payment_term_days`),
   zichtbaar in het portaal onder Facturatie, Commissiefacturen; correctie via
