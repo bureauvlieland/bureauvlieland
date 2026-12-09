@@ -3,9 +3,8 @@
 Status: onderzoek en plan, 9 december 2026. Twee concepten staan in migratie
 `20261209120000_partnerafspraken-commissie.sql` (sleutels
 `commissie_activiteiten` en `commissie_logies`, ingang 1 januari 2027, voor
-alle actieve partners, status concept). De activiteitenafspraak heeft de
-aangeleverde tekst; de tekst van de logiesafspraak ontbrak nog en staat als
-invulplek boven de afrekenparagraaf. Een concept is in de admin te bewerken (Systeem,
+alle actieve partners, status concept) met de aangeleverde teksten; de
+afrekenparagrafen zijn aangepast aan wat de code doet. Een concept is in de admin te bewerken (Systeem,
 Partnerafspraken). Niets hieronder is gebouwd.
 
 De sleutels hebben een laag streepje in plaats van een liggend streepje: de
@@ -36,7 +35,10 @@ modules via `src/lib`.
   rekenmodules lezen alleen het partnerprofiel (terugval 10). De afspraak
   kan dus pas rekenen als het profiel wordt bijgewerkt; dat is onderdeel 3
   hieronder. Het onderscheid boottochten en catering (15) bestaat niet als
-  regel; het is een profielpercentage per partner.
+  regel; het is een profielpercentage per partner. Voor logies past 15 over
+  de kamer en 8 over f&b wel op de code: `accommodation_commission_percentage`
+  en `extras_commission_percentage` per partner, mits beide in het profiel
+  worden gezet (de terugval voor extra's is het logiespercentage, niet 8).
 - **Percentages per partner.** `commission_percentage` voor activiteiten,
   `accommodation_commission_percentage` voor de kamerprijs,
   `extras_commission_percentage` voor extra's met terugval op het

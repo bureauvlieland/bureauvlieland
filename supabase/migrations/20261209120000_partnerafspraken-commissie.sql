@@ -11,9 +11,6 @@
 -- uitzonderingen), commissionRates.ts (percentages per partner) en
 -- lodgingCommission.ts (logies per component). De grondslag is overal
 -- exclusief btw.
---
--- De eigen tekst van de logiesafspraak staat nog als invulplek; een concept
--- is in de admin te bewerken.
 
 insert into public.partner_agreements (key, version, title, summary, body_markdown, effective_from, applies_to, status)
 values (
@@ -68,25 +65,42 @@ values (
   'commissie_logies',
   1,
   'Commissieafspraak logies',
-  'Eerste versie: hoe Bureau Vlieland de commissie over logies berekent en factureert, met ingang van 1 januari 2027.',
+  'Eerste versie: de commissieregeling voor logies en f&b, met ingang van 1 januari 2027.',
   $md$
-Deze afspraak geldt tussen Bureau Vlieland en de partner voor logies die Bureau Vlieland bij de partner boekt voor zijn klanten.
+## Waar deze afspraak over gaat
 
-> [Hier komt de door Bureau Vlieland aangeleverde tekst van de afspraak. Deze ontbrak bij het aanmaken van dit concept.]
+Bureau Vlieland brengt groepen met overnachting naar Vlieland en kiest per groep de accommodatie die het beste past. Deze regeling legt vast welke commissie Bureau Vlieland rekent over groepen die via Bureau Vlieland bij u boeken.
 
-## Afrekening van de commissie
+## Commissie
 
-**Grondslag.** De commissie wordt berekend over bedragen exclusief btw, per onderdeel van de boeking. De kamerprijs wordt teruggerekend tegen het logiestarief van 9 procent. Elk extra onderdeel, zoals eten en drinken of faciliteiten, wordt teruggerekend tegen zijn eigen btw-tarief. Toeristenbelasting telt niet mee in de grondslag.
+- **15%** over de logies exclusief btw, zoals vastgelegd in het voorstel aan de groep.
+- **8%** over de food & beverage exclusief btw die de groep in uw accommodatie afneemt: ontbijt, lunch, diner, zaalhuur en consumpties, inclusief de verplichte afname per persoon. Dit wordt achteraf berekend op basis van de definitieve rekening van de groep.
+- Afwijkende percentages per partner worden vastgelegd in het partnerprofiel en gaan voor op deze regeling.
 
-**Welke bedragen.** Is uw eindfactuur regel voor regel in de offerte van Bureau Vlieland verwerkt, dan is die offerte de grondslag. Anders geldt het bedrag exclusief btw van uw inkoopfactuur, en zonder inkoopfactuur de offerte zoals Bureau Vlieland die aan de klant rekende. Wijkt uw inkoopfactuur meer dan € 5 of meer dan 2 procent af van de offerte, dan merkt Bureau Vlieland dat als afwijking en kijkt het de boeking na voordat het factureert.
+## Wat Bureau Vlieland daarvoor doet
 
-**Percentage.** Over de kamerprijs geldt het logiespercentage dat in uw partnerprofiel staat. Zonder afwijkende afspraak is dat 10 procent. Over extra onderdelen geldt het percentage voor extra's uit uw profiel; is dat niet apart vastgelegd, dan geldt daarvoor hetzelfde percentage als over de kamerprijs. Voor een afzonderlijk extra onderdeel kan Bureau Vlieland een eigen percentage vastleggen, ook 0 procent.
+- Werving van de groep, voorstel, programma en één aanspreekpunt voor de klant.
+- Doorgeven van aantallen, kamerindeling en wijzigingen volgens de afgesproken termijnen.
+- Vermelding van uw accommodatie in het programma en op de locatie; wij vragen u Bureau Vlieland als organisator te vermelden bij ontvangst van de groep.
 
-**Berekening.** De commissie wordt per onderdeel berekend en op centen afgerond. De commissiefactuur toont de onderdelen afzonderlijk als er verschillende percentages gelden.
+## Afrekening
 
-**Commissievrij.** Bureau Vlieland kan een boeking of een factuur met opgave van reden buiten de commissie houden. Verrekent u de commissie zelf op uw factuur aan Bureau Vlieland, dan ontvangt u daarvoor geen commissiefactuur; die verrekening geldt dan als afrekening.
+- De commissie wordt berekend over bedragen exclusief btw, per onderdeel van de boeking. De logies worden teruggerekend tegen het logiestarief van 9 procent; elke f&b-post en elk ander extra onderdeel tegen het eigen btw-tarief. Toeristenbelasting telt niet mee in de grondslag.
+- U stuurt Bureau Vlieland binnen 14 dagen na vertrek van de groep de definitieve rekening of een specificatie van logies en f&b. Bureau Vlieland verwerkt die regel voor regel in het voorstel aan de groep; dat verwerkte voorstel is dan de grondslag. Is de rekening niet zo verwerkt, dan geldt het bedrag exclusief btw van uw inkoopfactuur, en zonder inkoopfactuur het voorstel zoals Bureau Vlieland dat aan de groep rekende.
+- Wijkt uw rekening meer dan € 5 of meer dan 2 procent af van het voorstel, dan kijkt Bureau Vlieland de boeking na voordat het factureert.
+- Over de logies geldt het logiespercentage uit uw partnerprofiel, over f&b en andere extra onderdelen het percentage voor extra's uit uw profiel. Voor een afzonderlijk onderdeel kan Bureau Vlieland een eigen percentage vastleggen, ook 0 procent. De commissie wordt per onderdeel berekend en op centen afgerond.
+- Bureau Vlieland factureert de commissie aan u na afloop van het verblijf, in één factuur met een regel per onderdeel: de logies en de afzonderlijke f&b-posten, elk met het eigen percentage. Over het commissiebedrag wordt btw gerekend. De betaaltermijn is 14 dagen. U vindt de factuur in het partnerportaal onder Facturatie, Commissiefacturen. Een correctie verloopt via een creditnota.
+- Bij annulering van de groep geldt de commissie over het bedrag dat u de groep volgens uw annuleringsvoorwaarden in rekening brengt en aan Bureau Vlieland factureert.
+- Bureau Vlieland kan een boeking of een factuur met opgave van reden buiten de commissie houden. Verrekent u de commissie zelf op uw factuur aan Bureau Vlieland, dan ontvangt u daarvoor geen commissiefactuur.
 
-**Commissiefactuur.** Na het verblijf stuurt Bureau Vlieland u een commissiefactuur, waar nodig gebundeld over meerdere boekingen, met btw over het commissiebedrag. De betaaltermijn is 14 dagen. U vindt de factuur en de bijbehorende regels in het partnerportaal onder Facturatie, Commissiefacturen. Een correctie verloopt via een creditnota.
+## Klanten
+
+- Een groep die via Bureau Vlieland is aangebracht, blijft bij herhaling een klant van Bureau Vlieland. Boekt zo'n groep later rechtstreeks bij u, dan geldt deze regeling ook.
+
+## Looptijd
+
+- Geldt vanaf 1 januari 2027 voor nieuwe boekingen. Lopende offertes houden de bestaande afspraak.
+- Na het seizoen van 2027 evalueren we de regeling samen.
 $md$,
   '2027-01-01',
   'all',
