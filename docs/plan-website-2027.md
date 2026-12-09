@@ -7,6 +7,15 @@ punten onder "Besluiten gevraagd". Het geparkeerde plan voor grote groepen
 (`docs/plan-grote-groepen.md`, 22 september) is erbij gepakt; wat daarvan
 nog past staat hieronder overgenomen, wat niet meer past staat benoemd.
 
+Aanvulling van Erwin (9 december, na de eerste versie): technisch niet
+veel ingewikkelder maken dan de huidige opzet. Het gaat om de communicatie
+richting klanten, verwachtingsmanagement. Aanvragen moeten zoveel mogelijk
+gewoon binnenkomen en Erwin bepaalt wat hij ermee doet. Direct online
+boeken van activiteiten blijft zeker, zelf fietsen huren ook. Dit plan is
+daarop versoberd: geen automatische routering, geen nieuwe taaktypes, geen
+nieuwe kolommen voor de intake; wel de vragen vooraan, één eerlijke
+bevestigingstekst, en de twee adminwensen die handwerk schelen.
+
 Schrijfregels voor alle teksten in dit plan en in de uitvoering: u-vorm,
 geen gedachtestreepjes, gewone interpunctie. Island Events, WestCord en
 Paal 50 worden op de publieke site niet genoemd. Geen vergelijkende claims.
@@ -173,131 +182,96 @@ Wat niet wordt overgenomen, en waarom:
 
 ## Principes
 
-1. Eén voordeur, één regel. Elke aanvraag komt via `/programma-op-maat`
-   binnen (de programma-bouwer en snel aanvragen leveren aan dezelfde
-   keten). De regel "50 of meer én overnachting" wordt op één plek
-   bepaald, aan de serverkant, en geldt voor alle ingangen.
-2. Niemand wordt afgewezen. Een aanvraag die niet bij ons past wordt
-   gewoon opgeslagen, de klant krijgt een bevestiging dat wij de aanvraag
-   bij een partner op het eiland uitzetten, en de admin ziet een
-   doorverwijskandidaat met één knop.
-3. De site vertelt wat de kern is: grote meerdaagse programma's. Kleinere
-   groepen lezen dat wij hen via partners helpen, zonder voorwaarden of
-   tarieven.
+1. De verandering zit in de teksten, niet in de techniek. Het formulier,
+   de edge function, de Werkbank en de doorverwijsmodule blijven werken
+   zoals nu; er komt geen automatische beslissing over wie een aanvraag
+   krijgt.
+2. Elke aanvraag komt binnen. De site weigert niets en meldt geen
+   grenzen; Erwin bepaalt per aanvraag of hij zelf een voorstel maakt of
+   doorverwijst, met de knop die er al is.
+3. Verwachtingsmanagement in plaats van routering: de klant leest op de
+   site dat grote meerdaagse programma's de kern zijn en dat kleinere
+   groepen via vaste eilandpartners worden geholpen, en krijgt in de
+   bevestiging dezelfde boodschap: wij laten binnen 5 werkdagen weten hoe
+   wij u verder helpen, met een eigen voorstel of via een partner.
 4. Teksten noemen geen aanbod dat niet in de admin staat. Activiteiten
    komen uit de gepubliceerde bouwstenen; vaste teksten blijven algemeen
    ("activiteiten via onze eilandpartners") of lezen uit de database.
 5. Geen namen van partners of chefs in de publieke teksten, behalve de
    twee cateringlocaties (de Bolder, Brouwerij Fortuna), die als locatie
    worden genoemd.
-6. Intern blijft alles instelbaar zonder dat het op de site staat:
-   organisatiefee per groepsgrootte en per project, de vergoeding per soort
-   doorverwijzing, de standaardpartner voor evenementen.
+6. Direct boeken van activiteiten en zelf fietsen huren blijven zichtbaar
+   en bereikbaar: dat is het deel van het eiland dat de klant zonder ons
+   kan regelen, en het past bij een onafhankelijke bemiddelaar.
+7. Intern blijft alles instelbaar zonder dat het op de site staat: de
+   organisatiefee per groepsgrootte (bestaat al) en de vergoeding per
+   soort doorverwijzing (fase 3).
 
 ## Fasen
 
-Elke fase een eigen pull request met preview. Fase 1 en 3 raken de
-database (migraties met Nederlandse slug, RLS, `types.ts`, tests).
+Elke fase een eigen pull request met preview. Alleen fase 3 raakt de
+database (migratie met Nederlandse slug, RLS, `types.ts`, tests).
 
 ### Fase 0: besluiten en feiten (Erwin, geen bouwwerk)
 
 De antwoorden onder "Besluiten gevraagd", en de feiten die alleen Erwin
 heeft (zie "Teksten: wat ik zelf kan en waar ik input nodig heb").
 
-### Fase 1: het aanvraagformulier en de intake (2 tot 3 dagen)
+### Fase 1: het aanvraagformulier en de bevestiging (1 dag)
 
-**Het formulier (`/programma-op-maat`).** De volgorde wordt: eerst de
-groep, dan de rest.
+**Het formulier (`/programma-op-maat`).** Alleen de volgorde en drie
+vragen veranderen; opslag en verzending blijven zoals ze zijn.
 
-1. Aantal personen (verplicht, zoals nu).
+1. Aantal personen (verplicht, zoals nu, standaard 20).
 2. Overnachting: "Ja, met overnachting" of "Nee, een dagprogramma"
-   (verplicht, radioknop). Bij ja: aantal nachten (1, 2, 3 of meer;
-   optioneel) en de bestaande hint "hotel, groepsaccommodatie of camping".
-   Het vinkje "Overnachting" in de behoeftenlijst verdwijnt; de andere
-   drie vinkjes blijven.
+   (verplicht). Bij ja het aantal nachten (optioneel) en de bestaande hint
+   "hotel, groepsaccommodatie of camping". Het vinkje "Overnachting" in de
+   behoeftenlijst vervalt; de andere drie vinkjes blijven.
 3. Budgetindicatie (verplicht): een keuzelijst met bandbreedtes per
-   persoon, plus "weet ik nog niet, graag advies". De bandbreedtes
-   komen van Erwin (vraag 3); ze zijn de vraag aan de klant, geen tarief
-   van ons, en passen bij wat de FAQ al noemt (vanaf circa € 95 per
-   persoon voor een dag, € 275 tot € 450 per persoon per etmaal met
-   overnachting).
+   persoon plus "weet ik nog niet, graag advies". De bandbreedtes komen
+   van Erwin (vraag 3); ze zijn de vraag aan de klant, geen tarief van
+   ons, en passen bij wat de FAQ al noemt.
 4. Daarna zoals nu: soort, wat heeft u nodig, datums of periode, contact,
    wensen.
 
-Het formulier toont geen melding over de grens van 50 en niets over
-groepen onder de 20; de grens van 20 bestaat alleen in de teksten, niet in
-de code (besluit Erwin, 9 december). De verzendknop en de belofte ("vrijblijvend, binnen 5
-werkdagen een voorstel") blijven voor iedereen gelijk; de bedankpagina en
-de bevestigingsmail verschillen wel (hieronder).
+Geen melding over grenzen, geen andere verzendknop. Overnachting, nachten
+en budget gaan mee in de bestaande velden: als eerste regels van
+`general_notes` en `program_description` (zodat ze bovenaan het
+projectdossier en in de Werkbank-taak staan), in `attribution` (voor de
+meting) en in de geschiedenis. Geen migratie nodig. De programma-bouwer
+en snel aanvragen krijgen dezelfde twee vragen in hun basisstap (ze
+leveren aan dezelfde edge function), zonder verdere wijziging.
 
-**Datamodel** (één migratie, `20261215..._intake-route.sql`):
+**De bevestiging aan de klant.** Eén tekst voor iedereen, in het
+bestaande sjabloon `program_request_customer` (bewerkbaar bij Email
+Templates): dank, de samenvatting, en de zin "Wij bekijken uw aanvraag en
+laten u binnen 5 werkdagen weten hoe wij u verder helpen: met een eigen
+voorstel, of via een van onze vaste eilandpartners als dat beter bij uw
+groep past." Zo belooft de mail hetzelfde als de site, en houdt Erwin de
+keuze. Bij soort "Bruiloft" zegt de bedankpagina en de mail "wij regelen
+het met onze partners op het eiland" (één voorwaardelijke alinea in
+hetzelfde sjabloon, placeholder `{{route_zin}}`). De bureaumail krijgt
+personen, overnachting en budget bovenaan.
 
-| Tabel | Kolom | Betekenis |
-|---|---|---|
-| `program_requests` | `wants_accommodation boolean` | De vraag vooraan; null voor oude rijen |
-| `program_requests` | `nights integer` | Aantal nachten, optioneel |
-| `program_requests` | `budget_band text` | De gekozen bandbreedte (sleutel), of `onbekend` |
-| `program_requests` | `intake_route text` | `bureau` (wij doen het zelf) of `partner` (doorverwijskandidaat); check-constraint |
-| `program_requests` | `intake_route_reason text` | Leesbare reden: "32 personen, zonder overnachting" |
-| `program_requests` | `coordination_fee_override numeric`, `coordination_fee_override_note text` | Afwijking van de organisatiefee per project (zie hieronder) |
-| `app_settings` | `intake_rule` | `{ "min_people": 50, "requires_accommodation": true }`, instelbaar in Instellingen zonder nieuwe release |
-| `app_settings` | `event_referral_default_partner` | Standaardpartner voor doorverwezen evenementen (partner-id), leeg tot de afspraak rond is |
+**Admin: één klik vanaf de Werkbank.** De bestaande taak "nieuwe
+aanvraag" toont de regel "32 personen, zonder overnachting, budget tot
+€ 100 p.p." en krijgt naast "Openen" de knop "Doorverwijzen", die het
+bestaande dialoog "Doorverwijzen naar…" opent met soort (Evenement, of
+Bruiloft bij soort bruiloft), naam, e-mail, telefoon, datum of periode en
+aantal gasten ingevuld uit de aanvraag. Geen nieuw taaktype, geen
+markering, geen automatische keuze: Erwin ziet de aanvraag, leest de
+regel en kiest. Het dialoog zelf verandert niet; alleen de voorinvulling
+wordt vollediger (nu komen alleen naam en e-mail mee).
 
-**De regel.** Eén pure functie `src/lib/intakeRoute.ts` (getest):
-`bureau` als aantal personen ≥ `min_people` en overnachting gewenst
-(of `requires_accommodation` uit staat), anders `partner`. Soort
-"Bruiloft" is altijd `partner`, met soort doorverwijzing `wedding`. De
-edge function `send-program-request` past de regel toe met de instelling
-uit `app_settings`, schrijft `intake_route` en de reden, en kiest op basis
-daarvan de mails. Het formulier rekent dezelfde functie vooraf uit voor
-de bedankpagina, maar de server is de bron. De programma-bouwer en snel
-aanvragen gaan door dezelfde function en volgen dus dezelfde regel; hun
-bedankteksten krijgen dezelfde twee varianten.
+**Organisatiefee.** De staffel per groepsgrootte bestaat al in
+Instellingen, ook voor treden onder de 20; de site noemt haar nergens.
+Een afwijking per project (handmatig bedrag met reden, naast het uitzetten
+van fees) is een klein los punt (vraag 2); zonder dat punt past Erwin de
+staffel aan of zet hij de fee uit, zoals nu.
 
-**Mails.** Nieuw sjabloon `program_request_customer_partner`
-("Uw aanvraag voor Vlieland"), bewerkbaar bij Email Templates: dank, de
-samenvatting van de aanvraag, en de zin "Voor een groep van deze omvang
-werken wij samen met een vaste partner op het eiland. Wij zetten uw
-aanvraag bij hen uit; u hoort binnen 5 werkdagen van ons of van onze
-partner." Geen partnernaam. Nieuw sjabloon
-`program_request_customer_wedding` met dezelfde opbouw voor bruiloften
-("wij regelen het met onze partners op het eiland"). De bureaumail krijgt
-bovenaan de route en de reden, het budget en de overnachting. Het
-bestaande sjabloon `program_request_customer` blijft voor `bureau`.
-
-**Admin.**
-
-- Werkbank: een aanvraag met `intake_route = partner` komt binnen als
-  taak "Doorverwijskandidaat" (nieuw taaktype, in
-  `autoTodoCreator` naast "nieuwe aanvraag", die dan niet wordt
-  aangemaakt) met de reden en de knop "Doorverwijzen". Die knop opent het
-  bestaande dialoog "Doorverwijzen naar…" met alles ingevuld: soort
-  (Evenement, of Bruiloft bij soort bruiloft), de standaardpartner uit de
-  instelling, naam, e-mail, telefoon, datum of periode, aantal gasten en
-  de aanvraag als notitie. Eén controle, één klik "Verstuur". Daarna
-  gebeurt wat nu al gebeurt: doorverwijzing aangemaakt, status
-  "Doorverwezen", automatische taken gepauzeerd.
-- Projectdossier: een badge "Doorverwijskandidaat" met de reden, en de
-  knop "Toch zelf doen" die de route op `bureau` zet (met reden in de
-  geschiedenis) en de gewone taak "nieuwe aanvraag" aanmaakt. Zo kan Erwin
-  een groep van 45 met overnachting toch oppakken.
-- Projectenoverzicht: filter en snelle weergave "Doorverwijskandidaten".
-- De kaart "Aanvragen per groepsgrootte" bij Projecten krijgt de kolom
-  "route" (bureau, partner, doorverwezen).
-
-**Organisatiefee per project.** De staffel per groepsgrootte bestaat al
-in Instellingen (ook treden onder de 20). Wat ontbreekt is de afwijking
-per project: in de financiële kaart van het projectdossier (naast het
-uitzetten van fees) een veld "Afwijkend bedrag organisatiefee" met
-toelichting, dat `feeEngine` en `projectInvoiceSpec` boven de staffel
-laten gaan en dat in het fee-overzicht als regel "handmatig: <reden>"
-verschijnt. Daarmee kan Erwin voor een groep onder de 20 (of elke andere
-uitzondering) intern afwijken zonder dat er iets op de site staat.
-
-Tests: vitest voor `intakeRoute` en de fee-afwijking; Deno-tests voor de
-edge function (route bureau, route partner, bruiloft, instelling uit
-`app_settings`, de sjabloonkeuze); de bestaande formuliertests
-(`requestForm.test.ts`) uitgebreid met de nieuwe velden.
+Tests: de formuliertests (`requestForm.test.ts`) uitgebreid met de
+samenvatting van overnachting en budget; een Deno-test dat de
+bevestigingsmail de route-zin bevat en bij een bruiloft de partnerzin.
 
 ### Fase 2: content (3 tot 4 dagen)
 
@@ -331,13 +305,17 @@ edge function (route bureau, route partner, bruiloft, instelling uit
 - "Programma's": meerdaags bedrijfsuitje, personeelsuitje, zakelijk
   evenement, verenigings- en groepsweekend, familieweekend, jubileum,
   trouwen op Vlieland, voorbeeldprogramma's, referenties.
-- "Wat wij regelen": activiteiten (catalogus), overnachten, samen eten
-  (catering), boot en fietsen (FAQ-anker), agenda.
+- "Zelf regelen op Vlieland": activiteiten direct boeken
+  (`/activiteiten-boeken`), fietsen huren (de bestaande externe link naar
+  de fietsreservering, nu alleen in de voettekst), de catalogus van
+  activiteiten, overnachten, samen eten (catering), agenda. Dit is het
+  deel dat de klant zonder voorstel kan regelen; het blijft zichtbaar.
 - "Over ons": werkwijze, voor wie, over Bureau Vlieland, partners,
   samenwerken, contact, veelgestelde vragen.
-- Knop rechtsboven: "Start uw aanvraag" naar het formulier. "Zelf
-  samenstellen", "Direct boeken" en "Snel aanvragen" verdwijnen uit het
-  menu en de populaire links; de pagina's blijven bestaan (vraag 4).
+- Knop rechtsboven: "Start uw aanvraag" naar het formulier. De
+  programma-bouwer blijft bereikbaar als tekstlink onder "Zelf regelen"
+  en op de werkwijzepagina, maar niet meer als eigen menu-ingang
+  (vraag 4); "Snel aanvragen" blijft als populaire link in de voettekst.
 - Voettekst in dezelfde driedeling; telefoonnummer blijft bij het adres.
 - `internalLinks.ts`, `RelatedLinks`, `scripts/generate-sitemap.ts`,
   `public/_redirects` en `src/pages/Sitemap.tsx` volgen.
@@ -354,15 +332,13 @@ chefs of "high-end" noemen.
 
 **Bewaking.** Een vitest-test in `src/content/landings/__tests__/` die
 de landingsteksten, `llms.txt` en de homepage-componenten afzoekt op
-verboden woorden (BBQ, barbecue, Buurma, Bakker, haute cuisine, high-end,
-privéchef, "8 tot", "10 tot", "tot 200", "400", Island Events, WestCord,
-Paal 50, "Paal50") zodat ze niet terugsluipen. Voor de activiteiten: het
-script `scripts/check-activity-mentions.ts` (zelfde Supabase-verbinding
-als de sitemapgenerator) dat de vaste teksten vergelijkt met de
-gepubliceerde bouwstenen en afwijkingen meldt; draait in `prebuild` naast
-de sitemap, meldt maar blokkeert niet.
+woorden die niet terug mogen komen (BBQ, barbecue, Buurma, Bakker, haute
+cuisine, high-end, privéchef, "8 tot", "10 tot", "tot 200", "400",
+Island Events, WestCord, Paal 50). Geen apart controlescript tegen de
+database: de vaste teksten noemen na deze fase geen activiteiten meer bij
+naam, dus er valt niets te vergelijken.
 
-### Fase 3: admin en doorverwijzingen (2 tot 3 dagen)
+### Fase 3: admin en doorverwijzingen (2 dagen)
 
 **Vergoeding per soort doorverwijzing.** Migratie
 `20270105..._doorverwijsvergoeding-per-soort.sql`:
@@ -403,22 +379,17 @@ bruiloftsplan, nu nodig omdat het volume toeneemt):
   "Betaald" op de factuur zet de doorverwijzing op "betaald". De
   handmatige velden blijven als terugval.
 
-**Standaardpartner en één klik.** De instelling
-`event_referral_default_partner` (fase 1) krijgt een plek bij Instellingen
-→ Doorverwijzingen, met de waarschuwing als die partner de
-doorverwijsregeling nog niet heeft geaccepteerd. Het dialoog opent met de
-partner voorgekozen; wisselen blijft mogelijk.
-
 **Partnerafspraak.** De regeling "Doorverwijsregeling bruiloften" krijgt
 een versie 2 die ook evenementen dekt (tarief of percentage, de vijf
 werkdagen, annulering). Tekst: voorzet door mij, inhoud van Erwin, pas
 na de afspraak met Paal 50. Blijft open.
 
-**Meten.** Op Attributie een tabblad "Routes": aanvragen per route
-(bureau, partner), doorverwijskandidaten die nog niet doorverwezen zijn,
-doorverwijzingen per maand per soort en partner, geboekt, vergoeding,
-gefactureerd. De hoofd-KPI van het geparkeerde plan blijft: aanvragen van
-50 of meer met overnachting per kwartaal, en wat daarvan doorgaat.
+**Meten.** Geen nieuw tabblad. De bestaande kaart "Aanvragen per
+groepsgrootte" bij Projecten krijgt de kolommen "met overnachting" (die
+staat er al) en "doorverwezen" (uit `wedding_referrals.request_id`), en
+de doorverwijzingenpagina heeft de filters per soort en partner al. De
+hoofd-KPI van het geparkeerde plan blijft: aanvragen van 50 of meer met
+overnachting per kwartaal, en wat daarvan doorgaat.
 
 ### Fase 4: opruimen (halve dag)
 
@@ -432,9 +403,9 @@ het zelfbedieningsargument is losgelaten. Een visuele regressie van
 homepage, cateringpagina, formulier en trouwpagina via de bestaande
 Playwright-configuratie.
 
-Totaal 7 tot 10 bouwdagen. Fase 1 levert het meeste op: daarna komt elke
-aanvraag op de goede plek binnen en kost een kleine aanvraag Erwin één
-klik.
+Totaal 6 tot 7 bouwdagen, waarvan het grootste deel teksten. Fase 1 en 2
+zijn de koers; fase 3 is de administratie die bij meer doorverwijzingen
+handwerk scheelt.
 
 ## Teksten: wat ik zelf kan en waar ik input nodig heb
 
@@ -479,22 +450,25 @@ Input van Erwin nodig:
 
 ## Besluiten gevraagd
 
-1. **De regel.** 50 of meer én overnachting als voorwaarde voor "zelf
-   doen", instelbaar in admin (`intake_rule`). Akkoord? En telt een groep
-   van precies 50 mee (ja in het voorstel)?
-2. **Onder de 20.** Besloten (Erwin, 9 december): de grens van 20 is
-   alleen een communicatiegrens. Technisch is er geen aparte behandeling:
-   een aanvraag onder de 20 wordt gewoon ingediend, valt onder de 50 en
-   is dus een doorverwijskandidaat, en Erwin bepaalt zelf met één klik of
-   hij doorstuurt of toch zelf doet. De fee-afwijking per project is er
-   voor dat laatste geval.
+1. **Geen automatische routering.** Besloten (Erwin, 9 december):
+   technisch blijft de intake zoals hij is; de grens "50 of meer met
+   overnachting" staat in de werkwijze van Erwin en in de teksten, niet in
+   de code. Het eerste voorstel (route per aanvraag, eigen bevestiging,
+   taak "Doorverwijskandidaat") is losgelaten.
+2. **Onder de 20 en de organisatiefee.** Besloten (Erwin, 9 december):
+   onder de 20 geen aparte behandeling, de grens van 20 is alleen
+   communicatie. De staffel per groepsgrootte staat al in Instellingen.
+   Open: wil Erwin daarnaast een handmatige afwijking van de fee per
+   project (klein, halve dag), of volstaat de staffel plus het uitzetten
+   van fees zoals nu?
 3. **Budget.** Bandbreedtes per persoon (voorstel hierboven) of een
    totaalbudget? En "weet ik nog niet" als toegestane keuze (de vraag
    blijft verplicht, het antwoord mag open zijn)?
-4. **Programma-bouwer, direct boeken en snel aanvragen.** Uit het menu en
-   de populaire links, pagina's blijven bestaan en volgen dezelfde
-   intake-regel. Geen bouwtijd meer. Akkoord? Alternatief: de bouwer
-   helemaal dicht (301 naar het formulier).
+4. **Programma-bouwer.** Direct boeken en fietsen huren blijven zeker
+   (besluit Erwin, 9 december) en krijgen een eigen menugroep "Zelf
+   regelen op Vlieland". Open: de programma-bouwer uit het menu en alleen
+   nog als tekstlink, of ook in het menu laten? Voorstel: tekstlink, geen
+   bouwtijd meer.
 5. **Referenties op de homepage.** De drie namen met aantallen in de
    hero-omgeving, zodra het akkoord van de klanten er is. Akkoord?
 6. **Activiteiten in vaste teksten.** Voorstel: vaste teksten noemen geen
@@ -521,12 +495,7 @@ Input van Erwin nodig:
     tot dan blijft de keuze in het dialoog handmatig. De afspraak met Paal
     50 over evenementen (tarief, de vijf werkdagen, versie 2 van de
     regeling) blijft open tot de commissieafspraak rond is.
-12. **Catering-aanvragen onder de 50.** Het cateringformulier is voor
-    groepsdiners op locatie, een eigen dienst. Voorstel: het formulier
-    volgt de intake-regel niet (een groepsdiner voor 35 op de Bolder
-    blijft een gewone aanvraag) en toont "vanaf 20 personen" zoals nu.
-    Alternatief: ook hier de regel.
-13. **Hub-pagina.** Een nieuwe pagina `/grote-groepen-vlieland` ("Met 50
+12. **Hub-pagina.** Een nieuwe pagina `/grote-groepen-vlieland` ("Met 50
     tot 150 personen naar Vlieland": boot, bedden, drie groepen tegelijk,
     de drie referenties, de aanvraag) uit het geparkeerde plan, als
     landingsdoel voor de kern van de koers. Voorstel: ja, in fase 2, half
@@ -534,8 +503,8 @@ Input van Erwin nodig:
 
 ## Wat dit plan bewust niet doet
 
-- Geen harde ondergrens, geen afwijzing, geen foutmelding; elke aanvraag
-  wordt opgenomen.
+- Geen harde ondergrens, geen afwijzing, geen foutmelding en geen
+  automatische routering; elke aanvraag wordt opgenomen en Erwin kiest.
 - Geen tarieven, fees of vergoedingen op de publieke site die er nu niet
   staan; de FAQ-prijsindicatie blijft zoals ze is.
 - Geen partner, hotel of chef bij naam op de publieke site, behalve de twee
@@ -543,8 +512,10 @@ Input van Erwin nodig:
 - Geen vaste lijst van activiteiten in code; het aanbod volgt de
   bouwstenen in de admin.
 - Geen herbouw van het formulier, de Werkbank, de doorverwijsmodule of de
-  commissiefacturen; alleen de regel vooraan, een kolom of twee, een
-  sjabloon of drie en de knoppen die handwerk schelen.
+  commissiefacturen; alleen drie vragen vooraan, één bevestigingstekst,
+  een vollediger voorinvulling van het doorverwijsdialoog, en in fase 3 de
+  vergoeding per soort en "Factuur maken".
+- Geen wijziging aan direct boeken, de kaartmodule of de fietsreservering.
 - Geen capaciteitsmodel voor logies en geen prijscalculator; het voorstel
   blijft mensenwerk.
 - Geen nieuwe huisstijl; alles op het ontwerpsysteem van september.
