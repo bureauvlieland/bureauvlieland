@@ -70,6 +70,7 @@ const TESTED: Record<string, "deno" | "e2e"> = {
   "send-partner-mailing": "deno",
   "set-project-completion": "deno",
   "update-partner-item-status": "deno",
+  "send-program-request": "deno",
   "send-wedding-referral": "deno",
   "wedding-referral-claim": "deno",
   "notify-headcount-change-bulk": "deno",

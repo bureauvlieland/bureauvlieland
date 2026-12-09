@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Hotel, ExternalLink, ArrowDownLeft, ArrowUpRight, MessageSquare, Check, X, ListTodo } from "lucide-react";
+import { Hotel, ExternalLink, ArrowDownLeft, ArrowUpRight, MessageSquare, Check, X, ListTodo, Share2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { ProjectChatSheet } from "@/components/admin/ProjectChatSheet";
@@ -26,6 +26,8 @@ import { ItemDisplayStatusBadge } from "@/components/shared/ItemDisplayStatusBad
 import { deriveItemDisplayStatusLoose } from "@/lib/itemStatus";
 import { REFERRAL_STATUS_LABEL, type ReferralStatus } from "@/lib/weddingReferrals";
 import { autoTodoLabel, todoPriorityLabel } from "@/lib/autoTodoCreator";
+import { WeddingReferralDialog } from "@/components/admin/WeddingReferralDialog";
+import type { ReferralKind } from "@/lib/weddingReferrals";
 
 type ItemRow = Pick<
   Tables<"program_request_items">,
@@ -83,8 +85,11 @@ interface DetailData {
   items: ItemRow[];
   lodging: LodgingRow | null;
   comms: CommRow[];
-  invoices: InvoiceRow[];
+  invoices: InvoiceRow[];  /** De aanvraag zelf: de samenvattingsregel en wat het doorverwijsdialoog nodig heeft. */
+  request: RequestRow | null;
 }
+
+type RequestRow = Pick<Tables<"program_requests">, "id" | "created_at" | "program_description" | "general_notes" | "selected_dates" | "status">;
 
 function CommBadge({ state }: { state: ProjectCommunicationState }) {
   const meta = COMMUNICATION_STATE_META[state];
@@ -231,6 +236,10 @@ export function ProjectDetailPanel({ project }: { project: ProjectSummary | null
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [chatOpen, setChatOpen] = useState(false);
+  // "Doorverwijzen" vanaf de Werkbank (plan website 2027, fase 1): hetzelfde
+  // dialoog als in het projectmenu, hier voller ingevuld. Geen automatische
+  // keuze: Erwin leest de samenvattingsregel en beslist.
+  const [referralOpen, setReferralOpen] = useState(false);
   // Staat het klantadres op de suppressielijst, dan komt geen enkele mail aan.
   const { data: suppressionMap = {} } = useEmailSuppressions([project?.customer.email]);
   const customerSuppressions = Object.values(suppressionMap);
@@ -259,6 +268,12 @@ export function ProjectDetailPanel({ project }: { project: ProjectSummary | null
             .maybeSingle()
         : Promise.resolve({ data: null, error: null });
 
+      const requestPromise = supabase
+        .from("program_requests")
+        .select("id, created_at, program_description, general_notes, selected_dates, status")
+        .eq("id", id)
+        .maybeSingle();
+
       const commsPromise = supabase
         .from("project_communications")
         .select("id, communication_type, direction, subject, content, communication_date")
@@ -272,23 +287,26 @@ export function ProjectDetailPanel({ project }: { project: ProjectSummary | null
         .eq("request_id", id)
         .order("invoice_date", { ascending: false });
 
-      const [items, lodging, comms, invoices] = await Promise.all([
+      const [items, lodging, comms, invoices, request] = await Promise.all([
         itemsPromise,
         lodgingPromise,
         commsPromise,
         invoicesPromise,
+        requestPromise,
       ]);
 
       if (items.error) throw items.error;
       if ("error" in lodging && lodging.error) throw lodging.error;
       if (comms.error) throw comms.error;
       if (invoices.error) throw invoices.error;
+      if (request.error) throw request.error;
 
       return {
         items: (items.data ?? []) as ItemRow[],
         lodging: (lodging.data ?? null) as LodgingRow | null,
         comms: (comms.data ?? []) as CommRow[],
         invoices: (invoices.data ?? []) as InvoiceRow[],
+        request: (request.data ?? null) as RequestRow | null,
       };
     },
   });
@@ -300,6 +318,11 @@ export function ProjectDetailPanel({ project }: { project: ProjectSummary | null
       </div>
     );
   }
+
+  // Doorverwijzen kan zolang het dossier niet al doorverwezen of geannuleerd is.
+  const canRefer = !project.weddingReferral && project.pipeline !== "geannuleerd" && detail?.request?.status !== "cancelled";
+  // Soort "Bruiloft" in de samenvattingsregel opent het dialoog als bruiloft; de rest als evenement.
+  const referralKind: ReferralKind = /bruiloft/i.test(detail?.request?.program_description ?? "") ? "wedding" : "event";
 
   return (
     <div className="space-y-4 p-4">
@@ -313,6 +336,9 @@ export function ProjectDetailPanel({ project }: { project: ProjectSummary | null
             {project.numberOfPeople} personen
             {project.dates.length > 0 && ` · ${project.dates.join(" → ")}`}
           </div>
+          {detail?.request?.program_description && (
+            <p className="mt-1 text-sm text-foreground/80">{detail.request.program_description}</p>
+          )}
           <div className="mt-2 flex flex-wrap gap-2">
             {project.pipeline === "geannuleerd" && (
               <Badge variant="destructive">Gearchiveerd</Badge>
@@ -341,6 +367,11 @@ export function ProjectDetailPanel({ project }: { project: ProjectSummary | null
           >
             <MessageSquare className="mr-1 h-3.5 w-3.5" /> Chat met klant
           </Button>
+          {canRefer && (
+            <Button size="sm" variant="outline" onClick={() => setReferralOpen(true)}>
+              <Share2 className="mr-1 h-3.5 w-3.5" /> Doorverwijzen
+            </Button>
+          )}
           <Button
             size="sm"
             onClick={() =>
@@ -369,6 +400,31 @@ export function ProjectDetailPanel({ project }: { project: ProjectSummary | null
           {project.snoozedReason ? ` — ${project.snoozedReason}` : ""}.
           Tot die datum krijgt u geen automatische taken of herinneringen voor dit project.
         </div>
+      )}
+
+      {canRefer && (
+        <WeddingReferralDialog
+          open={referralOpen}
+          onOpenChange={setReferralOpen}
+          requestId={project.id}
+          kind={referralKind}
+          prefill={{
+            coupleNames: project.customer.name,
+            coupleEmail: project.customer.email,
+            couplePhone: project.customer.phone,
+            requestedAt: (detail?.request?.created_at ?? project.updatedAt).slice(0, 10),
+            estimatedGuests: project.numberOfPeople,
+            expectedWeddingDate: project.dates[0] ?? null,
+          }}
+          onSent={() => {
+            queryClient.invalidateQueries({ queryKey: ["werkbank-inbox"] });
+            queryClient.invalidateQueries({ queryKey: ["werkbank-detail", project.id] });
+            toast({
+              title: "Doorverwijzing aangemaakt",
+              description: "Het dossier staat nu op Doorverwezen. Gaat de aanvraag niet verder als project? Annuleer hem dan via het dossier.",
+            });
+          }}
+        />
       )}
 
       <ProjectChatSheet

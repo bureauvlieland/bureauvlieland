@@ -10,6 +10,9 @@ import { usePublishedBuildingBlocks, getBlockById } from "@/hooks/useBuildingBlo
 import { Loader2, User, Mail, Phone, Building2, RotateCcw } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { FormField, Notice, SectionHeader, SubmitNote, WizardFooter } from "@/components/system";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { BUDGET_BANDS, budgetBandLabel, isBudgetBand } from "@/lib/requestForm";
 import { supabase } from "@/integrations/supabase/client";
 import { generateCustomerToken } from "@/types/programRequest";
 import { trackProgramRequestSubmitted, trackSubmitFailed } from "@/lib/analytics";
@@ -72,6 +75,11 @@ export const CheckoutContactForm = ({
     company: "",
     notes: "",
   });
+  // Budgetindicatie (plan website 2027, fase 1): verplicht, "weet ik nog niet"
+  // mag. Gaat als eerste regel mee in de notities en naar de bevestigingsmail.
+  const [budgetBand, setBudgetBand] = useState<string>("");
+  const budgetLabel = budgetBandLabel(budgetBand);
+  const notesWithBudget = [budgetLabel ? `Budget: ${budgetLabel}` : "", formData.notes.trim()].filter(Boolean).join("\n\n");
 
   const entryPage = getEntryPage();
   const inferredEventType = entryPage ? inferEventTypeFromPath(entryPage.path) : null;
@@ -89,7 +97,7 @@ export const CheckoutContactForm = ({
 
   // Live validatie: fouten verschijnen pas nadat een veld is verlaten
   // (touched), en verdwijnen meteen zodra de gebruiker ze corrigeert.
-  const fieldErrors: { name?: string; email?: string; phone?: string } = {
+  const fieldErrors: { name?: string; email?: string; phone?: string; budget?: string } = {
     name: formData.name.trim() ? undefined : "Naam is verplicht.",
     email: !formData.email.trim()
       ? "E-mailadres is verplicht."
@@ -101,6 +109,7 @@ export const CheckoutContactForm = ({
       : !isDutchMobileNumber(formData.phone)
         ? DUTCH_MOBILE_PHONE_ERROR
         : undefined,
+    budget: isBudgetBand(budgetBand) ? undefined : "Kies een bandbreedte, of \"weet ik nog niet\".",
   };
 
   // Client-side dedup-hash op email + dates + cart. Voorkomt dat een dubbele
@@ -390,7 +399,7 @@ export const CheckoutContactForm = ({
             customer_company: formData.company || null,
             number_of_people: numberOfPeople,
             selected_dates: isoDates,
-            general_notes: formData.notes || null,
+            general_notes: notesWithBudget || null,
             program_description: finalEventType,
             attribution: buildAttribution(),
             ...situationFields,
@@ -456,7 +465,7 @@ export const CheckoutContactForm = ({
           email: formData.email,
           phone: formData.phone,
           company: formData.company,
-          notes: formData.notes,
+          notes: notesWithBudget,
           numberOfPeople,
           selectedDate: formattedDates[0],
           selectedDates: formattedDates,
@@ -465,6 +474,10 @@ export const CheckoutContactForm = ({
           blocks: blocksWithDetails,
           customerToken: token,
           origin: window.location.origin,
+          // De wizard vraagt de overnachting in een eigen stap; snel aanvragen
+          // niet (dan blijft het veld leeg en laat de mail de regel weg).
+          wantsAccommodation: wizardSituation ? accommodationWish.wanted : null,
+          budgetBand: budgetLabel,
         },
       });
 
@@ -530,7 +543,7 @@ export const CheckoutContactForm = ({
     }
   };
 
-  const isFormValid = !fieldErrors.name && !fieldErrors.email && !fieldErrors.phone;
+  const isFormValid = !fieldErrors.name && !fieldErrors.email && !fieldErrors.phone && !fieldErrors.budget;
 
   return (
     <div className="max-w-2xl mx-auto space-y-8">
@@ -614,6 +627,43 @@ export const CheckoutContactForm = ({
                 maxLength={20}
               />
             </FormField>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="budget" className="flex items-center gap-1">
+              Budgetindicatie per persoon
+              <span className="text-destructive" aria-hidden="true">*</span>
+            </Label>
+            <Select
+              value={budgetBand}
+              onValueChange={(v) => {
+                setBudgetBand(v);
+                setTouched((prev) => ({ ...prev, budget: true }));
+              }}
+            >
+              <SelectTrigger
+                id="budget"
+                className={touched.budget && fieldErrors.budget ? "border-destructive" : undefined}
+                aria-describedby="budget-help"
+                aria-invalid={touched.budget && fieldErrors.budget ? true : undefined}
+              >
+                <SelectValue placeholder="Kies een bandbreedte" />
+              </SelectTrigger>
+              <SelectContent>
+                {BUDGET_BANDS.map((b) => (
+                  <SelectItem key={b.key} value={b.key}>
+                    {b.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {touched.budget && fieldErrors.budget ? (
+              <p className="text-xs text-destructive">{fieldErrors.budget}</p>
+            ) : (
+              <p id="budget-help" className="text-xs text-muted-foreground">
+                Alles inbegrepen, zoals u het zelf inschat. Weet u het nog niet, kies dan de laatste optie.
+              </p>
+            )}
           </div>
 
           <FormField label="Opmerkingen" htmlFor="notes">
