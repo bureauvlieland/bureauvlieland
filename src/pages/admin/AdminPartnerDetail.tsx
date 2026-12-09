@@ -61,6 +61,7 @@ import { AdminPartnerUnavailability } from "@/components/admin/AdminPartnerUnava
 import { AdminPartnerRevenueChart } from "@/components/admin/AdminPartnerRevenueChart";
 import { AdminPartnerTimeline } from "@/components/admin/AdminPartnerTimeline";
 import { PartnerAgreementsCard } from "@/components/admin/PartnerAgreementsCard";
+import { AgreedCommissionSummary } from "@/components/admin/AgreedCommissionSummary";
 import { reportError } from "@/lib/errorReporting";
 
 interface Partner {
@@ -92,6 +93,10 @@ interface Partner {
   map_api_key: string | null;
   receives_wedding_referrals: boolean;
   wedding_referral_email: string | null;
+  extras_commission_percentage?: number | null;
+  agreed_commission_terms?: unknown;
+  agreed_commission_at?: string | null;
+  agreed_commission_agreement_id?: string | null;
 }
 
 interface RelatedRequest {
@@ -920,6 +925,7 @@ const AdminPartnerDetail = () => {
                     </div>
                   )}
 
+                  {partner && <AgreedCommissionSummary partner={partner} />}
 
                   {/* MAP Koppeling */}
                   <div className="space-y-2">

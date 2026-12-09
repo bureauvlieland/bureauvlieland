@@ -271,3 +271,89 @@ export function agreementMailSummaries(entries: AgreementMailLogLike[]): Map<str
   }
   return out;
 }
+
+// ── Commissiepercentages in een afspraak (fase 4) ────────────────────────────
+
+export type CommissionTermKind = "activity" | "lodging" | "fb";
+
+/** Percentages die een afspraak draagt; een ontbrekende soort werkt niet door. */
+export type CommissionTerms = Partial<Record<CommissionTermKind, number>>;
+
+export const COMMISSION_TERM_LABEL: Record<CommissionTermKind, string> = {
+  activity: "Activiteiten",
+  lodging: "Logies",
+  fb: "F&b",
+};
+
+export const COMMISSION_TERM_KINDS: CommissionTermKind[] = ["activity", "lodging", "fb"];
+
+/** Een sleutel die met `commissie` begint draagt percentages; de sheet toont dan de velden. */
+export function isCommissionAgreementKey(key: string): boolean {
+  return normalizeAgreementKey(key).startsWith("commissie");
+}
+
+/** Leest `commission_terms`; ongeldige of lege waarden vallen weg, niets over = null. */
+export function parseCommissionTerms(raw: unknown): CommissionTerms | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const out: CommissionTerms = {};
+  for (const kind of COMMISSION_TERM_KINDS) {
+    const v = (raw as Record<string, unknown>)[kind];
+    const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+    if (Number.isFinite(n) && n >= 0 && n <= 100) out[kind] = n;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+/** "activiteiten 20%, logies 15%, f&b 8%" */
+export function commissionTermsSummary(terms: CommissionTerms | null | undefined): string {
+  if (!terms) return "";
+  return COMMISSION_TERM_KINDS.filter((k) => terms[k] != null)
+    .map((k) => `${COMMISSION_TERM_LABEL[k].toLowerCase()} ${terms[k]}%`)
+    .join(", ");
+}
+
+export interface AgreedCommissionPartnerLike {
+  commission_percentage?: number | null;
+  accommodation_commission_percentage?: number | null;
+  extras_commission_percentage?: number | null;
+  agreed_commission_terms?: unknown;
+  agreed_commission_at?: string | null;
+  agreed_commission_agreement_id?: string | null;
+}
+
+export type AgreedCommissionStatus = "match" | "deviates" | "default";
+
+export interface AgreedCommissionLine {
+  kind: CommissionTermKind;
+  label: string;
+  agreed: number;
+  /** Het gevulde profielveld; null = het profiel volgt de standaard. */
+  profile: number | null;
+  status: AgreedCommissionStatus;
+}
+
+function profileValue(partner: AgreedCommissionPartnerLike, kind: CommissionTermKind): number | null {
+  const v = kind === "activity"
+    ? partner.commission_percentage
+    : kind === "lodging"
+      ? partner.accommodation_commission_percentage
+      : partner.extras_commission_percentage;
+  return v == null ? null : Number(v);
+}
+
+/**
+ * Vergelijkt de geaccepteerde percentages met het profiel. Het profiel gaat
+ * voor bij het rekenen; een leeg veld volgt de standaard, die vanaf de
+ * ingangsdatum gelijk is aan de afspraak. Alleen een gevuld, afwijkend veld
+ * is "deviates".
+ */
+export function compareAgreedCommission(partner: AgreedCommissionPartnerLike): AgreedCommissionLine[] {
+  const terms = parseCommissionTerms(partner.agreed_commission_terms);
+  if (!terms) return [];
+  return COMMISSION_TERM_KINDS.filter((k) => terms[k] != null).map((kind) => {
+    const agreed = terms[kind] as number;
+    const profile = profileValue(partner, kind);
+    const status: AgreedCommissionStatus = profile === null ? "default" : profile === agreed ? "match" : "deviates";
+    return { kind, label: COMMISSION_TERM_LABEL[kind], agreed, profile, status };
+  });
+}

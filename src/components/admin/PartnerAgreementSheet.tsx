@@ -10,7 +10,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { MarkdownText } from "@/components/shared/MarkdownText";
 import { supabase } from "@/integrations/supabase/client";
 import { useSavePartnerAgreement, type PartnerAgreementInsert, type PartnerAgreementRow } from "@/hooks/usePartnerAgreements";
-import { APPLIES_TO_LABEL, nextVersion, normalizeAgreementKey, type AgreementAppliesTo } from "@/lib/partnerAgreements";
+import {
+  APPLIES_TO_LABEL,
+  COMMISSION_TERM_KINDS,
+  COMMISSION_TERM_LABEL,
+  isCommissionAgreementKey,
+  nextVersion,
+  normalizeAgreementKey,
+  parseCommissionTerms,
+  type AgreementAppliesTo,
+  type CommissionTermKind,
+} from "@/lib/partnerAgreements";
 import { toIsoDate } from "@/lib/weddingReferrals";
 
 /**
@@ -39,6 +49,8 @@ export function PartnerAgreementSheet({ open, onOpenChange, agreement, asNewVers
   const [body, setBody] = useState("");
   const [effectiveFrom, setEffectiveFrom] = useState("");
   const [appliesTo, setAppliesTo] = useState<AgreementAppliesTo>("all");
+  /** Percentages als tekst per soort; leeg = werkt niet door. */
+  const [terms, setTerms] = useState<Record<CommissionTermKind, string>>({ activity: "", lodging: "", fb: "" });
 
   const bewerktConcept = Boolean(agreement) && !asNewVersion;
   const bestaandeSleutels = useMemo(() => [...new Set(allAgreements.map((a) => a.key))].sort(), [allAgreements]);
@@ -51,6 +63,8 @@ export function PartnerAgreementSheet({ open, onOpenChange, agreement, asNewVers
     setBody(agreement?.body_markdown ?? "");
     setEffectiveFrom(asNewVersion || !agreement ? toIsoDate(new Date()) : agreement.effective_from);
     setAppliesTo((agreement?.applies_to as AgreementAppliesTo) ?? "all");
+    const t = parseCommissionTerms(agreement?.commission_terms);
+    setTerms({ activity: t?.activity != null ? String(t.activity) : "", lodging: t?.lodging != null ? String(t.lodging) : "", fb: t?.fb != null ? String(t.fb) : "" });
   }, [open, agreement, asNewVersion]);
 
   const versie = bewerktConcept && agreement ? agreement.version : nextVersion(allAgreements, sleutelNet(key));
@@ -61,6 +75,12 @@ export function PartnerAgreementSheet({ open, onOpenChange, agreement, asNewVers
     if (!title.trim()) return toast.error("Vul een titel in.");
     if (!body.trim()) return toast.error("De tekst van de afspraak is leeg.");
     if (!effectiveFrom) return toast.error("Kies een ingangsdatum.");
+    const commissieSleutel = isCommissionAgreementKey(k);
+    const ingevuld = Object.fromEntries(Object.entries(terms).filter(([, v]) => v.trim() !== "").map(([kind, v]) => [kind, Number(v.replace(",", "."))]));
+    if (commissieSleutel && Object.values(ingevuld).some((n) => !Number.isFinite(n) || n < 0 || n > 100)) {
+      return toast.error("Percentages zijn getallen tussen 0 en 100.");
+    }
+    const commissionTerms = commissieSleutel ? parseCommissionTerms(ingevuld) : null;
     const { data: sessie } = await supabase.auth.getSession();
     const values: PartnerAgreementInsert = {
       key: k,
@@ -70,6 +90,7 @@ export function PartnerAgreementSheet({ open, onOpenChange, agreement, asNewVers
       body_markdown: body,
       effective_from: effectiveFrom,
       applies_to: appliesTo,
+      commission_terms: commissionTerms,
       status: "draft",
       created_by: sessie.session?.user.id ?? null,
     };
@@ -153,6 +174,39 @@ export function PartnerAgreementSheet({ open, onOpenChange, agreement, asNewVers
               </Select>
             </div>
           </div>
+
+          {isCommissionAgreementKey(key) && (
+            <div className="space-y-2 rounded-md border p-3">
+              <Label>Percentages in deze afspraak</Label>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {COMMISSION_TERM_KINDS.map((kind) => (
+                  <div key={kind} className="space-y-1">
+                    <Label htmlFor={`pa-pct-${kind}`} className="text-xs text-muted-foreground">
+                      {COMMISSION_TERM_LABEL[kind]}
+                    </Label>
+                    <div className="flex items-center gap-1">
+                      <Input
+                        id={`pa-pct-${kind}`}
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.5}
+                        value={terms[kind]}
+                        onChange={(e) => setTerms((t) => ({ ...t, [kind]: e.target.value }))}
+                        placeholder="leeg"
+                        className="w-24"
+                      />
+                      <span className="text-xs text-muted-foreground">%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Geeft een partner akkoord, dan komen deze percentages met de datum van akkoord in zijn profiel te staan. Het profiel blijft leidend bij het
+                rekenen; wijkt een gevuld profielveld af, dan krijgt het bureau een werkbanktaak. Leeg = werkt niet door.
+              </p>
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="pa-samenvatting">Wat is er veranderd (voor de partner)</Label>

@@ -42,6 +42,8 @@ import {
   type AgreementAppliesTo,
   type AgreementState,
   type AgreementStatus,
+  commissionTermsSummary,
+  parseCommissionTerms,
 } from "@/lib/partnerAgreements";
 import { toIsoDate } from "@/lib/weddingReferrals";
 
@@ -137,6 +139,7 @@ const AdminPartnerAgreements = () => {
                           <span className="font-medium">{rij.agreement.title}</span>
                           <span className="ml-2 text-xs text-muted-foreground">
                             versie {rij.agreement.version}, geldt vanaf {kort(rij.agreement.effective_from)}, {daysOpen(rij.agreement, today)} dagen gepubliceerd
+                            {commissionTermsSummary(parseCommissionTerms(rij.agreement.commission_terms)) && ` · ${commissionTermsSummary(parseCommissionTerms(rij.agreement.commission_terms))}`}
                           </span>
                         </div>
                         <span className="text-sm text-muted-foreground">

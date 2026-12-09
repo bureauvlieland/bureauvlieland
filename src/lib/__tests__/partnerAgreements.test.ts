@@ -3,6 +3,10 @@ import {
   acceptanceMatrix,
   agreementMailSummaries,
   agreementsForPartner,
+  commissionTermsSummary,
+  compareAgreedCommission,
+  isCommissionAgreementKey,
+  parseCommissionTerms,
   appliesToPartner,
   currentAgreements,
   daysOpen,
@@ -190,5 +194,44 @@ describe("publicatiemail", () => {
     expect(stand.get("a1")).toEqual({ sent: 2, failed: 1, lastSentAt: "2026-12-11T08:00:00Z" });
     expect(stand.get("a2")).toEqual({ sent: 1, failed: 0, lastSentAt: "2026-12-10T09:00:00Z" });
     expect(stand.size).toBe(2);
+  });
+});
+
+describe("commissiepercentages in een afspraak", () => {
+  it("alleen sleutels die met commissie beginnen dragen percentages", () => {
+    expect(isCommissionAgreementKey("commissie-logies")).toBe(true);
+    expect(isCommissionAgreementKey("Commissie activiteiten")).toBe(true);
+    expect(isCommissionAgreementKey("wedding_referral")).toBe(false);
+  });
+
+  it("leest alleen geldige percentages en geeft null terug als er niets overblijft", () => {
+    expect(parseCommissionTerms({ activity: 20, lodging: "15", fb: 120, overig: 3 })).toEqual({ activity: 20, lodging: 15 });
+    expect(parseCommissionTerms({ fb: "" })).toBeNull();
+    expect(parseCommissionTerms(null)).toBeNull();
+    expect(parseCommissionTerms([20])).toBeNull();
+  });
+
+  it("vat de percentages samen in de volgorde activiteiten, logies, f&b", () => {
+    expect(commissionTermsSummary({ fb: 8, lodging: 15 })).toBe("logies 15%, f&b 8%");
+    expect(commissionTermsSummary(null)).toBe("");
+  });
+
+  it("vergelijkt het geaccepteerde percentage met het profiel: gelijk, afwijkend of standaard", () => {
+    const lines = compareAgreedCommission({
+      commission_percentage: null,
+      accommodation_commission_percentage: 10,
+      extras_commission_percentage: 8,
+      agreed_commission_terms: { activity: 20, lodging: 15, fb: 8 },
+    });
+    expect(lines.map((l) => [l.kind, l.status])).toEqual([
+      ["activity", "default"],
+      ["lodging", "deviates"],
+      ["fb", "match"],
+    ]);
+    expect(lines[1]).toMatchObject({ agreed: 15, profile: 10, label: "Logies" });
+  });
+
+  it("zonder geaccepteerde afspraak is er niets te vergelijken", () => {
+    expect(compareAgreedCommission({ commission_percentage: 20 })).toEqual([]);
   });
 });
