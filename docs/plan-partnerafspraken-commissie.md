@@ -1,144 +1,306 @@
 # Plan: partnerafspraken over de commissie
 
-Status: onderzoek en plan, 9 december 2026. Twee concepten staan in migratie
-`20261209120000_partnerafspraken-commissie.sql` (sleutels
-`commissie_activiteiten` en `commissie_logies`, ingang 1 januari 2027, voor
-alle actieve partners, status concept) met de aangeleverde teksten; de
-afrekenparagrafen zijn aangepast aan wat de code doet. Een concept is in de admin te bewerken (Systeem,
-Partnerafspraken). Niets hieronder is gebouwd.
+Status: onderzoek en plan 9 december 2026; niets gebouwd behalve de twee
+conceptafspraken in migratie `20261209120000_partnerafspraken-commissie.sql`
+(sleutels `commissie_activiteiten` en `commissie_logies`, versie 1, ingang
+1 januari 2027, "alle actieve partners", status concept). Publiceren blijft
+handwerk in Systeem, Partnerafspraken.
 
-De sleutels hebben een laag streepje in plaats van een liggend streepje: de
-sheet normaliseert een sleutel naar `[a-z0-9_]`, en een sleutel met een
-liggend streepje zou bij "Nieuwe versie" onder een andere sleutel belanden.
+De gevraagde sleutels waren `commissie-activiteiten` en `commissie-logies`.
+Die zijn met een laag streepje aangemaakt: `PartnerAgreementSheet` haalt elke
+sleutel door `sleutelNet` (alleen `[a-z0-9_]`), waardoor "Nieuwe versie" van
+een afspraak met een liggend streepje als versie 1 onder een andere sleutel
+zou belanden. Wie het streepje terug wil, verruimt eerst `sleutelNet`.
 
-## Wat de code nu doet
+## Waarom
 
-Dit is wat de afrekenparagraaf in beide concepten beschrijft. Bronnen:
-`supabase/functions/_shared/commissionReconciliation.ts`,
-`commissionRates.ts` en `lodgingCommission.ts`; de admin leest dezelfde
-modules via `src/lib`.
+De commissie staat nu alleen als percentage in het partnerprofiel en als
+mondelinge of gemailde afspraak. Vanaf 2027 gaan de standaardpercentages
+omhoog (20 procent activiteiten, 15 procent logies, 8 procent f&b) en wil
+het bureau dat partners daar in het portaal akkoord op geven, zoals bij de
+doorverwijsregeling bruiloften. Daarvoor moet de afsprakenmodule per
+partnertype kunnen gelden, moet publiceren een mail opleveren, moet een
+logiesfactuur twee grondslagen kennen, en moet een akkoord in het profiel
+terechtkomen zonder dat boekingen van voor 1 januari het nieuwe percentage
+krijgen.
 
-- **Grondslag is altijd exclusief btw.** Verkoopprijzen staan inclusief btw
-  op het onderdeel en worden teruggerekend tegen het btw-tarief van het
-  onderdeel; inkoopfacturen leveren `amount_excl_vat`.
-- **Activiteiten.** Standaardgrondslag is de inkoopfactuur (`commission_basis
-  = 'purchase'`). Zonder inkoopfactuur geldt de verkoopprijs ex btw. Zijn
-  beide bekend, dan kan de admin per regel de verkoopprijs kiezen. Verschilt
-  de inkoopfactuur meer dan € 5 of 2 procent van de verkoopprijs, dan krijgt
-  de regel de status afwijking; hij blijft factureerbaar. Facturen die aan
-  de gast zijn gericht (`billed_to = 'customer'`) tellen gewoon mee.
-- **Logies.** Per component: kamerprijs ex btw tegen 9 procent, elke extra
-  ex btw tegen het eigen tarief, toeristenbelasting buiten de grondslag. Is
-  de eindfactuur op de offerte toegepast (`purchase_invoice_applied`), dan is
-  de offerte de grondslag en is een afwijking uitgesloten.
-- **De percentages uit de afspraak (20, 15, 25) staan niet in de code.** De
-  rekenmodules lezen alleen het partnerprofiel (terugval 10). De afspraak
-  kan dus pas rekenen als het profiel wordt bijgewerkt; dat is onderdeel 3
-  hieronder. Het onderscheid boottochten en catering (15) bestaat niet als
-  regel; het is een profielpercentage per partner. Voor logies past 15 over
-  de kamer en 8 over f&b wel op de code: `accommodation_commission_percentage`
-  en `extras_commission_percentage` per partner, mits beide in het profiel
-  worden gezet (de terugval voor extra's is het logiespercentage, niet 8).
-- **Percentages per partner.** `commission_percentage` voor activiteiten,
-  `accommodation_commission_percentage` voor de kamerprijs,
-  `extras_commission_percentage` voor extra's met terugval op het
-  logiespercentage; alles valt terug op 10. Een onderdeel kan een eigen
-  `commission_percentage` hebben, een extra ook (Badhotel Bruin: 10 procent
-  kamer, 0 procent extra's). De instellingen `default_partner_commission` en
-  `default_accommodation_commission` (categorie Commissies) worden door de
-  rekenmodules niet gelezen; alleen de admin-UI gebruikt ze als voorstel.
+## Wat er nu is
+
+### Afsprakenmodule
+
+- `partner_agreements` (sleutel, versie, markdown, ingangsdatum,
+  `applies_to`, status) en `partner_agreement_acceptances` met kopie van de
+  tekst; de trigger weigert een akkoord van een admin en maakt een
+  werkbanktaak. `applies_to` kent `all` en `wedding_referral_partners`; de
+  RLS-policy voor partners en de trigger leunen op
+  `partner_agreement_applies()`.
+- Logica in `src/lib/partnerAgreements.ts` (getest): `appliesToPartner`,
+  `currentAgreements`, `partnerAgreementState`, matrix en dagen open.
+  Hook `usePartnerAgreements.ts`: lezen, opslaan, status zetten (publiceren
+  is een update van `status` en `published_at`, niets meer), verwijderen,
+  en de portaalkant (accepteren).
+- Publiceren stuurt geen mail. De partner ziet de afspraak bij de volgende
+  keer dat hij het portaal opent (Account, Afspraken, en een melding op de
+  werkbank).
+
+### Commissieberekening (over welk bedrag)
+
+Bronnen: `supabase/functions/_shared/commissionReconciliation.ts`,
+`commissionRates.ts`, `lodgingCommission.ts`; de admin leest dezelfde modules
+via `src/lib`. Overal is de grondslag exclusief btw.
+
+- **Activiteiten.** Standaardgrondslag is de inkoopfactuur
+  (`commission_basis = 'purchase'`, `amount_excl_vat`). Zonder inkoopfactuur
+  de verkoopprijs: `quoted_price` is inclusief btw en wordt teruggerekend
+  tegen `vat_rate` van het onderdeel. Zijn beide bekend, dan kan de admin per
+  regel de verkoopprijs kiezen. Een verschil boven € 5 of 2 procent
+  (`DEFAULT_RECON_SETTINGS`) geeft status afwijking; de regel blijft
+  factureerbaar. Facturen aan de gast gericht (`billed_to = 'customer'`)
+  tellen gewoon mee.
+- **Logies.** Per component (`calculateLodgingCommission`): kamerprijs ex
+  btw tegen 9 procent, elke extra ex btw tegen het eigen tarief,
+  toeristenbelasting buiten de grondslag. Is de eindfactuur met
+  `apply-purchase-invoice-to-lodging` op de offerte gezet
+  (`purchase_invoice_applied`), dan is de offerte de grondslag en is een
+  afwijking uitgesloten. Extra's hebben een categorie (`fb`, `facilities`,
+  `transport`, `other`) en elk een eigen `commission_percentage`.
 - **Losse inkoopfacturen** zonder onderdeel: activiteitenpercentage over het
   hele bedrag ex btw; bij een verdeelde factuur alleen het verdeelde deel.
-- **Commissievrij.** Drie manieren: `commission_exempt` met reden op
-  onderdeel of factuur (edge function `set-commission-exempt`), een
-  percentage van 0, en de vaste lijst `COMMISSION_FREE_PARTNER_IDS`
-  (`rederij`, `bureau`), in de werklijst getoond als "Verrekend door
-  partner". Daarbij hoort `supplier_commission_excl_vat` op de
-  inkoopfactuur: het bedrag dat de leverancier zelf verrekent (Doeksen).
-  Dat is de enige vorm van netto factureren in de code; er is geen
-  partnerinstelling "netto in plaats van commissiefactuur".
-- **SBB-afdracht komt in de code niet als begrip voor.** Geen kolom,
-  instelling of berekening verwijst ernaar. Het enige mechanisme dat een
-  afdracht buiten de grondslag houdt, is de verdeling van een inkoopfactuur:
-  bij een verdeelde factuur telt alleen wat aan onderdelen is toegewezen, en
-  een niet-doorbelaste regel (zoals een SBB-afdracht) valt erbuiten. Een
-  factuur zonder verdeling telt voor het hele bedrag. De activiteitenafspraak
-  formuleert het zo; wilt u dit zonder handwerk, dan hoort een vast veld of
-  een regelsoort "afdracht derden" op de inkoopfactuur bij het plan.
+
+### Uitzonderingen in de code
+
+- **Afwijkend percentage per partner.** Drie profielvelden:
+  `commission_percentage` (activiteiten), `accommodation_commission_percentage`
+  (kamer), `extras_commission_percentage` (extra's, terugval op het
+  kamerpercentage). Alles valt terug op 10 (`DEFAULT_RATE`). Een onderdeel
+  kan een eigen `commission_percentage` hebben, een extra ook (Badhotel
+  Bruin: 10 procent kamer, 0 procent extra's).
+- **Instellingen Commissies** (`default_partner_commission`, in de database
+  15, en `default_accommodation_commission`, 10) worden door geen enkele
+  rekenmodule gelezen. `getCommissionRate` in `src/lib/appSettings.ts`
+  heeft geen aanroepers meer. Ze zijn dus nu zonder gevolg; fase 5 geeft ze
+  weer een rol.
+- **SBB-afdracht komt niet als begrip voor.** Geen kolom, instelling of
+  berekening. Het enige dat een afdracht buiten de grondslag houdt is de
+  verdeling van een inkoopfactuur: alleen toegewezen regels tellen, een
+  niet-doorbelaste regel valt erbuiten. Een onverdeelde factuur telt
+  volledig. De activiteitenafspraak is zo geformuleerd.
+- **Netto factureren versus commissiefactuur.** Er is geen
+  partnerinstelling "verrekent zelf". Wel: de vaste lijst
+  `COMMISSION_FREE_PARTNER_IDS` (`rederij`, `bureau`), in de werklijst
+  "Verrekend door partner", en `supplier_commission_excl_vat` op de
+  inkoopfactuur voor wat de leverancier zelf verrekent (Doeksen). Verder
+  `commission_exempt` met reden (edge function `set-commission-exempt`) en
+  een percentage van 0.
 - **Commissiefactuur.** Per partner gebundeld, btw over de commissie,
-  vervaldatum standaard 14 dagen na factuurdatum (`bureau_payment_term_days`),
-  zichtbaar in het portaal onder Facturatie, Commissiefacturen; correctie via
-  creditnota.
+  vervaldatum `bureau_payment_term_days` (14) na factuurdatum, in het
+  portaal onder Facturatie, Commissiefacturen; correctie via creditnota
+  (`docs/plan-commissiefacturen.md`).
 
-## 1. Bereik per partnertype
+### Wat er in de aangeleverde teksten is aangepast
 
-Nu kent `applies_to` twee waarden: `all` en `wedding_referral_partners`.
-De commissieafspraken horen per soort partner te gelden: logies voor
-accommodaties, activiteiten voor activiteitenaanbieders. Partners hebben al
-`partner_type` (`activity_provider`, `accommodation`, `both`).
+- Activiteiten: "20% van de verkoopprijs" werd "20% van de grondslag
+  exclusief btw" met verwijzing naar Afrekening, omdat de code standaard de
+  inkoopfactuur neemt. De afrekenparagraaf beschrijft inkoopfactuur,
+  terugval op verkoopprijs, afwijkingsgrens, losse facturen, commissievrij
+  en de commissiefactuur. De zin over Staatsbosbeheer kreeg de voorwaarde
+  "als aparte regel op de inkoopfactuur en niet doorbelast".
+- Logies: "één factuur met twee regels" werd "een regel per onderdeel",
+  omdat de code een regel per component maakt. De grondslag is uitgeschreven
+  (verwerkte rekening in het voorstel, anders inkoopfactuur, anders
+  voorstel), met 9 procent voor de kamer en eigen tarieven voor f&b,
+  toeristenbelasting erbuiten, en de afwijkingsgrens. Annulering kreeg
+  "en aan Bureau Vlieland factureert".
+- De percentages 20, 15, 25 en 8 staan nergens in de code; alleen het
+  profiel telt. Fase 4 en 5 regelen dat.
 
-- Database: check op `partner_agreements.applies_to` uitbreiden met
-  `accommodation_partners` en `activity_partners`;
-  `partner_agreement_applies()` laat `both` voor beide gelden. De RLS-policy
-  voor partners leunt op die functie en verandert niet.
-- `src/lib/partnerAgreements.ts`: `AgreementAppliesTo` en
-  `APPLIES_TO_LABEL` ("Accommodaties", "Activiteitenaanbieders") uitbreiden,
-  `AgreementPartnerLike` krijgt `partner_type`, `appliesToPartner` beslist
-  erop. Tests ernaast.
-- `useAgreementPartners` selecteert `partner_type` mee; de sheet toont de
-  nieuwe keuzes automatisch via `APPLIES_TO_LABEL`.
-- Daarna de twee concepten omzetten: `commissie_logies` naar
+## Fase 1: bereik per partnertype
+
+Partners hebben `partner_type` (`activity_provider`, `accommodation`,
+`both`). Twee nieuwe waarden voor `applies_to`.
+
+### Datamodel (één migratie)
+
+- Check op `partner_agreements.applies_to` uitbreiden met
+  `accommodation_partners` en `activity_partners`.
+- `partner_agreement_applies()`: `accommodation_partners` geldt voor
+  `accommodation` en `both`, `activity_partners` voor `activity_provider`
+  en `both`. De RLS-policy en de akkoordtrigger volgen mee.
+- De twee concepten omzetten: `commissie_logies` naar
   `accommodation_partners`, `commissie_activiteiten` naar
-  `activity_partners`. Zolang ze concept zijn kan dat in de admin; na
-  publicatie is het een nieuwe versie.
+  `activity_partners`. Zolang ze concept zijn kan dat met een update in
+  dezelfde migratie.
 
-## 2. Mail bij publiceren
+### Logica in `src/lib/` (getest)
 
-Publiceren is nu alleen een statuswissel in `useSetPartnerAgreementStatus`;
-partners merken het pas als ze het portaal openen.
+- `AgreementAppliesTo` en `APPLIES_TO_LABEL` ("Logiespartners",
+  "Activiteitenpartners"); `AgreementPartnerLike` krijgt `partner_type`;
+  `appliesToPartner` beslist erop. Tests voor `both` en voor inactieve
+  partners.
 
-- Nieuwe edge function `send-partner-agreement-published`: haalt de afspraak
-  en de partners waarvoor hij geldt (dezelfde regel als
-  `partner_agreement_applies`, alleen actieve partners met een
-  portaalgebruiker), stuurt per partner één mail via `mailjet-send` en
-  schrijft naar `email_log` (type `partner_agreement_published`,
-  `related_partner_id`). Idempotent op (afspraak, partner), zoals
-  `findRecentIdempotentSend` dat al doet voor commissiefacturen.
-- Inhoud: titel, de samenvatting ("wat is er veranderd"), ingangsdatum en
-  een link naar het portaal, Account, Afspraken. Opmaak via de bestaande
-  sjabloonrenderer, zodat de tekst in de admin te beheren is.
-- Aanroep: na een geslaagde publicatie roept de admin de function aan; de
-  knop "Opnieuw publiceren" vraagt eerst of de mail opnieuw moet. Het
-  resultaat (aantal gemaild, overgeslagen zonder e-mailadres) komt in de
-  toast en in de rij van de afspraak (uit `email_log`).
-- Later, los hiervan: een herinnering na 14 dagen aan partners die nog open
+### Schermen
+
+- `useAgreementPartners` selecteert `partner_type` mee; de sheet toont de
+  keuzes via `APPLIES_TO_LABEL`; de matrix op de partnerpagina en in de
+  admin volgt automatisch.
+
+## Fase 2: mail bij publiceren
+
+`send-partner-mailing` doet al wat nodig is: admincontrole, actieve
+partners met e-mailadres, Mailjet, `logEmail`, `{{variabelen}}` per partner
+via `partnerVariables`, en een voorbeeld naar het bureau. Hergebruik dus
+die function in plaats van een nieuwe.
+
+### Wat erbij moet
+
+- `send-partner-mailing` krijgt een optionele `agreementId`. Daarmee bepaalt
+  de function zelf de ontvangers (dezelfde regel als
+  `partner_agreement_applies`, alleen actieve partners met e-mailadres) en
+  logt het e-mailtype `partner_agreement_published` met
+  `related_partner_id`, zodat de rij van de afspraak later kan tonen wie
+  gemaild is. Idempotent op (afspraak, partner) zoals
+  `findRecentIdempotentSend` bij commissiefacturen, zodat "Opnieuw
+  publiceren" niet dubbel mailt.
+- Vaste tekst in `src/content/` met variabelen `{{titel}}`,
+  `{{samenvatting}}`, `{{ingangsdatum}}` en een link naar het portaal
+  (Account, Afspraken); onderwerp "Nieuwe afspraak: {{titel}}". U-vorm.
+- Admin: na een geslaagde publicatie in `useSetPartnerAgreementStatus` de
+  function aanroepen; de toast meldt het aantal gemailde partners en wie is
+  overgeslagen. Bij "Opnieuw publiceren" eerst de vraag of de mail opnieuw
+  moet. In de rij van de afspraak het aantal verstuurde mails uit
+  `email_log`.
+- Buiten deze fase: een herinnering na 14 dagen aan partners die nog open
   staan, via de dagelijkse digest.
 
-## 3. Percentage doorzetten naar het profiel bij akkoord
+## Fase 3: twee grondslagen voor logiespartners
 
-Een afspraak die een percentage noemt, moet bij akkoord in het profiel
-terechtkomen, zodat de werklijst er automatisch mee rekent. Nu staat het
-percentage alleen in de tekst.
+De berekening per component bestaat al. Wat ontbreekt is een f&b-grondslag
+die niet uit offerte-extra's komt maar uit de definitieve rekening van de
+partner, een eigen standaardpercentage ervoor, en een factuur die altijd
+twee regels toont.
 
-- `partner_agreements` krijgt twee optionele kolommen: `commission_kind`
-  (`activity`, `lodging`, `extras`) en `commission_percentage`. De sheet
-  toont ze alleen bij een commissieafspraak; leeg betekent "geen
-  doorwerking".
-- Bij akkoord (trigger `partner_agreement_acceptance_after_insert`) wordt een
-  rij geschreven in een nieuwe tabel `partner_commission_changes`: partner,
-  soort, nieuw percentage, ingangsdatum van de afspraak, de acceptatie als
-  bron. Een dagelijkse databasejob zet veranderingen met een bereikte
-  ingangsdatum door naar `commission_percentage`,
-  `accommodation_commission_percentage` of `extras_commission_percentage` en
-  markeert ze als toegepast. Zo gaat een akkoord in december pas op 1
-  januari rekenen.
-- Een afwijkend percentage dat de admin bewust in het profiel heeft gezet,
-  wordt niet stilzwijgend overschreven: de job slaat een partner over
-  waarvan het huidige percentage afwijkt van het vorige afspraakpercentage
-  of van de standaard, en maakt daar een werkbanktaak van. Percentages op
-  afzonderlijke onderdelen of extra's blijven ongemoeid.
-- Partnerpagina in de admin toont de geplande en toegepaste veranderingen;
-  de huidige kaart "Afspraken" krijgt die regel erbij.
+### Datamodel (één migratie)
 
-Volgorde: eerst 1 (anders gelden de afspraken voor de verkeerde partners),
-dan 2, dan 3. Alle drie zonder nieuwe afhankelijkheden.
+- `app_settings`: derde instelling `default_fb_commission` (categorie
+  `commission`, "Standaard f&b-commissie logies", 8). `AppSettingsMap`,
+  `FALLBACK_SETTINGS` en het instellingenscherm volgen.
+- `partners.fb_commission_percentage numeric null`, naast
+  `extras_commission_percentage`. F&b is één van de extra-categorieën; de
+  terugval wordt: eigen percentage van de extra, anders
+  `fb_commission_percentage` voor categorie `fb`, anders
+  `extras_commission_percentage`, anders het kamerpercentage.
+- `accommodation_quotes.fb_base_excl_vat numeric null` en
+  `fb_base_source text` (`manual`, `purchase_invoice`): de f&b-grondslag
+  uit de definitieve rekening, als die niet als extra-regels in de offerte
+  staat.
+
+### Logica (getest)
+
+- `commissionRates.ts`: `getCommissionRate(partner, "fb")` met de terugval
+  hierboven; `lodgingCommission.ts` kiest per extra op categorie.
+- `calculateLodgingCommission` krijgt een optionele f&b-grondslag; die telt
+  als één component `fb` tegen het f&b-percentage en vervangt de losse
+  f&b-extra's als hij is ingevuld (anders dubbel).
+- `commissionInvoiceLines.ts`: voor logies altijd twee regels, "Logies" en
+  "F&b", elk met grondslag ex btw en percentage; overige extra's
+  (faciliteiten, transport) als derde regel alleen als ze er zijn.
+
+### Schermen
+
+- Logiesaanvraag in de admin: veld "F&b volgens eindrekening (ex btw)" met
+  bron. Bij `apply-purchase-invoice-to-lodging` wordt de f&b-som van de
+  factuurregels met categorie `fb` als voorstel ingevuld; de admin kan hem
+  overschrijven (handmatig).
+- Partnerprofiel: percentage f&b naast logies en extra's.
+- Werklijst: de pill "Gesplitst tarief" blijft; de factuurpagina toont de
+  twee regels.
+
+## Fase 4: percentage doorzetten bij akkoord
+
+Een akkoord moet in het profiel zichtbaar worden, met datum, zonder een
+bewust afwijkend profiel te overschrijven.
+
+### Datamodel
+
+- `partner_agreements`: optioneel `commission_terms jsonb`
+  (`{activity: 20, lodging: 15, fb: 8}`); leeg betekent geen doorwerking.
+  De sheet toont de velden alleen bij een sleutel die met `commissie_`
+  begint.
+- `partners`: `agreed_commission_terms jsonb`, `agreed_commission_at
+  timestamptz`, `agreed_commission_agreement_id uuid`. Dit zijn de
+  percentages uit de afspraak; de bestaande profielvelden blijven wat de
+  code gebruikt.
+
+### Logica
+
+- De trigger `partner_agreement_acceptance_after_insert` kopieert
+  `commission_terms` naar het profiel met het tijdstip van akkoord.
+- Het profiel blijft leidend: de rekenmodules veranderen niet. Wijkt een
+  profielveld af van het geaccepteerde percentage, dan toont het profiel
+  "Afspraak: 15 procent, profiel: 10 procent" en maakt de trigger een
+  werkbanktaak, zodat het bureau bewust kiest. Zijn ze gelijk, dan alleen de
+  regel "Akkoord op commissieafspraak, versie 1, 12 januari 2027".
+
+### Schermen
+
+- Partnerdetail in de admin: kaart Commissie toont de profielpercentages
+  en daaronder de geaccepteerde afspraak met datum en versie.
+- Portaal, Account: de partner ziet dezelfde regel bij zijn afspraken.
+
+## Fase 5: standaardpercentages met ingangsdatum
+
+De instellingen onder Commissies rekenen nu niet mee. Ze krijgen een
+ingangsdatum en worden de terugval in `getCommissionRate`, zodat boekingen
+van voor 1 januari 2027 het oude percentage houden.
+
+### Datamodel
+
+- `app_settings`: de drie commissie-instellingen krijgen een waarde per
+  periode: `commission_defaults jsonb`, bijvoorbeeld
+  `[{from: "2020-01-01", activity: 10, lodging: 10, fb: 10}, {from:
+  "2027-01-01", activity: 20, lodging: 15, fb: 8}]`. De oude losse
+  instellingen blijven voor de overgang en worden daarna opgeruimd.
+- De peildatum is de uitvoeringsdatum van het onderdeel of de
+  aankomstdatum van het verblijf (`execution_date`, eerste
+  `selected_dates`), niet de factuurdatum. Een lopende offerte van 2026
+  met uitvoering in 2027 valt dus onder het nieuwe percentage; de tekst
+  van de afspraak zegt "nieuwe boekingen", dus óf de peildatum wordt de
+  boekingsdatum (`created_at` van de aanvraag), óf de tekst wordt
+  aangescherpt. Besluit nodig voor de bouw.
+
+### Logica (getest)
+
+- `getCommissionRate(partner, kind, peildatum, defaults)`: profielveld
+  gevuld, dan dat; anders het standaardpercentage dat op de peildatum
+  geldt; anders `DEFAULT_RATE`. Profielvelden die nu 10 zijn omdat dat de
+  default was, moeten in een datamigratie op `null` worden gezet, anders
+  blijft 10 het winnen van de nieuwe standaard. Een bewust afwijkend
+  profiel (Badhotel Bruin 0 procent extra's) blijft staan.
+- Reconciliatie en `lodgingCommission` geven de peildatum door; de
+  bestaande tests krijgen een geval over de jaargrens.
+
+### Schermen
+
+- Instellingen, Commissies: tabel met periodes (ingangsdatum, drie
+  percentages) in plaats van drie losse getallen, met de uitleg dat het
+  profiel voorgaat.
+- Werklijst: pill "Nieuw tarief" op regels met peildatum vanaf 1 januari
+  2027 in de eerste maanden, zodat afwijkingen opvallen.
+
+## Volgorde en omvang
+
+1. Fase 1 eerst: anders gelden de concepten voor alle partners (een halve
+   dag).
+2. Fase 2 voor het publiceren van de twee afspraken (een dag).
+3. Fase 5 en 4 samen, voor 1 januari 2027: de standaard verandert op de
+   ingangsdatum, het akkoord wordt zichtbaar (twee dagen).
+4. Fase 3 kan erna; tot die tijd werkt f&b via `extras_commission_percentage`
+   en de extra-regels uit de offerte (twee dagen).
+
+## Besluiten die nog openstaan
+
+- Peildatum voor het nieuwe percentage: uitvoeringsdatum of boekingsdatum.
+- Of de sleutels alsnog een liggend streepje krijgen (dan eerst `sleutelNet`
+  verruimen).
+- Of de f&b-grondslag altijd handmatig wordt ingevoerd of bij voorkeur uit
+  de verdeelde partnerfactuur komt.
