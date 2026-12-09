@@ -3,7 +3,8 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 
 /**
- * Contract-test voor de partner-offerte submit in PartnerAccommodation.tsx.
+ * Contract-test voor de partner-offerte submit (submitPartnerAccommodationQuote,
+ * gedeeld door /partner/logies en /partner/logies/:id).
  *
  * De partner mag offerte-inhoud bijwerken, maar NOOIT velden die financieel
  * of organisatorisch beschermd zijn:
@@ -16,7 +17,7 @@ import { resolve } from "path";
  * vangt het al op CI-niveau zodat een ongelukkige refactor niet eerst tegen
  * een RLS-fout aanloopt in productie.
  */
-const FILE = "src/pages/PartnerAccommodation.tsx";
+const FILE = "src/lib/submitPartnerAccommodationQuote.ts";
 const FORBIDDEN_KEYS = [
   "commission_percentage",
   "commission_amount",
@@ -27,7 +28,7 @@ const FORBIDDEN_KEYS = [
 
 const read = (rel: string) => readFileSync(resolve(process.cwd(), rel), "utf8");
 
-describe("PartnerAccommodation — accommodation_quotes update guards", () => {
+describe("submitPartnerAccommodationQuote — accommodation_quotes update guards", () => {
   const src = read(FILE);
 
   // Extract elke .from("accommodation_quotes").update({ ... }) payload-blok.

@@ -18,7 +18,8 @@ import { partnerQuoteAction, partnerQuoteStatus } from "@/lib/accommodationQuote
 import { hasPendingHeadcountProposal, needsHeadcountConfirmation } from "@/lib/accommodationHeadcount";
 import { ACCOMMODATION_TYPES } from "@/types/accommodation";
 import { PartnerItemSheet } from "@/components/partner-portal/PartnerItemSheet";
-import { PartnerAccommodationQuoteSheet } from "@/components/partner-portal/PartnerAccommodationQuoteSheet";
+import { PartnerAccommodationQuoteSheet, type AccommodationQuoteSubmitData } from "@/components/partner-portal/PartnerAccommodationQuoteSheet";
+import { submitPartnerAccommodationQuote } from "@/lib/submitPartnerAccommodationQuote";
 import { ProjectChatPanel } from "@/components/partner-portal/ProjectChatPanel";
 import { InvoiceRegistrationDialog } from "@/components/partner-portal/InvoiceRegistrationDialog";
 import { BureauCentralBadge } from "@/components/partner-portal/BureauCentralBadge";
@@ -150,57 +151,30 @@ const PartnerProjectContent = ({ mode, projectId }: Props) => {
   const updateItemStatus = (status: string, statusNote?: string, quotedPrice?: number, quotedNotes?: string, proposedTime?: string, proposedDate?: string) =>
     selectedItem ? postItemStatus(selectedItem.id, status, statusNote, quotedPrice, quotedNotes, proposedTime, proposedDate) : Promise.resolve(false);
 
-  const handleQuoteSubmit = async (quoteData: any) => {
+  const handleQuoteSubmit = async (quoteData: AccommodationQuoteSubmitData) => {
     if (!accommodationQuote) return false;
     try {
-      // Bijlage (offerte-PDF) uploaden, net als op /partner/logies; voorheen
-      // werd het bestand hier stilzwijgend weggegooid.
-      let attachmentPath: string | null = (accommodationQuote as any).quote_attachment_path ?? null;
-      let attachmentFilename: string | null = (accommodationQuote as any).quote_attachment_filename ?? null;
-      if (quoteData.attachmentFile && accommodationQuote.partner_id) {
-        const file = quoteData.attachmentFile as File;
-        const ext = file.name.split(".").pop() || "pdf";
-        const filePath = `${accommodationQuote.partner_id}/${accommodationQuote.id}/${Date.now()}.${ext}`;
-        const { error: uploadError } = await supabase.storage
-          .from("accommodation-quote-attachments")
-          .upload(filePath, file, { upsert: true });
-        if (uploadError) throw uploadError;
-        attachmentPath = filePath;
-        attachmentFilename = file.name;
-      }
-
-      const { error } = await supabase
-        .from("accommodation_quotes")
-        .update({
-          accommodation_name: quoteData.accommodationName,
-          description: quoteData.description,
-          price_total: quoteData.priceTotal,
-          price_per_person_per_night: quoteData.pricePerPersonPerNight,
-          price_includes_vat: quoteData.priceIncludesVat,
-          vat_rate: quoteData.vatRate,
-          includes: quoteData.includes,
-          conditions: quoteData.conditions,
-          valid_until: quoteData.validUntil,
-          partner_notes: quoteData.partnerNotes,
-          room_configuration: quoteData.roomConfiguration,
-          images: quoteData.images ?? [],
-          board_type: quoteData.boardType || null,
-          board_notes: quoteData.boardNotes || null,
-          quote_external_url: quoteData.quoteExternalUrl || null,
-          quote_attachment_path: attachmentPath,
-          quote_attachment_filename: attachmentFilename,
-          status: "submitted",
-          submitted_at: new Date().toISOString(),
-          // Een (herziene) offerte moet opnieuw naar de klant kunnen.
-          forwarded_at: null,
-          reset_reason: null,
-        } as any)
-        .eq("id", accommodationQuote.id);
-      if (error) throw error;
+      // Zelfde pad als /partner/logies: opslaan, werkbanktaak + bureaumail,
+      // dossier-tijdlijn. Voorheen werd hier alleen opgeslagen, zodat het
+      // bureau geen melding kreeg van de nieuwe offerte.
+      await submitPartnerAccommodationQuote(
+        {
+          quoteId: accommodationQuote.id,
+          partnerId: accommodationQuote.partner_id || partnerId,
+          partnerName,
+          requestId: accommodationQuote.accommodation_requests.id,
+          requestStatus: accommodationQuote.accommodation_requests.status,
+          linkedProgramId: accommodationQuote.accommodation_requests.linked_program_id,
+          existingAttachmentPath: accommodationQuote.quote_attachment_path,
+          existingAttachmentFilename: accommodationQuote.quote_attachment_filename,
+        },
+        quoteData,
+      );
       // De sheet blijft open met de bevestiging.
       await refetch();
       return true;
-    } catch {
+    } catch (err) {
+      reportError(err, { where: "PartnerProject: Error submitting quote" });
       toast({ title: "Offerte niet ingediend", description: "Kon offerte niet indienen. Probeer het opnieuw.", variant: "destructive" });
       return false;
     }
