@@ -210,20 +210,31 @@ twee regels toont.
 
 ### Schermen
 
-- `apply-purchase-invoice-to-lodging` kent de categorie per factuurregel
-  al (`fb`, `facilities`, `transport`, `other`). Bij het toepassen van de
-  partnerfactuur op de offerte somt de function de regels met categorie
-  `fb` ex btw op en schrijft die som naar `fb_base_excl_vat` met bron
-  `purchase_invoice`. De bestaande f&b-extra's uit de offerte tellen dan
-  niet meer apart mee; faciliteiten en transport blijven eigen componenten.
+- De partner registreert niets. De logiesfactuur gaat als pdf naar de
+  inkoop-inbox, zoals elke inkoopfactuur (`docs/plan-inkoopfacturen-via-inbox.md`).
+  De scanner (`scan-purchase-invoice`, `purchaseInvoiceScan.ts`) levert nu al
+  regels met omschrijving en btw-tarief, en een btw-overzicht met de labels
+  die hotels zelf gebruiken ("Accommodatie", "Eten en drinken"). In het
+  werkblad van het project (`ProformaWorksheetCard`) zet de admin de regels
+  op de logiesofferte als kamer of extra; de categorie komt uit
+  `lodgingExtraCategory` op de omschrijving en gaat mee naar
+  `apply-purchase-invoice-to-lodging`, dat per extra al een categorie
+  kent.
+- Wat erbij moet: `lodgingExtraCategory` gebruikt naast de omschrijving ook
+  het label uit het btw-overzicht van de scan en kent de woorden uit de
+  afspraak (consumpties, zaalhuur als f&b wanneer het hotel het zo
+  groepeert, arrangement, verplichte afname). In het werkblad is de
+  categorie per regel zichtbaar en aan te passen voordat de admin toepast;
+  tests op de hotelfacturen die er al zijn (Zeezicht, Seeduyn, Badhotel
+  Bruin).
+- Bij het toepassen somt de function de extra's met categorie `fb` ex btw
+  op en schrijft die som naar `fb_base_excl_vat` met bron
+  `purchase_invoice`. De f&b-extra's uit de offerte tellen dan niet meer
+  apart mee; faciliteiten en transport blijven eigen componenten.
 - Logiesaanvraag in de admin: het veld "F&b volgens partnerfactuur (ex
-  btw)" toont de som en de regels waaruit hij komt. Overschrijven kan, en
-  zet de bron op `manual` met een verplichte reden; de werklijst toont dan
-  de pill "F&b handmatig".
-- Partnerportaal: bij het registreren van een logiesfactuur moet de partner
-  de f&b-regels als zodanig markeren, anders kan de factuur niet worden
-  toegepast. `InvoiceRegistrationDialog` krijgt daarvoor de categorie per
-  regel, met uitleg dat f&b tegen een ander percentage wordt afgerekend.
+  btw)" toont de som en de regels waaruit hij komt. Overschrijven kan en zet
+  de bron op `manual` met een verplichte reden; de werklijst toont dan de
+  pill "F&b handmatig".
 - Partnerprofiel: percentage f&b naast logies en extra's.
 - Werklijst: de pill "Gesplitst tarief" blijft; de factuurpagina toont de
   twee regels.
@@ -311,15 +322,15 @@ van voor 1 januari 2027 het oude percentage houden.
 3. Fase 5 en 4 samen, voor 1 januari 2027: de standaard verandert op de
    ingangsdatum, het akkoord wordt zichtbaar (twee dagen).
 4. Fase 3 kan erna; tot die tijd werkt f&b via `extras_commission_percentage`
-   en de extra-regels uit de offerte (twee en een halve dag, door de
-   categorie per regel in het portaal).
+   en de extra-regels uit de offerte (twee dagen).
 
 ## Besluiten (9 december 2026)
 
 - Peildatum voor het nieuwe percentage is de boekingsdatum (klantakkoord,
   anders aanmaakdatum van de aanvraag), niet de uitvoeringsdatum.
-- De f&b-grondslag komt uit de partnerfactuur, via de categorie per
-  factuurregel; handmatig invoeren is alleen een correctie met reden.
+- De f&b-grondslag komt uit de gemailde en gescande partnerfactuur, via de
+  categorie per regel in het werkblad; de partner registreert niets.
+  Handmatig invoeren is alleen een correctie met reden.
 
 ## Nog open
 
