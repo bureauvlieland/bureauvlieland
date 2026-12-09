@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   acceptanceMatrix,
+  agreementMailSummaries,
   agreementsForPartner,
   appliesToPartner,
   currentAgreements,
@@ -165,5 +166,29 @@ describe("dagen open", () => {
     expect(daysOpen(afspraak({ published_at: "2026-09-20T10:00:00Z", effective_from: "2026-09-01" }), "2026-09-30")).toBe(10);
     expect(daysOpen(afspraak({ published_at: "2026-09-20T10:00:00Z", effective_from: "2026-10-01" }), "2026-10-15")).toBe(14);
     expect(daysOpen(afspraak({ published_at: null, effective_from: "2026-10-01" }), "2026-09-15")).toBe(0);
+  });
+});
+
+describe("publicatiemail", () => {
+  const log = (agreement_id: string, partner: string, status: string, sent_at = "2026-12-10T09:00:00Z") => ({
+    status,
+    related_partner_id: partner,
+    sent_at,
+    metadata: { agreement_id },
+  });
+
+  it("telt per afspraak de partners die de mail kregen, één keer per partner, en mislukt alleen zonder geslaagde poging", () => {
+    const stand = agreementMailSummaries([
+      log("a1", "zeezicht", "sent"),
+      log("a1", "zeezicht", "opened", "2026-12-10T10:00:00Z"),
+      log("a1", "seeduyn", "failed"),
+      log("a1", "bruin", "failed", "2026-12-10T09:05:00Z"),
+      log("a1", "bruin", "sent", "2026-12-11T08:00:00Z"),
+      log("a2", "tuktuk", "delivered"),
+      { status: "sent", related_partner_id: "x", sent_at: null, metadata: null },
+    ]);
+    expect(stand.get("a1")).toEqual({ sent: 2, failed: 1, lastSentAt: "2026-12-11T08:00:00Z" });
+    expect(stand.get("a2")).toEqual({ sent: 1, failed: 0, lastSentAt: "2026-12-10T09:00:00Z" });
+    expect(stand.size).toBe(2);
   });
 });

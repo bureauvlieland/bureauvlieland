@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { AGREEMENT_PUBLISHED_EMAIL_TYPE, agreementMailSummaries, type AgreementMailLogLike } from "@/lib/partnerAgreements";
 
 /**
  * Partnerafspraken met akkoord in het portaal
@@ -98,6 +99,76 @@ export function useSetPartnerAgreementStatus() {
     },
     onError: (e: Error) => toast.error("Status niet gewijzigd", { description: e.message }),
   });
+}
+
+export const PARTNER_AGREEMENT_MAIL_KEY = ["partner-agreement-mail"];
+
+/** Per afspraak hoeveel partners de publicatiemail kregen (uit `email_log`). */
+export function usePartnerAgreementMailSummaries() {
+  return useQuery({
+    queryKey: PARTNER_AGREEMENT_MAIL_KEY,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("email_log")
+        .select("status, related_partner_id, sent_at, metadata")
+        .eq("email_type", AGREEMENT_PUBLISHED_EMAIL_TYPE);
+      if (error) throw error;
+      return agreementMailSummaries((data ?? []) as AgreementMailLogLike[]);
+    },
+  });
+}
+
+export interface AgreementMailResult {
+  results: Array<{ partnerId: string; partnerName: string; success: boolean; skipped?: boolean; error?: string }>;
+  withoutAccount: Array<{ partnerId: string; partnerName: string }>;
+}
+
+/** Leesbare samenvatting van het resultaat van de publicatiemail, voor de toast. */
+export function describeAgreementMailResult(r: AgreementMailResult): string {
+  const verstuurd = r.results.filter((x) => x.success && !x.skipped).length;
+  const overgeslagen = r.results.filter((x) => x.skipped).length;
+  const mislukt = r.results.filter((x) => !x.success).length;
+  const delen = [`${verstuurd} partner${verstuurd === 1 ? "" : "s"} gemaild`];
+  if (overgeslagen) delen.push(`${overgeslagen} al eerder gemaild`);
+  if (mislukt) delen.push(`${mislukt} mislukt`);
+  if (r.withoutAccount.length) delen.push(`${r.withoutAccount.length} zonder portaalaccount: ${r.withoutAccount.map((p) => p.partnerName).join(", ")}`);
+  return delen.join(", ");
+}
+
+/**
+ * Mailt de partners waarvoor een gepubliceerde afspraak geldt via
+ * `send-partner-mailing` (modus `agreementId`). Partners die voor deze versie
+ * al een mail kregen, slaat de function over.
+ */
+export function useMailPartnerAgreement() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (agreementId: string) => {
+      const { data, error } = await supabase.functions.invoke("send-partner-mailing", { body: { agreementId } });
+      if (error) throw error;
+      if (data?.error) throw new Error(String(data.error));
+      return data as AgreementMailResult;
+    },
+    onSuccess: (r) => {
+      void qc.invalidateQueries({ queryKey: PARTNER_AGREEMENT_MAIL_KEY });
+      const mislukt = r.results.some((x) => !x.success);
+      (mislukt ? toast.warning : toast.success)("Partners gemaild", { description: describeAgreementMailResult(r) });
+    },
+    onError: (e: Error) => toast.error("Mail aan partners niet verstuurd", { description: `${e.message}. De afspraak staat wel gepubliceerd; gebruik "Partners mailen" om het opnieuw te proberen.` }),
+  });
+}
+
+/** Publiceren en daarna de partners mailen. Mislukt de mail, dan blijft de publicatie staan. */
+export function usePublishPartnerAgreement() {
+  const zetStatus = useSetPartnerAgreementStatus();
+  const mail = useMailPartnerAgreement();
+  return {
+    isPending: zetStatus.isPending || mail.isPending,
+    publish: async (id: string, opts: { sendMail: boolean }) => {
+      await zetStatus.mutateAsync({ id, status: "published" });
+      if (opts.sendMail) await mail.mutateAsync(id).catch(() => undefined);
+    },
+  };
 }
 
 export function useDeletePartnerAgreement() {
