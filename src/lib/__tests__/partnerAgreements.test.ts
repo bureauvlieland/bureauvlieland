@@ -6,6 +6,7 @@ import {
   currentAgreements,
   daysOpen,
   nextVersion,
+  normalizeAgreementKey,
   openAgreementsForPartner,
   partnerAgreementState,
   weddingAgreementAccepted,
@@ -45,6 +46,57 @@ describe("voor wie een afspraak geldt", () => {
     expect(appliesToPartner(a, tuktuk)).toBe(false);
     expect(appliesToPartner(a, oud)).toBe(false);
     expect(appliesToPartner(afspraak({ applies_to: "all" }), tuktuk)).toBe(true);
+  });
+});
+
+describe("bereik per partnertype", () => {
+  const hotel: AgreementPartnerLike = { id: "zeezicht", name: "Zeezicht", is_active: true, receives_wedding_referrals: false, partner_type: "accommodation" };
+  const beide: AgreementPartnerLike = { id: "paal-50-b", name: "Paal 50", is_active: true, receives_wedding_referrals: true, partner_type: "both" };
+  const activiteit: AgreementPartnerLike = { id: "tuktuk-a", name: "Tuktuk", is_active: true, receives_wedding_referrals: false, partner_type: "activity_provider" };
+  const zonderType: AgreementPartnerLike = { id: "oud-type", name: "Zonder type", is_active: true, receives_wedding_referrals: false, partner_type: null };
+  const inactiefHotel: AgreementPartnerLike = { ...hotel, id: "dicht", is_active: false };
+
+  it("logiesafspraken gelden voor accommodaties en 'both', niet voor activiteitenaanbieders", () => {
+    const a = afspraak({ key: "commissie-logies", applies_to: "accommodation_partners" });
+    expect(appliesToPartner(a, hotel)).toBe(true);
+    expect(appliesToPartner(a, beide)).toBe(true);
+    expect(appliesToPartner(a, activiteit)).toBe(false);
+    expect(appliesToPartner(a, zonderType)).toBe(false);
+    expect(appliesToPartner(a, inactiefHotel)).toBe(false);
+  });
+
+  it("activiteitenafspraken gelden voor activiteitenaanbieders en 'both'; geen type telt als activiteitenaanbieder", () => {
+    const a = afspraak({ key: "commissie-activiteiten", applies_to: "activity_partners" });
+    expect(appliesToPartner(a, activiteit)).toBe(true);
+    expect(appliesToPartner(a, beide)).toBe(true);
+    expect(appliesToPartner(a, zonderType)).toBe(true);
+    expect(appliesToPartner(a, hotel)).toBe(false);
+  });
+
+  it("de matrix toont per afspraak alleen de partners van het juiste type", () => {
+    const logies = afspraak({ key: "commissie-logies", title: "Commissieafspraak logies", applies_to: "accommodation_partners" });
+    const activiteiten = afspraak({ key: "commissie-activiteiten", title: "Commissieafspraak activiteiten", applies_to: "activity_partners" });
+    const matrix = acceptanceMatrix([logies, activiteiten], [], [hotel, beide, activiteit, inactiefHotel]);
+    expect(matrix.map((r) => [r.agreement.key, r.partners.map((p) => p.partner.id)])).toEqual([
+      ["commissie-activiteiten", ["paal-50-b", "tuktuk-a"]],
+      ["commissie-logies", ["paal-50-b", "zeezicht"]],
+    ]);
+  });
+});
+
+describe("sleutel", () => {
+  it("laat een liggend streepje staan en maakt de rest netjes", () => {
+    expect(normalizeAgreementKey("commissie-logies")).toBe("commissie-logies");
+    expect(normalizeAgreementKey("wedding_referral")).toBe("wedding_referral");
+    expect(normalizeAgreementKey(" Commissie Activiteiten! ")).toBe("commissie_activiteiten");
+    expect(normalizeAgreementKey("--samenwerking__")).toBe("samenwerking");
+  });
+
+  it("verandert een bestaande sleutel niet, zodat een nieuwe versie onder dezelfde sleutel komt", () => {
+    for (const key of ["wedding_referral", "commissie-activiteiten", "commissie-logies"]) {
+      expect(normalizeAgreementKey(key)).toBe(key);
+    }
+    expect(nextVersion([{ key: "commissie-logies", version: 1 }], normalizeAgreementKey("commissie-logies"))).toBe(2);
   });
 });
 

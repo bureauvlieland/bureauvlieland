@@ -20,6 +20,7 @@ export interface AgreementPartner {
   name: string;
   is_active: boolean;
   receives_wedding_referrals: boolean;
+  partner_type: string | null;
 }
 
 export const PARTNER_AGREEMENTS_KEY = ["partner-agreements"];
@@ -55,7 +56,7 @@ export function useAgreementPartners() {
   return useQuery({
     queryKey: ["partner-agreement-partners"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("partners").select("id, name, is_active, receives_wedding_referrals").order("name");
+      const { data, error } = await supabase.from("partners").select("id, name, is_active, receives_wedding_referrals, partner_type").order("name");
       if (error) throw error;
       return (data ?? []) as AgreementPartner[];
     },
@@ -123,6 +124,7 @@ export interface CurrentPartner {
   email: string;
   is_active: boolean;
   receives_wedding_referrals: boolean;
+  partner_type: string | null;
 }
 
 /**
@@ -148,7 +150,7 @@ export function useCurrentPartner() {
         if (actief) setState({ partner: null, isImpersonating: false, userEmail: "", isLoading: false });
         return;
       }
-      const kolommen = "id, name, email, is_active, receives_wedding_referrals";
+      const kolommen = "id, name, email, is_active, receives_wedding_referrals, partner_type";
       if (impersonate) {
         const { data: isAdmin } = await supabase.rpc("is_admin", { _user_id: session.user.id });
         if (isAdmin) {

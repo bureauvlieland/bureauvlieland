@@ -1,16 +1,23 @@
 # Plan: partnerafspraken over de commissie
 
-Status: onderzoek en plan 9 december 2026; niets gebouwd behalve de twee
-conceptafspraken in migratie `20261209120000_partnerafspraken-commissie.sql`
-(sleutels `commissie_activiteiten` en `commissie_logies`, versie 1, ingang
-1 januari 2027, "alle actieve partners", status concept). Publiceren blijft
-handwerk in Systeem, Partnerafspraken.
+Status: onderzoek en plan 9 december 2026; de twee conceptafspraken staan in
+migratie `20261209120000_partnerafspraken-commissie.sql` (versie 1, ingang
+1 januari 2027, status concept). Fase 1 gebouwd op 9 december (zie
+Voortgang). Publiceren blijft handwerk in Systeem, Partnerafspraken.
 
-De gevraagde sleutels waren `commissie-activiteiten` en `commissie-logies`.
-Die zijn met een laag streepje aangemaakt: `PartnerAgreementSheet` haalt elke
-sleutel door `sleutelNet` (alleen `[a-z0-9_]`), waardoor "Nieuwe versie" van
-een afspraak met een liggend streepje als versie 1 onder een andere sleutel
-zou belanden. Wie het streepje terug wil, verruimt eerst `sleutelNet`.
+## Voortgang
+
+**Fase 1 (9 december 2026).** Migratie
+`20261210100000_partnerafspraken-bereik-partnertype.sql`: `applies_to` kent
+`accommodation_partners` en `activity_partners`,
+`partner_agreement_applies()` beslist op `partner_type` (`both` telt voor
+beide, leeg als activiteitenaanbieder), en de twee concepten heten nu
+`commissie-activiteiten` (activiteitenpartners) en `commissie-logies`
+(logiespartners). De sleutelnormalisatie staat als `normalizeAgreementKey`
+in `src/lib/partnerAgreements.ts` en laat een liggend streepje staan, zodat
+"Nieuwe versie" onder dezelfde sleutel blijft; `appliesToPartner` kent de
+twee nieuwe bereiken, `useAgreementPartners` en `useCurrentPartner` laden
+`partner_type` mee. Tests in `partnerAgreements.test.ts`.
 
 ## Waarom
 
@@ -118,6 +125,8 @@ via `src/lib`. Overal is de grondslag exclusief btw.
 
 Partners hebben `partner_type` (`activity_provider`, `accommodation`,
 `both`). Twee nieuwe waarden voor `applies_to`.
+
+Gebouwd op 9 december, zie Voortgang.
 
 ### Datamodel (één migratie)
 
@@ -316,8 +325,7 @@ van voor 1 januari 2027 het oude percentage houden.
 
 ## Volgorde en omvang
 
-1. Fase 1 eerst: anders gelden de concepten voor alle partners (een halve
-   dag).
+1. Fase 1 eerst: anders gelden de concepten voor alle partners (gebouwd).
 2. Fase 2 voor het publiceren van de twee afspraken (een dag).
 3. Fase 5 en 4 samen, voor 1 januari 2027: de standaard verandert op de
    ingangsdatum, het akkoord wordt zichtbaar (twee dagen).
@@ -332,7 +340,5 @@ van voor 1 januari 2027 het oude percentage houden.
   categorie per regel in het werkblad; de partner registreert niets.
   Handmatig invoeren is alleen een correctie met reden.
 
-## Nog open
-
-- Of de sleutels alsnog een liggend streepje krijgen (dan eerst `sleutelNet`
-  verruimen).
+- De sleutels krijgen een liggend streepje; de normalisatie in de sheet is
+  daarvoor verruimd (fase 1).

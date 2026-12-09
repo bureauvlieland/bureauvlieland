@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MarkdownText } from "@/components/shared/MarkdownText";
 import { supabase } from "@/integrations/supabase/client";
 import { useSavePartnerAgreement, type PartnerAgreementInsert, type PartnerAgreementRow } from "@/hooks/usePartnerAgreements";
-import { APPLIES_TO_LABEL, nextVersion, type AgreementAppliesTo } from "@/lib/partnerAgreements";
+import { APPLIES_TO_LABEL, nextVersion, normalizeAgreementKey, type AgreementAppliesTo } from "@/lib/partnerAgreements";
 import { toIsoDate } from "@/lib/weddingReferrals";
 
 /**
@@ -29,7 +29,7 @@ interface Props {
   allAgreements: PartnerAgreementRow[];
 }
 
-const sleutelNet = (s: string) => s.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60);
+const sleutelNet = normalizeAgreementKey;
 
 export function PartnerAgreementSheet({ open, onOpenChange, agreement, asNewVersion = false, allAgreements }: Props) {
   const save = useSavePartnerAgreement();
@@ -119,7 +119,7 @@ export function PartnerAgreementSheet({ open, onOpenChange, agreement, asNewVers
               ) : (
                 <Input id="pa-sleutel" value={key} onChange={(e) => setKey(e.target.value)} disabled={Boolean(agreement)} />
               )}
-              <p className="text-xs text-muted-foreground">Vaste naam waaronder alle versies van deze afspraak samenhangen. `wedding_referral` is de doorverwijsregeling bruiloften.</p>
+              <p className="text-xs text-muted-foreground">Vaste naam waaronder alle versies van deze afspraak samenhangen, bijvoorbeeld `wedding_referral` (doorverwijsregeling bruiloften) of `commissie-logies`.</p>
             </div>
             <div className="space-y-2">
               <Label>Versie</Label>

@@ -10,7 +10,7 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
 
 export type AgreementStatus = "draft" | "published" | "withdrawn";
-export type AgreementAppliesTo = "all" | "wedding_referral_partners";
+export type AgreementAppliesTo = "all" | "wedding_referral_partners" | "accommodation_partners" | "activity_partners";
 export type AgreementState = "accepted" | "outdated" | "open";
 
 export const AGREEMENT_STATUS_LABEL: Record<AgreementStatus, string> = {
@@ -22,6 +22,8 @@ export const AGREEMENT_STATUS_LABEL: Record<AgreementStatus, string> = {
 export const APPLIES_TO_LABEL: Record<AgreementAppliesTo, string> = {
   all: "Alle actieve partners",
   wedding_referral_partners: "Partners die bruiloftsdoorverwijzingen ontvangen",
+  accommodation_partners: "Logiespartners",
+  activity_partners: "Activiteitenpartners",
 };
 
 export const AGREEMENT_STATE_LABEL: Record<AgreementState, string> = {
@@ -56,13 +58,38 @@ export interface AgreementPartnerLike {
   name: string;
   is_active: boolean;
   receives_wedding_referrals: boolean;
+  /** `activity_provider`, `accommodation` of `both`; leeg telt als activiteitenaanbieder (de databasedefault). */
+  partner_type?: string | null;
 }
 
-/** Geldt een afspraak voor deze partner? Inactieve partners tellen nergens mee. */
+/** Is de partner een logiespartner? `both` telt mee. */
+export function isAccommodationPartner(partner: Pick<AgreementPartnerLike, "partner_type">): boolean {
+  const t = partner.partner_type ?? "activity_provider";
+  return t === "accommodation" || t === "both";
+}
+
+/** Is de partner een activiteitenaanbieder? `both` telt mee. */
+export function isActivityPartner(partner: Pick<AgreementPartnerLike, "partner_type">): boolean {
+  const t = partner.partner_type ?? "activity_provider";
+  return t === "activity_provider" || t === "both";
+}
+
+/**
+ * Geldt een afspraak voor deze partner? Inactieve partners tellen nergens mee.
+ * Dezelfde regel staat in de database als `partner_agreement_applies()`.
+ */
 export function appliesToPartner(agreement: Pick<AgreementLike, "applies_to">, partner: AgreementPartnerLike): boolean {
   if (!partner.is_active) return false;
-  if (agreement.applies_to === "wedding_referral_partners") return partner.receives_wedding_referrals;
-  return true;
+  switch (agreement.applies_to) {
+    case "wedding_referral_partners":
+      return partner.receives_wedding_referrals;
+    case "accommodation_partners":
+      return isAccommodationPartner(partner);
+    case "activity_partners":
+      return isActivityPartner(partner);
+    default:
+      return true;
+  }
 }
 
 /** Per sleutel de laatste gepubliceerde versie. */
@@ -74,6 +101,16 @@ export function currentAgreements<T extends AgreementLike>(agreements: T[]): T[]
     if (!huidig || a.version > huidig.version) perKey.set(a.key, a);
   }
   return [...perKey.values()].sort((a, b) => a.title.localeCompare(b.title, "nl"));
+}
+
+/**
+ * Sleutel zoals de admin hem intypt, genormaliseerd: kleine letters, cijfers,
+ * laag of liggend streepje (bijv. `wedding_referral`, `commissie-logies`).
+ * Een sleutel moet na normalisatie gelijk blijven aan wat er in de database
+ * staat, anders komt "Nieuwe versie" onder een andere sleutel terecht.
+ */
+export function normalizeAgreementKey(input: string): string {
+  return input.toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^[_-]+|[_-]+$/g, "").slice(0, 60);
 }
 
 /** Het volgende versienummer voor een sleutel. */
