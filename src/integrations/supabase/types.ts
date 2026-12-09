@@ -213,6 +213,9 @@ export type Database = {
           commission_invoiced_at: string | null
           commission_percentage: number | null
           commission_status: string | null
+          fb_base_excl_vat: number | null
+          fb_base_note: string | null
+          fb_base_source: string | null
           conditions: string | null
           created_at: string
           customer_signature_name: string | null
@@ -274,6 +277,9 @@ export type Database = {
           commission_invoiced_at?: string | null
           commission_percentage?: number | null
           commission_status?: string | null
+          fb_base_excl_vat?: number | null
+          fb_base_note?: string | null
+          fb_base_source?: string | null
           conditions?: string | null
           created_at?: string
           customer_signature_name?: string | null
@@ -335,6 +341,9 @@ export type Database = {
           commission_invoiced_at?: string | null
           commission_percentage?: number | null
           commission_status?: string | null
+          fb_base_excl_vat?: number | null
+          fb_base_note?: string | null
+          fb_base_source?: string | null
           conditions?: string | null
           created_at?: string
           customer_signature_name?: string | null
@@ -2812,6 +2821,7 @@ export type Database = {
           created_at: string
           email: string
           extras_commission_percentage: number | null
+          fb_commission_percentage: number | null
           facilities: string[]
           check_in_time: string | null
           check_out_time: string | null
@@ -2871,6 +2881,7 @@ export type Database = {
           created_at?: string
           email: string
           extras_commission_percentage?: number | null
+          fb_commission_percentage?: number | null
           facilities?: string[]
           check_in_time?: string | null
           check_out_time?: string | null
@@ -2930,6 +2941,7 @@ export type Database = {
           created_at?: string
           email?: string
           extras_commission_percentage?: number | null
+          fb_commission_percentage?: number | null
           facilities?: string[]
           check_in_time?: string | null
           check_out_time?: string | null

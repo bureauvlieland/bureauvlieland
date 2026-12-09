@@ -56,7 +56,8 @@ import {
   type PurchaseInvoiceLineRow,
 } from "@/hooks/usePurchaseInvoiceLines";
 import { useApplyProformaChanges, useManualProformaLines, type ManualLineInput } from "@/hooks/useProformaChanges";
-import { lodgingExtraCategory } from "@/lib/purchaseLineMatcher";
+import { lodgingExtraCategory, type LodgingExtraCategory } from "@/lib/purchaseLineMatcher";
+import { EXTRA_CATEGORY_LABELS } from "@/lib/commissionRates";
 import { invoiceTypeLabels, type BureauInvoice } from "@/types/bureauInvoice";
 import { useInvoiceCustomerSendStatus } from "@/hooks/useInvoiceCustomerSendStatus";
 import type { PurchaseInvoiceWithRelations } from "@/types/purchaseInvoice";
@@ -153,6 +154,8 @@ export function ProformaWorksheetCard({
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [keepReasons, setKeepReasons] = useState<Record<string, string>>({});
+  /** Categorie van een extra bij de logiesofferte; leeg = uit de omschrijving. */
+  const [extraCategories, setExtraCategories] = useState<Record<string, LodgingExtraCategory>>({});
   const [showKept, setShowKept] = useState(false);
   const [showHidden, setShowHidden] = useState(true);
   const [replaceFor, setReplaceFor] = useState<ProformaLine | null>(null);
@@ -278,7 +281,7 @@ export function ProformaWorksheetCard({
         const draft = drafts[line.id];
         if (draft.kind === "lodging") {
           const row = purchaseRowById.get(line.id);
-          if (row) lodging.push({ line: row, quoteId: draft.quoteId, target: draft.target, category: lodgingExtraCategory(line.description) });
+          if (row) lodging.push({ line: row, quoteId: draft.quoteId, target: draft.target, category: extraCategories[line.id] ?? lodgingExtraCategory(line.description) });
         } else if (draft.kind === "keep") {
           plain.push({ purchaseLineId: line.id, destination: { kind: "keep", reason: keepReasons[line.id] ?? draft.reason } });
         } else {
@@ -573,6 +576,24 @@ export function ProformaWorksheetCard({
             )}
           </SelectContent>
         </Select>
+        {draft?.kind === "lodging" && draft.target === "extra" && (
+          <Select
+            value={extraCategories[line.id] ?? lodgingExtraCategory(line.description)}
+            onValueChange={(v) => setExtraCategories((prev) => ({ ...prev, [line.id]: v as LodgingExtraCategory }))}
+          >
+            <SelectTrigger className="h-8 text-xs" aria-label="Categorie van de extra">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {(Object.keys(EXTRA_CATEGORY_LABELS) as LodgingExtraCategory[]).map((c) => (
+                <SelectItem key={c} value={c}>
+                  {EXTRA_CATEGORY_LABELS[c]}
+                  {c === "fb" ? " · f&b-percentage" : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         {draft?.kind === "keep" && (
           <Input
             className="h-8 text-xs"

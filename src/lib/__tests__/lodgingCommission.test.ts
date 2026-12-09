@@ -133,3 +133,67 @@ describe("commissie per component", () => {
     expect(result).toMatchObject({ baseExclVat: 0, commissionAmount: 0, effectivePct: 0 });
   });
 });
+
+describe("f&b als eigen grondslag (fase 3)", () => {
+  it("een f&b-extra zonder eigen percentage rekent tegen het f&b-percentage, andere extra's tegen het extra's-percentage", () => {
+    const result = calculateLodgingCommission({
+      room: { amount: 1090, vatRate: 9 },
+      extras: [
+        { amount: 121, vatRate: 21, category: "fb", label: "Diner" },
+        { amount: 121, vatRate: 21, category: "facilities", label: "Zaalhuur" },
+      ],
+      lodgingRate: 15,
+      extrasRate: 15,
+      fbRate: 8,
+    });
+    expect(result.components.map((c) => [c.kind, c.commissionPct, c.commissionAmount])).toEqual([
+      ["room", 15, 150],
+      ["fb", 8, 8],
+      ["extra", 15, 15],
+    ]);
+    expect(result.hasMixedRates).toBe(true);
+  });
+
+  it("zonder f&b-percentage volgt f&b het extra's-percentage", () => {
+    const result = calculateLodgingCommission({
+      room: { amount: 1090, vatRate: 9 },
+      extras: [{ amount: 121, vatRate: 21, category: "fb" }],
+      lodgingRate: 10,
+      extrasRate: 10,
+    });
+    expect(result.components[1]).toMatchObject({ kind: "fb", label: "F&b", commissionPct: 10, commissionAmount: 10 });
+  });
+
+  it("de f&b-grondslag uit de partnerfactuur vervangt de losse f&b-extra's, faciliteiten blijven staan", () => {
+    const result = calculateLodgingCommission({
+      room: { amount: 1090, vatRate: 9 },
+      extras: [
+        { amount: 121, vatRate: 21, category: "fb", label: "Diner (offerte)" },
+        { amount: 60.5, vatRate: 21, category: "facilities", label: "Fietsen" },
+      ],
+      lodgingRate: 15,
+      extrasRate: 15,
+      fbRate: 8,
+      fbBaseExclVat: 250,
+    });
+    expect(result.components.map((c) => [c.kind, c.label, c.baseExclVat, c.commissionAmount])).toEqual([
+      ["room", "Logies", 1000, 150],
+      ["fb", "F&b", 250, 20],
+      ["extra", "Fietsen", 50, 7.5],
+    ]);
+    expect(result.commissionAmount).toBe(177.5);
+  });
+
+  it("een f&b-grondslag van 0 betekent: geen f&b, ook niet uit de offerte", () => {
+    const result = calculateLodgingCommission({
+      room: { amount: 1090, vatRate: 9 },
+      extras: [{ amount: 121, vatRate: 21, category: "fb" }],
+      lodgingRate: 15,
+      extrasRate: 15,
+      fbRate: 8,
+      fbBaseExclVat: 0,
+    });
+    expect(result.components).toHaveLength(1);
+    expect(result.commissionAmount).toBe(150);
+  });
+});

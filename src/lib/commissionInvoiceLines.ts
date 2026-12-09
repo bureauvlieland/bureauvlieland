@@ -35,7 +35,7 @@ export interface CommissionLineDraft {
   /** True als de herberekende grondslag meer dan 2 cent afwijkt van de werklijst. */
   hasBaseMismatch: boolean;
   /** Bij een gesplitste logiesregel: waar dit deel over gaat. */
-  componentKind: "room" | "extra" | null;
+  componentKind: "room" | "fb" | "extra" | null;
 }
 
 export interface BuildCommissionLinesInput {

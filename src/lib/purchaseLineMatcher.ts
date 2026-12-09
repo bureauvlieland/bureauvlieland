@@ -240,10 +240,17 @@ export function confidenceFor(score: number): Confidence {
 
 export type LodgingExtraCategory = "fb" | "facilities" | "transport" | "other";
 
-/** Categorie van een extra bij een logies-offerte, uit de omschrijving. */
-export function lodgingExtraCategory(description: string): LodgingExtraCategory {
+/**
+ * Categorie van een extra bij een logies-offerte, uit de omschrijving en (als
+ * de scan die geeft) het label uit het btw-overzicht van de factuur, zoals
+ * "Eten en drinken" of "Food & beverage". De woorden uit de commissieafspraak
+ * (consumpties, arrangement, verplichte afname) tellen als f&b.
+ */
+export function lodgingExtraCategory(description: string, vatLabelHint?: string | null): LodgingExtraCategory {
   const text = description.toLowerCase();
-  if (/ontbijt|lunch|diner|dinner|drank|borrel|bbq|barbecue|maaltijd|koffie|thee|catering|buffet|wijn|bier/.test(text)) return "fb";
+  const hint = (vatLabelHint ?? "").toLowerCase();
+  if (/eten|drinken|food|beverage|f&b|f & b|horeca|restaurant|consumpt/.test(hint)) return "fb";
+  if (/ontbijt|lunch|diner|dinner|drank|dranken|frisdrank|borrel|bbq|barbecue|maaltijd|koffie|thee|catering|buffet|wijn|bier|consumptie|consumpties|arrangement|verplichte afname|high tea|hapjes|snack|garnituur|restaurant|minibar/.test(text)) return "fb";
   if (/zaal|ruimte|vergader|sauna|zwembad|wellness|fiets|huur|linnen|handdoek|schoonmaak|eindschoonmaak/.test(text)) return "facilities";
   if (/vervoer|transfer|taxi|bus|boot|overtocht/.test(text)) return "transport";
   return "other";

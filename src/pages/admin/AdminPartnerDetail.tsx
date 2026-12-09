@@ -177,6 +177,7 @@ const AdminPartnerDetail = () => {
     partner_type: "activity_provider",
     accommodation_commission_percentage: null as number | null,
     extras_commission_percentage: null as number | null,
+    fb_commission_percentage: null as number | null,
     map_tenant_slug: "",
     map_return_origin: "",
     map_api_key: "",
@@ -240,6 +241,7 @@ const AdminPartnerDetail = () => {
         partner_type: data.partner_type || "activity_provider",
         accommodation_commission_percentage: data.accommodation_commission_percentage ?? null,
         extras_commission_percentage: (data as any).extras_commission_percentage ?? null,
+        fb_commission_percentage: data.fb_commission_percentage ?? null,
         map_tenant_slug: (data as any).map_tenant_slug || "",
         map_return_origin: (data as any).map_return_origin || "",
         map_api_key: (data as any).map_api_key || "",
@@ -411,6 +413,10 @@ const AdminPartnerDetail = () => {
             formData.partner_type === "accommodation" || formData.partner_type === "both"
               ? formData.extras_commission_percentage
               : null,
+          fb_commission_percentage:
+            formData.partner_type === "accommodation" || formData.partner_type === "both"
+              ? formData.fb_commission_percentage
+              : null,
            map_tenant_slug: formData.map_tenant_slug || null,
            map_return_origin: formData.map_return_origin || null,
            map_api_key: formData.map_api_key || null,
@@ -473,6 +479,10 @@ const AdminPartnerDetail = () => {
             extras_commission_percentage:
               formData.partner_type === "accommodation" || formData.partner_type === "both"
                 ? formData.extras_commission_percentage
+                : null,
+            fb_commission_percentage:
+              formData.partner_type === "accommodation" || formData.partner_type === "both"
+                ? formData.fb_commission_percentage
                 : null,
             map_tenant_slug: formData.map_tenant_slug || null,
             map_return_origin: formData.map_return_origin || null,
@@ -920,7 +930,37 @@ const AdminPartnerDetail = () => {
                         <span className="text-slate-500">%</span>
                       </div>
                       <p className="text-xs text-slate-500">
-                        Commissie over extras die het hotel apart factureert (F&B, faciliteiten, transport, overig). Leeg = zelfde als logies-commissie.
+                        Commissie over extras die het hotel apart factureert (faciliteiten, transport, overig). Leeg = zelfde als logies-commissie.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* F&b commission - conditional */}
+                  {(formData.partner_type === "accommodation" || formData.partner_type === "both") && (
+                    <div className="space-y-2">
+                      <Label htmlFor="fb_commission">Commissie eten en drinken (f&b)</Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          id="fb_commission"
+                          type="number"
+                          min={0}
+                          max={100}
+                          step={0.5}
+                          value={formData.fb_commission_percentage ?? ""}
+                          onChange={(e) =>
+                            handleChange(
+                              "fb_commission_percentage",
+                              e.target.value === "" ? null : parseFloat(e.target.value) || 0,
+                            )
+                          }
+                          placeholder={String(formData.extras_commission_percentage ?? formData.accommodation_commission_percentage ?? getDefaultCommissionRate("fb"))}
+                          className="w-24"
+                        />
+                        <span className="text-slate-500">%</span>
+                      </div>
+                      <p className="text-xs text-slate-500">
+                        Over eten en drinken uit de definitieve rekening van de partner. Leeg = het extras-percentage, anders logies, anders de standaard
+                        ({getDefaultCommissionRate("fb")}% vandaag).
                       </p>
                     </div>
                   )}

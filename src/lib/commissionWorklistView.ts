@@ -314,7 +314,10 @@ export function rowPills(row: ReconRow): WorklistPill[] {
     });
   }
   if (row.hasMixedRates) {
-    pills.push({ tone: "neutral", label: "Gesplitst tarief", title: "Kamer en extra's op een eigen percentage." });
+    pills.push({ tone: "neutral", label: "Gesplitst tarief", title: "Kamer, f&b en extra's op een eigen percentage." });
+  }
+  if (row.fbBaseSource === "manual") {
+    pills.push({ tone: "warning", label: "F&b handmatig", title: "De f&b-grondslag is door het bureau gecorrigeerd, niet uit de partnerfactuur." });
   }
   return pills;
 }

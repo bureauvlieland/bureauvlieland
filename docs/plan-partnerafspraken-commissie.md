@@ -2,7 +2,7 @@
 
 Status: onderzoek en plan 9 december 2026; de twee conceptafspraken staan in
 migratie `20261209120000_partnerafspraken-commissie.sql` (versie 1, ingang
-1 januari 2027, status concept). Fase 1, 2, 4 en 5 gebouwd op 9 december (zie
+1 januari 2027, status concept). Alle vijf fasen gebouwd op 9 december (zie
 Voortgang). Publiceren blijft handwerk in Systeem, Partnerafspraken.
 
 ## Voortgang
@@ -104,6 +104,40 @@ Systeem, Partnerafspraken toont de percentages achter de versie;
 partnerprofiel in de admin ("Akkoord op <titel>, versie 1 op <datum>:
 …", met in amber de afwijkingen) en in het portaal onder Commissie bij
 Account in de u-vorm.
+
+**Fase 3 (9 december 2026).** Migratie
+`20261213100000_commissie-logies-fb-grondslag.sql`:
+`partners.fb_commission_percentage` en op `accommodation_quotes` de velden
+`fb_base_excl_vat`, `fb_base_source` (`purchase_invoice` of `manual`) en
+`fb_base_note`. Geen aparte instelling: het f&b-percentage zit al in
+`commission_defaults` (fase 5). `commissionRates.ts` kent de soort `fb`
+(eigen f&b-percentage, anders extra's, anders kamer, anders de standaard van
+de periode) en `commissionKindForExtra(category)`.
+`calculateLodgingCommission` rekent een extra met categorie `fb` tegen het
+f&b-percentage en levert het component `fb`; een gevulde f&b-grondslag uit
+de partnerfactuur wordt één component "F&b" en de losse f&b-extra's van de
+offerte vervallen dan (faciliteiten en vervoer blijven eigen componenten).
+De reconciliatie geeft `fbRate` en `fb_base_excl_vat` door en zet
+`fbBaseSource` op de regel; de werklijst toont de pill "F&b handmatig" bij
+een correctie, "Gesplitst tarief" blijft, en de factuurregels volgen de
+componenten (kamer, f&b, extra's als aparte regels bij verschillende
+percentages). `apply-purchase-invoice-to-lodging` stempelt per extra het
+percentage van de categorie en schrijft na het toepassen de som van alle
+f&b-regels uit partnerfacturen op de offerte naar `fb_base_excl_vat` met
+bron `purchase_invoice`; een handmatige correctie blijft staan.
+`lodgingExtraCategory` kent de woorden uit de afspraak (consumpties,
+arrangement, verplichte afname, dranken, high tea, minibar) en leest ook
+het label uit het btw-overzicht van de scan ("Eten en drinken", "Food &
+beverage"). In het werkblad staat bij "Extra bij: <offerte>" een keuzelijst
+met de categorie, voorgevuld uit de omschrijving. De logiesofferte in de
+admin toont "F&b volgens partnerfactuur (ex btw)" met de bron; corrigeren
+zet de bron op `manual` met een verplichte reden. Het partnerprofiel heeft
+het veld "Commissie eten en drinken (f&b)" met de terugval als placeholder;
+de partnerlijst toont act. / logies / f&b / extras. Tests in
+`lodgingCommission.test.ts`, `commissionRates.test.ts` en
+`purchaseLineMatcher.test.ts`. Niet gebouwd: zaalhuur blijft een
+faciliteit, ook als het hotel het bij f&b groepeert; de admin kiest dat per
+regel in het werkblad.
 
 ## Waarom
 
@@ -271,6 +305,10 @@ Gebouwd op 9 december, zie Voortgang.
 
 ## Fase 3: twee grondslagen voor logiespartners
 
+Gebouwd op 9 december 2026, zie Voortgang. Het oorspronkelijke plan (de
+instelling `default_fb_commission` is vervangen door `commission_defaults.fb`
+uit fase 5):
+
 De berekening per component bestaat al. Wat ontbreekt is een f&b-grondslag
 die niet uit offerte-extra's komt maar uit de definitieve rekening van de
 partner, een eigen standaardpercentage ervoor, en een factuur die altijd
@@ -421,8 +459,8 @@ van voor 1 januari 2027 het oude percentage houden.
 2. Fase 2 voor het publiceren van de twee afspraken (gebouwd).
 3. Fase 5 en 4 (beide gebouwd), voor 1 januari 2027: de standaard verandert
    op de ingangsdatum, het akkoord wordt zichtbaar.
-4. Fase 3 kan erna; tot die tijd werkt f&b via `extras_commission_percentage`
-   en de extra-regels uit de offerte (twee dagen).
+4. Fase 3 (gebouwd): f&b uit de gescande partnerfactuur, met een eigen
+   percentage.
 
 ## Besluiten (9 december 2026)
 
