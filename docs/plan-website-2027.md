@@ -152,7 +152,12 @@ Wat uit `docs/plan-grote-groepen.md` wordt overgenomen:
 1. De groepsgrootte en de overnachting als eerste vragen van de aanvraag,
    en overnachting als vaste vraag in plaats van een vinkje.
 2. De kernzin over onafhankelijkheid in de hero, zonder vergelijkende
-   claim: wij kiezen de plek die bij uw groep past.
+   claim. Merkwoord (besluit Erwin, 9 december): **eilandregisseur**.
+   Bureau Vlieland is de onafhankelijke eilandregisseur voor groepen:
+   bemiddelaar, gastheer, begeleider en regelaar die voor de klant aan het
+   werk gaat. Het woord komt terug in de hero, de werkwijze, over ons,
+   `llms.txt` en de meta-teksten; "onafhankelijk" staat ervoor, zonder
+   vergelijking met wie dan ook.
 3. Eén set eilandfeiten op elke landingspagina met de nieuwe
    groepsgrootte.
 4. De drie referenties (Kreeft, Lexence, Stedelijk Gymnasium) als bewijs
@@ -280,7 +285,7 @@ bevestigingsmail de route-zin bevat en bij een bruiloft de partnerzin.
 
 | Pagina | Weg | Aangepast | Blijft |
 |---|---|---|---|
-| `/` homepage | Sectie "High-end koken op locatie" met de chefs bij naam en BBQ; "Honderden mogelijkheden" als kop; de vaste terugvallijst met blokarten en surfles | Hero: "Van 20 tot 150 personen, van boot tot borrel" en de kernzin over onafhankelijkheid ("Wij zijn onafhankelijk van hotels en accommodaties en kiezen de plek die bij uw groep past"); "Drie stappen" met overnachting en groepsgrootte als eerste vraag en de zin dat wij kleinere groepen bij onze eilandpartners onderbrengen; activiteitensectie heet "Activiteiten van onze eilandpartners" en leest alleen uit de database; cateringsectie wordt "Samen eten met de hele groep" (groepsdiner op locatie: de Bolder, Brouwerij Fortuna of buiten, via vaste eilandpartners; lunchpakketten voor onderweg); voorbeeldprogramma's alleen de gepubliceerde; slotblok met de telefoon als tweede knop | Testimonials, manifest van Erwin, "200+ groepen sinds 2017", de feitenband |
+| `/` homepage | Sectie "High-end koken op locatie" met de chefs bij naam en BBQ; "Honderden mogelijkheden" als kop; de vaste terugvallijst met blokarten en surfles | Hero: "Van 20 tot 150 personen, van boot tot borrel" en de kernzin met het merkwoord (besluit Erwin, 9 december): "Bureau Vlieland is de onafhankelijke eilandregisseur voor groepen. Wij bemiddelen, regelen, begeleiden en lossen op. Eén aanspreekpunt, één factuur, ook tijdens uw verblijf."; "Drie stappen" met overnachting en groepsgrootte als eerste vraag en de zin dat wij kleinere groepen bij onze eilandpartners onderbrengen; activiteitensectie heet "Activiteiten van onze eilandpartners" en leest alleen uit de database; cateringsectie wordt "Samen eten met de hele groep" (groepsdiner op locatie: de Bolder, Brouwerij Fortuna of buiten, via vaste eilandpartners; lunchpakketten voor onderweg); voorbeeldprogramma's alleen de gepubliceerde; slotblok met de telefoon als tweede knop | Testimonials, manifest van Erwin, "200+ groepen sinds 2017", de feitenband |
 | `/onze-werkwijze` | "van 8 tot 150 personen" | "Voor groepen van 20 tot 150 personen"; de stappen beschrijven een meerdaags programma voor een grote groep (aanvraag, voorstel binnen 5 werkdagen, keuze van het verblijf, akkoord, één factuur, wij zijn er tijdens het verblijf); één alinea "Bent u met een kleinere groep of komt u voor een dag? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners" | Routekaarten (formulier voorop), referenties |
 | `/voor-wie` | "Van 10 tot 150 personen"; scholen en privéjubilea als voorbeeld waar dat niet past | Vier doelgroepen met de groepsgrootte in de eerste zin: bedrijven en organisaties met de hele club mee, verenigingen en clubs, families en reünies, meerdaagse bijeenkomsten (nascholing, congres, bestuursweekend); de regel over kleinere groepen | Opbouw en kaarten |
 | `/samenwerken` | "van 10 tot 150 personen"; "Onze cateringpartners leveren topkwaliteit" (naar "catering via vaste eilandpartners") | Intro op grote groepen | Rest (vraag 8) |
