@@ -55,6 +55,7 @@ const sections: SitemapSection[] = [
       { label: "Groepsweekend", href: "/groepsweekend-vlieland" },
       { label: "Jubileum vieren", href: "/jubileum-vlieland" },
       { label: "Familieweekend", href: "/familieweekend-vlieland" },
+      { label: "Trouwen op Vlieland", href: "/trouwen-op-vlieland" },
     ],
   },
   {

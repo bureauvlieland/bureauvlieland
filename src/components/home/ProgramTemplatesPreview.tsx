@@ -28,7 +28,7 @@ export const ProgramTemplatesPreview = ({ number }: { number: string }) => {
         .order("name")
         .limit(8);
       if (data) {
-        // Dedupe by name (case-insensitive) and cap at 3
+        // Alleen gepubliceerde programma's (is_published in de query); ontdubbel op naam en toon er maximaal vier
         const seen = new Set<string>();
         const unique = (data as Template[]).filter((t) => {
           const key = t.name.trim().toLowerCase();
@@ -55,7 +55,7 @@ export const ProgramTemplatesPreview = ({ number }: { number: string }) => {
               Klaar om <span className="italic text-primary">te boeken.</span>
             </>
           }
-          intro="Liever niet vanaf nul beginnen? Kies één van onze beproefde programma's en pas hem aan naar wens. Inclusief activiteiten, catering en logistiek."
+          intro="Programma's voor grote groepen, zoals wij ze eerder maakten. Kies een programma als vertrekpunt en wij passen het aan op uw groep: activiteiten via onze eilandpartners, samen eten, overnachting en de boot."
         />
 
         {/* Redactionele kaartstapel */}

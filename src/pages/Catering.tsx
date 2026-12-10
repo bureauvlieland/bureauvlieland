@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet";
 import { socialImageMeta } from "@/lib/socialImage";
-import { ChefHat, Clock, FileText, MapPin, MessageSquareHeart, Sparkles, Users } from "lucide-react";
+import { Clock, FileText, MapPin, MessageSquareHeart, Receipt, Users, UtensilsCrossed } from "lucide-react";
 import { RESPONSE_TIME } from "@/content/promises";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
@@ -9,157 +9,129 @@ import { FaqSection } from "@/components/FaqSection";
 import { LandingBreadcrumb } from "@/components/LandingBreadcrumb";
 import { BodySection, Paragraphs } from "@/components/landing/sections";
 import { sectionCounter } from "@/components/landing/sectionCounter";
-import { Container, FactList, MediaCard, PageHero, RouteChooser, Section, SectionHeader, type RouteChooserRoute, type SectionTone } from "@/components/system";
-import { usePublishedBuildingBlocks } from "@/hooks/useBuildingBlocks";
-import { getBlockImage } from "@/lib/buildingBlockUtils";
-import { renderRichText } from "@/lib/richText";
-import { PRICE_IN_PROPOSAL } from "@/lib/publicPrice";
+import { Container, FactList, PageHero, RouteChooser, Section, SectionHeader, type RouteChooserRoute, type SectionTone } from "@/components/system";
 import type { LandingSection } from "@/content/landings/types";
 
-import buffetImage from "@/assets/hero-vlieland.jpg";
-import strandBbqImage from "@/assets/strand-bbq.jpg";
+import heroImage from "@/assets/hero-vlieland.jpg";
 import outdoorDiningImage from "@/assets/outdoor-dining.jpg";
-import outdoorDrinksImage from "@/assets/outdoor-drinks.jpg";
-import lunchBuffetImage from "@/assets/lunch-buffet.jpg";
-import lexence1 from "@/assets/lexence/lexence-chef-plating.jpg";
-import lexence2 from "@/assets/lexence/lexence-chefs-plating.jpg";
-import lexence3 from "@/assets/lexence/lexence-amuses-row.jpg";
-import lexence4 from "@/assets/lexence/lexence-tablesetting.jpg";
-import lexence5 from "@/assets/lexence/lexence-dessert.jpg";
-import lexence6 from "@/assets/lexence/lexence-marquee-setup.jpg";
-import lexenceVenueCrowd from "@/assets/lexence/lexence-venue-crowd.jpg";
+import bolderImage from "@/assets/lexence/lexence-marquee-setup.jpg";
+import fortunaImage from "@/assets/lexence/lexence-venue-crowd.jpg";
+import sfeerPlating from "@/assets/lexence/lexence-chef-plating.jpg";
+import sfeerAmuses from "@/assets/lexence/lexence-amuses-row.jpg";
+import sfeerTafel from "@/assets/lexence/lexence-tablesetting.jpg";
+import sfeerDessert from "@/assets/lexence/lexence-dessert.jpg";
 
 const URL = "https://bureauvlieland.nl/catering";
-const EYEBROW = "Catering op Vlieland";
+const EYEBROW = "Groepsdiners op Vlieland";
 
-const moments = [
-  { key: "lunch", label: "Lunch op locatie", desc: "Belegde broodjes, soep en salades, eenvoudig of uitgebreid.", image: lunchBuffetImage },
-  { key: "borrel", label: "Borrel en receptie", desc: "Hapjes en drankpakket, binnen of buiten.", image: outdoorDrinksImage },
-  { key: "bbq", label: "BBQ op locatie", desc: "Compleet verzorgde barbecue op uw verblijf of een buitenlocatie.", image: strandBbqImage },
-  { key: "diner", label: "High-end diner", desc: "Driegangendiner, walking dinner of geplate gangen door eigen chefs.", image: buffetImage },
-];
-
-/** Bouwsteen van Pizza en Borrel bij Café Boven; getoond zolang hij gepubliceerd is. */
-const PIZZA_BORREL_BLOCK_ID = "italian-shared-dining-kopie";
+/** De drie plekken waar wij een groepsdiner regelen; ook in het JSON-LD. */
+const DINING_LOCATIONS = ["Groepsdiner in de Bolder", "Groepsdiner bij Brouwerij Fortuna", "Groepsdiner buiten, in overleg", "Lunchpakketten voor onderweg"];
 
 const faq = [
   {
-    question: "Hoe snel ontvang ik een offerte voor catering op Vlieland?",
-    answer: `Na uw aanvraag ontvangt u ${RESPONSE_TIME.within} een definitieve offerte. Een indicatieve totaalprijs inclusief btw ziet u direct in het aanvraagformulier.`,
+    question: "Hoe snel ontvang ik een voorstel voor een groepsdiner op Vlieland?",
+    answer: `Na uw aanvraag ontvangt u ${RESPONSE_TIME.within} een vrijblijvend voorstel op maat, met één prijs voor het hele diner.`,
   },
   {
-    question: "Wat is de minimale groepsgrootte voor catering?",
-    answer: "Onze catering is bedoeld voor groepen vanaf 20 personen. Voor maatwerk of grote partijen belt u 0562 700 208 of stuurt u een aanvraag.",
+    question: "Wat is de minimale groepsgrootte voor een groepsdiner?",
+    answer: "Onze groepsdiners zijn bedoeld voor groepen vanaf 20 personen. Heeft u een kleinere groep? Bel 0562 700 208, dan brengen wij u in contact met een van onze vaste eilandpartners.",
   },
   {
-    question: "Verzorgen jullie ook catering op het strand?",
-    answer: "Ja, in overleg. Een borrel of BBQ op locatie verzorgen wij op uw accommodatie, een buitenlocatie of het strand. Voor een avond in het dorp is Pizza en Borrel bij Café Boven een populaire keuze.",
+    question: "Op welke locaties kan het groepsdiner plaatsvinden?",
+    answer: "In de Bolder op kampeerterrein Stortemelk, in het proeflokaal van Brouwerij Fortuna, of buiten in overleg. Het eten en de bediening verzorgen onze vaste eilandpartners; wij regelen de afstemming, de planning en de factuur.",
   },
   {
-    question: "Krijg ik één factuur voor de catering?",
-    answer: "Ja. Bureau Vlieland factureert alles centraal: u heeft één aanspreekpunt en ontvangt één overzichtelijke factuur, ook bij meerdere leveranciers.",
+    question: "Houden jullie rekening met allergieën en dieetwensen?",
+    answer: "Ja. U geeft dieetwensen en allergieën op in het aanvraagformulier; wij stemmen ze af met de keuken en bevestigen ze in het voorstel.",
+  },
+  {
+    question: "Krijg ik één factuur voor het groepsdiner?",
+    answer: "Ja. Bureau Vlieland factureert alles centraal: u heeft één aanspreekpunt en ontvangt één overzichtelijke factuur, ook als er meerdere eilandpartners bij betrokken zijn.",
   },
 ];
 
-const chefs: LandingSection = {
+const bolder: LandingSection = {
   kind: "split",
-  title: "High-end koken op locatie, op Vlieland uniek",
+  title: "De Bolder",
   paragraphs: [
-    "Chefs Robert Buurma en Roland Bakker staan samen met hun team aan het roer. Verse lokale producten, vakmanschap en een keuken die zich aanpast aan uw locatie, niet andersom.",
-    "Of het nu een walking dinner voor 80 gasten is of een chef's table voor 12: het niveau blijft hetzelfde. Ook grotere evenementen verzorgen wij volledig; vraag ons naar maatwerk.",
+    "Een zaal met podium en grote bar op kampeerterrein Stortemelk, aan de rand van de duinen. Ruim genoeg voor een diner met de hele groep, en daarna een avond met muziek of een eigen programma.",
+    "Het eten verzorgen onze vaste eilandpartners; wij stemmen menu, tijden en opstelling met u af en zorgen dat alles op de avond zelf klopt.",
   ],
   checklist: [
-    "Eigen chefs en compleet materiaal, ook op een buitenlocatie",
-    "Lunch, borrel en diner vanaf 20 personen",
-    "Van eenvoudige lunch tot geplate gangen",
+    "Zaal met podium en bar, ook voor een avondprogramma",
+    "Vanaf 20 personen, geschikt voor grote groepen",
+    "Eten en bediening via vaste eilandpartners",
   ],
-  image: { src: lexence2, alt: "Chef aan het plateren op locatie" },
+  image: { src: bolderImage, alt: "Opbouw van een groepsdiner in de Bolder op Vlieland" },
+  cta: { label: "Vraag een groepsdiner aan", to: "/catering-aanvragen" },
 };
 
-const kitchen: LandingSection = {
-  kind: "gallery",
-  title: "Uit onze keuken",
-  intro: "Amuses, een gedekte tafel aan zee en een dessert uit eigen keuken: zo ziet een avond met onze chefs eruit.",
-  images: [
-    { src: lexence3, alt: "Een rij amuses, klaar om uit te serveren" },
-    { src: lexence4, alt: "Gedekte dinertafel op Vlieland" },
-    { src: lexence5, alt: "Dessert uit eigen keuken" },
-  ],
-};
-
-const locations: LandingSection = {
-  kind: "gallery",
-  title: "Wij koken waar u wilt",
-  intro: "Wij werken samen met de mooiste locaties op het eiland. Of u kiest een eigen plek; wij regelen het.",
-  images: [
-    { src: lexenceVenueCrowd, alt: "Gasten in het proeflokaal van Brouwerij Fortuna", title: "Brouwerij Fortuna", text: "Proeflokaal en brouwerij, sfeervol en lokaal." },
-    { src: outdoorDiningImage, alt: "Buiten dineren aan het wad", title: "Kampeerterrein De Lange Paal", text: "Buitenlocatie aan het wad, ruim en ruig." },
-    { src: lexence6, alt: "Opbouw van een feesttent", title: "De Bolder", text: "Zaal met podium en grote bar op kampeerterrein Stortemelk." },
-  ],
-  aside: {
-    icon: Sparkles,
-    title: "Andere locatie?",
-    text: "Uw eigen verblijf, het strand of een plek die u nog niet kent: vertel ons wat u in gedachten heeft, wij regelen het.",
-    link: { label: "Start een maatwerkaanvraag", to: "/catering-aanvragen?type=maatwerk" },
-  },
-};
-
-const bbq: LandingSection = {
+const fortuna: LandingSection = {
   kind: "split",
-  title: "BBQ op locatie",
+  title: "Brouwerij Fortuna",
   paragraphs: [
-    "Een compleet verzorgde barbecue op uw verblijf of een buitenlocatie op Vlieland. Wij brengen alles, u steekt het vuur aan en geniet met uw groep.",
+    "Het proeflokaal van de eilandbrouwerij: sfeervol, lokaal en midden in het dorp. Een groepsdiner tussen de ketels, met bier van het eiland op tafel.",
+    "Ook hier komt het eten van onze vaste eilandpartners. Wij regelen de reservering, de afstemming met de keuken en de rekening.",
   ],
   checklist: [
-    "Ruim assortiment vlees, vegetarisch mogelijk",
-    "Salades, sauzen, brood en kruidenboter inbegrepen",
-    "Servies, afwas en schoonmaak van de barbecue geregeld",
-    "Vanaf 20 personen, op de plek die u kiest",
+    "Proeflokaal en brouwerij in Oost-Vlieland",
+    "Vanaf 20 personen",
+    "Eten en bediening via vaste eilandpartners",
   ],
-  image: { src: strandBbqImage, alt: "BBQ op het strand van Vlieland" },
+  image: { src: fortunaImage, alt: "Gasten in het proeflokaal van Brouwerij Fortuna" },
   imagePosition: "left",
-  cta: { label: "Vraag BBQ op locatie aan", to: "/catering-aanvragen?type=bbq" },
+  cta: { label: "Vraag een groepsdiner aan", to: "/catering-aanvragen" },
+};
+
+const buiten: LandingSection = {
+  kind: "split",
+  title: "Buiten, in overleg",
+  paragraphs: [
+    "Samen eten in de buitenlucht, met het eiland als decor. Of dat kan hangt af van het seizoen, de groepsgrootte en de plek; daarom bespreken wij een buitenlocatie altijd eerst met u.",
+    "Vertel ons in uw aanvraag wat u in gedachten heeft. Wij kijken met onze vaste eilandpartners wat mogelijk is en komen met een voorstel, inclusief een plan voor slecht weer.",
+  ],
+  checklist: [
+    "Afhankelijk van seizoen en plek, altijd in overleg",
+    "Vanaf 20 personen",
+    "Met een plan voor slecht weer",
+  ],
+  image: { src: outdoorDiningImage, alt: "Buiten eten met de groep op Vlieland" },
+  cta: { label: "Vraag een groepsdiner aan", to: "/catering-aanvragen" },
+};
+
+/** Sfeerbeeld van een groepsdiner op locatie (besluit Erwin, 9 december: de foto's geven een indruk van de kwaliteit). */
+const sfeer: LandingSection = {
+  kind: "gallery",
+  title: "Zo ziet een groepsdiner op locatie eruit",
+  intro: "Beelden van een diner dat wij met onze eilandpartners verzorgden voor een groep van ruim honderd gasten: op locatie bereid en aan tafel uitgeserveerd.",
+  images: [
+    { src: sfeerPlating, alt: "Gerechten worden op locatie opgemaakt" },
+    { src: sfeerAmuses, alt: "Een rij amuses, klaar om uit te serveren" },
+    { src: sfeerTafel, alt: "Gedekte dinertafel op Vlieland" },
+    { src: sfeerDessert, alt: "Dessert, uitgeserveerd aan tafel" },
+  ],
+};
+
+const lunchpakketten: LandingSection = {
+  kind: "prose",
+  title: "Lunchpakketten voor onderweg",
+  paragraphs: [
+    "Trekt uw groep een dag het eiland in? Dan regelen wij lunchpakketten voor onderweg, afgestemd op het aantal personen en de dieetwensen. U geeft het aan in uw aanvraag of in het programma; wij nemen het op in hetzelfde voorstel en op dezelfde factuur.",
+  ],
+  spacing: "compact",
 };
 
 const Catering = () => {
-  const { data: blocks = [] } = usePublishedBuildingBlocks();
-  const pizzaBorrel = blocks.find((b) => b.id === PIZZA_BORREL_BLOCK_ID);
   const next = sectionCounter();
-
-  const pizza: LandingSection | null = pizzaBorrel
-    ? {
-        kind: "split",
-        title: "Pizza en Borrel bij Café Boven",
-        paragraphs: [
-          "Rijkgevulde Italiaanse borrelplanken om te delen, daarna pizzapunten vers uit de oven die blijven komen. Ongedwongen, in het hart van Oost-Vlieland, en met stip het meest gekozen avondprogramma in onze voorbeeldprogramma's.",
-        ],
-        checklist: [
-          "Borrelplanken en pizza's om te delen",
-          `Vanaf ${pizzaBorrel.min_people ?? 10} personen`,
-          `${PRICE_IN_PROPOSAL}, inclusief btw`,
-          "Optioneel Italiaans dessert",
-        ],
-        image: { src: getBlockImage(pizzaBorrel), alt: "Pizza en Borrel bij Café Boven op Vlieland" },
-        cta: { label: "Aan programma toevoegen", to: `/programma-samenstellen?block=${pizzaBorrel.id}` },
-        secondary: { label: "Bekijk Pizza en Borrel", to: `/activiteit/${pizzaBorrel.slug ?? pizzaBorrel.id}` },
-      }
-    : null;
 
   const routes: RouteChooserRoute[] = [
     {
-      icon: ChefHat,
-      title: "Vraag catering aan",
-      text: "Lunch, borrel, BBQ op locatie of diner: kies het format en vertel ons datum, groepsgrootte en locatie. Een indicatieve prijs ziet u direct.",
+      icon: UtensilsCrossed,
+      title: "Vraag een groepsdiner aan",
+      text: "Kies de locatie en vertel ons datum, starttijd, aantal personen en dieetwensen. Wij komen met een voorstel op maat.",
       to: "/catering-aanvragen",
-      label: "Start uw cateringaanvraag",
+      label: "Start uw aanvraag",
       primary: true,
-    },
-    {
-      icon: Sparkles,
-      title: "Maatwerk of groot evenement",
-      text: "Iets anders in gedachten, meerdere dagen of meer dan 80 gasten? Beschrijf het, wij denken mee.",
-      to: "/catering-aanvragen?type=maatwerk",
-      label: "Start een maatwerkaanvraag",
     },
     {
       icon: MessageSquareHeart,
@@ -171,12 +143,11 @@ const Catering = () => {
   ];
 
   // Nummers in de volgorde waarin de secties op de pagina staan.
-  const chefsAt = next();
-  const kitchenAt = next();
-  const momentsAt = next();
-  const locationsAt = next();
-  const bbqAt = next();
-  const pizzaAt = pizza ? next() : null;
+  const bolderAt = next();
+  const fortunaAt = next();
+  const buitenAt = next();
+  const sfeerAt = next();
+  const lunchAt = next();
   const numbered = (section: LandingSection, at: { number: string; tone: SectionTone }) => (
     <BodySection section={section} tone={at.tone} eyebrow={EYEBROW} number={at.number} />
   );
@@ -184,18 +155,18 @@ const Catering = () => {
   return (
     <>
       <Helmet>
-        <title>Catering Vlieland – koken op locatie door eigen chefs | Bureau Vlieland</title>
+        <title>Groepsdiners op locatie voor grote groepen | Bureau Vlieland</title>
         <meta
           name="description"
-          content={`Catering op Vlieland door eigen chefs Robert Buurma en Roland Bakker. Lunch, borrel, BBQ op locatie en high-end diner: één aanvraag, één factuur. Voorstel ${RESPONSE_TIME.within}.`}
+          content={`Groepsdiner op Vlieland voor groepen vanaf 20 personen: in de Bolder, bij Brouwerij Fortuna of buiten in overleg, via vaste eilandpartners. Eén aanspreekpunt, één factuur. Voorstel ${RESPONSE_TIME.within}.`}
         />
         <meta
           name="keywords"
-          content="catering Vlieland, koken op locatie Vlieland, high-end diner Vlieland, lunch Vlieland, BBQ Vlieland, BBQ op locatie Vlieland, pizza en borrel Vlieland, borrel Vlieland, walking dinner Vlieland, zakelijke catering Vlieland, Zuiver Traiteur"
+          content="catering Vlieland, groepsdiner Vlieland, diner grote groep Vlieland, samen eten Vlieland, zakelijke catering Vlieland, lunchpakketten Vlieland, de Bolder Vlieland, Brouwerij Fortuna"
         />
         <link rel="canonical" href={URL} />
-        <meta property="og:title" content="Catering op Vlieland – koken op locatie door eigen chefs" />
-        <meta property="og:description" content="Lunch, borrel, BBQ op locatie of high-end diner. Door eigen chefs op uw locatie. Eén aanspreekpunt, één factuur." />
+        <meta property="og:title" content="Groepsdiners op locatie voor grote groepen | Bureau Vlieland" />
+        <meta property="og:description" content="Samen eten met de hele groep op Vlieland: in de Bolder, bij Brouwerij Fortuna of buiten in overleg. Via vaste eilandpartners, met één aanspreekpunt en één factuur." />
         {socialImageMeta("/og/catering.jpg")}
         <meta property="og:url" content={URL} />
         <meta property="og:type" content="website" />
@@ -203,7 +174,7 @@ const Catering = () => {
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Service",
-          name: "Catering op Vlieland",
+          name: "Groepsdiners op locatie op Vlieland",
           serviceType: "Catering",
           provider: {
             "@type": "Organization",
@@ -215,11 +186,11 @@ const Catering = () => {
           areaServed: { "@type": "Place", name: "Vlieland" },
           url: URL,
           description:
-            "Koken op locatie door eigen chefs op Vlieland: lunch, borrel, BBQ op locatie en high-end diner. Eén aanspreekpunt, één factuur.",
+            "Groepsdiners op locatie voor groepen vanaf 20 personen op Vlieland: in de Bolder, bij Brouwerij Fortuna of buiten in overleg, via vaste eilandpartners. Eén aanspreekpunt, één factuur.",
           hasOfferCatalog: {
             "@type": "OfferCatalog",
-            name: "Catering-arrangementen",
-            itemListElement: moments.map((m) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: m.label } })),
+            name: "Groepsdiners en lunchpakketten",
+            itemListElement: DINING_LOCATIONS.map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
           },
         })}</script>
       </Helmet>
@@ -229,34 +200,34 @@ const Catering = () => {
 
       <main id="main-content">
         <PageHero
-          image={lexence1}
-          alt="Chefs aan het plateren in onze keuken op Vlieland"
+          image={heroImage}
+          alt="Vlieland, het eiland waar uw groep samen eet"
           eyebrow={EYEBROW}
-          title="Koken op locatie, op Vlieland"
-          intro="Met een professionele horecakeuken op het eiland, eigen chefs en compleet materiaal koken wij van lunch tot high-end diner, op vrijwel elke locatie. De enige partij op Vlieland die dit op dit niveau levert."
+          title="Groepsdiners op locatie voor grote groepen"
+          intro="Samen eten met de hele groep, op een plek die bij uw programma past: in de Bolder, bij Brouwerij Fortuna of buiten in overleg. Het eten komt van onze vaste eilandpartners; wij regelen de afstemming, de planning en de factuur."
           cta={{ label: "Start uw aanvraag", to: "#aanvraag" }}
-          secondary={{ label: "Bekijk de mogelijkheden", to: "#momenten" }}
+          secondary={{ label: "Bekijk de locaties", to: "#locaties" }}
         />
 
-        <Section>
+        <Section id="locaties" className="scroll-mt-24">
           <Container size="wide">
             <div className="grid gap-10 lg:grid-cols-3">
               <div className="lg:col-span-2">
-                <SectionHeader title="Eén keuken op het eiland" />
+                <SectionHeader title="Eén avond, één aanspreekpunt" />
                 <Paragraphs
                   className="mt-6 max-w-3xl"
                   items={[
-                    "Bureau Vlieland en Zuiver Traiteur vormen samen één keuken op het eiland. Onze chefs koken op uw locatie: van een eenvoudige lunch tot geplate gangen die niet onderdoen voor een sterrenrestaurant.",
-                    "U kiest het moment en de plek, wij regelen de rest: inkoop, bereiding, bediening en de afwas. Alles op één factuur, ook als er meerdere leveranciers bij betrokken zijn.",
+                    "Een groepsdiner op Vlieland regelen wij als onafhankelijke eilandregisseur: wij kiezen met u de locatie, stemmen het menu en de dieetwensen af met onze vaste eilandpartners en bewaken de planning op de avond zelf.",
+                    "U kiest de datum, de locatie en het aantal personen; wij regelen de rest. Alles komt op één factuur, ook als er meerdere eilandpartners bij betrokken zijn.",
                   ]}
                 />
               </div>
               <FactList
                 className="self-start"
                 items={[
-                  { icon: ChefHat, label: "Keuken", value: "Professionele horecakeuken op het eiland, eigen chefs en materiaal" },
-                  { icon: Users, label: "Groepsgrootte", value: "Lunch, borrel en diner vanaf 20 personen" },
-                  { icon: MapPin, label: "Locatie", value: "Uw verblijf, een buitenlocatie, het strand of een van onze partnerlocaties" },
+                  { icon: Users, label: "Groepsgrootte", value: "Groepsdiners vanaf 20 personen" },
+                  { icon: MapPin, label: "Locatie", value: "De Bolder, Brouwerij Fortuna of buiten in overleg" },
+                  { icon: Receipt, label: "Factuur", value: "Eén factuur, ook bij meerdere eilandpartners" },
                   { icon: Clock, label: "Aanvragen", value: "Minimaal 7 dagen vóór de gewenste datum" },
                   { icon: FileText, label: "Voorstel", value: `Vrijblijvend, ${RESPONSE_TIME.within}` },
                 ]}
@@ -265,40 +236,11 @@ const Catering = () => {
           </Container>
         </Section>
 
-        {numbered(chefs, chefsAt)}
-        {numbered(kitchen, kitchenAt)}
-
-        <Section id="momenten" tone={momentsAt.tone} className="scroll-mt-24">
-          <Container size="wide">
-            <SectionHeader
-              eyebrow={EYEBROW}
-              number={momentsAt.number}
-              title="Vier formats, één keuken"
-              intro={`Kies een format om direct aan te vragen. Vrijblijvend voorstel op maat ${RESPONSE_TIME.within}.`}
-              align="center"
-            />
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {moments.map((m) => (
-                <MediaCard
-                  key={m.key}
-                  image={m.image}
-                  alt={m.label}
-                  title={m.label}
-                  text={m.desc}
-                  to={`/catering-aanvragen?type=${m.key}`}
-                  linkLabel="Start aanvraag"
-                />
-              ))}
-            </div>
-            <p className="mt-8 text-center text-sm text-muted-foreground">
-              {renderRichText("Iets anders? [Start een maatwerkaanvraag](/catering-aanvragen?type=maatwerk).")}
-            </p>
-          </Container>
-        </Section>
-
-        {numbered(locations, locationsAt)}
-        {numbered(bbq, bbqAt)}
-        {pizza && pizzaAt && numbered(pizza, pizzaAt)}
+        {numbered(bolder, bolderAt)}
+        {numbered(fortuna, fortunaAt)}
+        {numbered(buiten, buitenAt)}
+        {numbered(sfeer, sfeerAt)}
+        {numbered(lunchpakketten, lunchAt)}
 
         <RouteChooser
           id="aanvraag"

@@ -92,7 +92,7 @@ export const wadlopenVlieland: ActivityLandingContent = {
       kind: "prose",
       title: "Met uw groep, met onze gidsen",
       paragraphs: [
-        "Voor bedrijfsuitjes, teamdagen en familieweekenden reserveren wij een eigen gids, zodat uw groep niet aansluit bij losse bezoekers. Omdat de starttijd het getij volgt, bouwen wij de rest van de dag daaromheen: overtocht, fietsen, lunch en bijvoorbeeld een zeehondentocht. Bekijk de [voorbeeldprogramma's](/voorbeeldprogrammas) waarin de wadexcursie al is ingepland.",
+        "Voor groepen van 20 tot 150, bij een bedrijfsuitje, personeelsuitje of familieweekend, reserveren wij een eigen gids, zodat uw groep niet aansluit bij losse bezoekers. Omdat de starttijd het getij volgt, bouwen wij de rest van de dag daaromheen: overtocht, fietsen, lunchpakketten voor onderweg en bijvoorbeeld een [zeehondentocht](/zeehondentochten-vlieland). Bekijk de [voorbeeldprogramma's](/voorbeeldprogrammas) waarin de wadexcursie al is ingepland. Kleinere groepen boeken de excursie direct online op deze pagina; wie meer wil laten regelen, brengen wij onder bij een van onze vaste eilandpartners.",
         "Wij werken samen met lokale gidsen die het eiland en het wad door en door kennen, en wij zijn Werelderfgoed-ambassadeur. U gaat dus op pad met mensen die het gebied echt kennen: veilig, en met verhalen die u nergens anders hoort.",
       ],
       closing: "Eén aanvraag, één aanspreekpunt, één factuur.",

@@ -36,6 +36,7 @@ personeelsuitje-vlieland         beach-event.jpg
 teamuitje-vlieland               cycling-group.jpg
 wadlopen-vlieland                wadexcursie-vlieland-wad-schelpen.webp
 zakelijk-evenement-vlieland      event-outdoor.jpg
+trouwen-op-vlieland              event-outdoor.jpg
 zeehondentochten-vlieland        zeehondentocht-vlieland-zandbank.jpg
 onze-werkwijze                   districon-vlieland-22.jpg
 voor-wie                         speedboat-group.jpg

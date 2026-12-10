@@ -16,17 +16,15 @@ interface Activity {
   image_url: string | null;
 }
 
-const FALLBACK: Activity[] = [
-  { id: "zeehondentocht", slug: "zeehondentocht", name: "Zeehondentocht", short_description: "Spot zeehonden in hun natuurlijke habitat", category: "excursies", image_url: null },
-  { id: "vliehors-expres", slug: "vliehors-expres", name: "Vliehors Expres", short_description: "Ontdek de Sahara van het Noorden", category: "excursies", image_url: null },
-  { id: "voc-blokarten", slug: "voc-blokarten", name: "Blokarten", short_description: "Racen over het strand met windkracht", category: "outdoor", image_url: null },
-  { id: "surfen", slug: "surfen", name: "Surfles", short_description: "Surfles voor beginners en gevorderden", category: "outdoor", image_url: null },
-  { id: "vliegeren", slug: "vliegeren", name: "Powerkiten", short_description: "Spectaculair vliegeren op het strand", category: "outdoor", image_url: null },
-  { id: "vuurtoren", slug: "vuurtoren", name: "Vuurtorenbezoek", short_description: "Adembenemend uitzicht", category: "excursies", image_url: null },
-];
-
+/**
+ * Activiteiten op de homepage: alleen gepubliceerde bouwstenen uit de database,
+ * zonder vaste terugvallijst (plan website 2027, fase 2). Zolang de query loopt
+ * of niets oplevert, toont het mozaïek geen tegels; de kop en de knop naar de
+ * catalogus blijven staan.
+ */
 export const ActivitiesShowcase = ({ number }: { number: string }) => {
-  const [activities, setActivities] = useState<Activity[]>(FALLBACK);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -37,7 +35,8 @@ export const ActivitiesShowcase = ({ number }: { number: string }) => {
         .in("category", ["outdoor", "excursies", "entertainment"])
         .order("sort_order")
         .limit(8);
-      if (data && data.length > 0) setActivities(data as Activity[]);
+      if (data) setActivities(data as Activity[]);
+      setLoaded(true);
     })();
   }, []);
 
@@ -50,10 +49,10 @@ export const ActivitiesShowcase = ({ number }: { number: string }) => {
           size="xl"
           title={
             <>
-              Honderden mogelijkheden, <span className="italic text-primary">één eiland.</span>
+              Activiteiten van <span className="italic text-primary">onze eilandpartners.</span>
             </>
           }
-          intro="Van een wadexcursie bij zonsopgang tot powerkiten op het strand. Iedere activiteit is zorgvuldig geselecteerd in samenwerking met onze lokale partners."
+          intro="Iedere activiteit in uw programma komt van een vaste eilandpartner. Wij kennen ze allemaal en kiezen per groep wat past bij de grootte, het seizoen en het weer."
         />
 
         {/* Asymmetrisch mozaïek */}
@@ -122,6 +121,12 @@ export const ActivitiesShowcase = ({ number }: { number: string }) => {
             );
           })}
         </div>
+
+        {loaded && activities.length === 0 && (
+          <p className="mt-12 text-center text-muted-foreground">
+            Op dit moment staan er geen activiteiten online. Bekijk de catalogus of vraag ons naar de mogelijkheden.
+          </p>
+        )}
 
         <div className="mt-12 text-center">
           <Button asChild size="lg" variant="outline">

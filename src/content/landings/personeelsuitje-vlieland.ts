@@ -2,7 +2,7 @@ import { BedDouble, Bus, CalendarCheck, PartyPopper, Ship, Users, Utensils } fro
 import heroImage from "@/assets/beach-event.jpg";
 import cyclingTeamImage from "@/assets/cycling-team.jpg";
 import arrivalImage from "@/assets/vandermost-254.jpg";
-import bbqImage from "@/assets/strand-bbq.jpg";
+import dinnerImage from "@/assets/strand-bbq.jpg";
 import bonfireImage from "@/assets/beach-bonfire.jpg";
 import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
@@ -14,14 +14,14 @@ import type { LandingContent } from "./types";
  * avond; de kleinere zakelijke varianten staan op de bedrijfsuitjepagina.
  */
 const description =
-  "Een personeelsuitje op Vlieland voor de hele organisatie, van 20 tot 150 collega's: overtocht, activiteiten naar keuze, eten op het strand en een avond in het dorp, geregeld vanaf het eiland.";
+  "Een personeelsuitje op Vlieland voor de hele organisatie, van 20 tot 150 collega's, voor een dag of een weekend met overnachting: overtocht, activiteiten naar keuze via onze eilandpartners, een groepsdiner op locatie en een avond in het dorp, geregeld vanaf het eiland.";
 
 export const personeelsuitjeVlieland: LandingContent = {
   slug: "personeelsuitje-vlieland",
   path: "/personeelsuitje-vlieland",
   breadcrumb: "Personeelsuitje Vlieland",
   parent: { label: "Bedrijfsuitje Vlieland", to: "/bedrijfsuitje-vlieland" },
-  seo: { title: "Personeelsuitje op Vlieland | Hele organisatie, tot 150 collega's", description, image: "/og/personeelsuitje-vlieland.jpg" },
+  seo: { title: "Personeelsuitje op Vlieland | Hele organisatie, 20 tot 150 collega's", description, image: "/og/personeelsuitje-vlieland.jpg" },
   service: { name: "Personeelsuitje op Vlieland", description },
   hero: {
     image: heroImage,
@@ -29,13 +29,13 @@ export const personeelsuitjeVlieland: LandingContent = {
     eyebrow: "Personeelsuitje",
     title: "Personeelsuitje op Vlieland",
     intro:
-      "Eén dag of een weekend met alle collega's op een eiland zonder auto's: activiteiten naar keuze, samen eten op het strand en 's avonds het dorp in. Wij regelen het vanaf Vlieland.",
+      "Eén dag of een weekend met overnachting voor alle collega's, van 20 tot 150, op een eiland zonder auto's: activiteiten naar keuze via onze eilandpartners, een groepsdiner op locatie en 's avonds het dorp in. Wij regelen het vanaf Vlieland.",
   },
   intro: {
     title: "De hele organisatie mee, zonder gedoe",
     paragraphs: [
-      "Een personeelsuitje moet voor iedereen leuk zijn: voor de collega die het liefst het wad op gaat, voor wie liever fietst of op het strand blijft, en voor de organisator die niet de hele dag met een lijst wil rondlopen. Op Vlieland lukt dat, omdat alles dichtbij ligt en er niets hoeft te worden gereden.",
-      "Bureau Vlieland werkt vanaf het eiland. Wij plannen de overtocht vanuit Harlingen, verdelen de groep over activiteiten naar keuze, regelen lunch, borrel en diner en zijn er op de dag zelf bij. U krijgt één aanspreekpunt en één factuur. Wilt u blijven slapen? Dan wordt het een [meerdaags programma met overnachting](/meerdaags-bedrijfsuitje-vlieland).",
+      "Een personeelsuitje moet voor iedereen leuk zijn: voor de collega die het liefst de hele dag actief buiten is, voor wie liever fietst of op het strand blijft, en voor de organisator die niet de hele dag met een lijst wil rondlopen. Op Vlieland lukt dat, omdat alles dichtbij ligt en er niets hoeft te worden gereden.",
+      "Bureau Vlieland werkt vanaf het eiland. Wij plannen de overtocht vanuit Harlingen, verdelen de groep over activiteiten naar keuze uit het aanbod van onze eilandpartners, regelen lunchpakketten voor onderweg, de borrel en een groepsdiner op locatie en zijn er op de dag zelf bij. U krijgt één aanspreekpunt en één factuur. Wilt u blijven slapen? Dan wordt het een [meerdaags programma met overnachting](/meerdaags-bedrijfsuitje-vlieland).",
     ],
   },
   facts: ISLAND_FACTS,
@@ -46,13 +46,13 @@ export const personeelsuitjeVlieland: LandingContent = {
       columns: 3,
       items: [
         { icon: Ship, title: "Overtocht vanuit Harlingen", text: "Samen op de boot, 90 minuten varen. Wij stemmen de afvaart af op uw programma." },
-        { icon: Users, title: "Activiteiten naar keuze", text: "Collega's kiezen zelf: zeehondentocht, wadexcursie, blokarten, een fietstocht of gewoon het strand." },
-        { icon: Utensils, title: "Samen eten", text: "Lunch onderweg, borrel op het strand en een diner of barbecue op één plek voor de hele groep." },
+        { icon: Users, title: "Activiteiten naar keuze", text: "Collega's kiezen zelf uit het aanbod van onze eilandpartners: actief op het strand of het wad, een tocht over het water, een fietstocht of gewoon het strand." },
+        { icon: Utensils, title: "Samen eten", text: "Lunchpakketten voor onderweg, een borrel en een groepsdiner op locatie voor de hele groep: in de Bolder, bij Brouwerij Fortuna of buiten in overleg." },
         { icon: Bus, title: "Vervoer op het eiland", text: "Fietsen, te voet of met groepsvervoer; niemand hoeft te rijden." },
         { icon: PartyPopper, title: "Avondprogramma", text: "Een feestavond in het dorp of een vuur op het strand als afsluiting." },
         { icon: CalendarCheck, title: "Eén planning", text: "Wij bewaken de tijden van boot, activiteiten en catering, ook op de dag zelf." },
       ],
-      closing: "Van 20 tot 150 collega's. Grotere groepen? Overleg met ons.",
+      closing: "Van 20 tot 150 collega's. Een kleiner team brengen wij onder bij een van onze vaste eilandpartners.",
     },
     {
       kind: "split",
@@ -80,10 +80,10 @@ export const personeelsuitjeVlieland: LandingContent = {
           text: "De fietsen staan klaar bij de boot; de eerste uitleg krijgt u van iemand die het eiland kent.",
         },
         {
-          src: bbqImage,
-          alt: "Barbecue op het strand van Vlieland voor een groep",
-          title: "Eten op het strand",
-          text: "Barbecue of buffet op het strand, voor kleine en grote groepen.",
+          src: dinnerImage,
+          alt: "Groep eet samen buiten op het strand van Vlieland",
+          title: "Groepsdiner op locatie",
+          text: "Samen aan tafel in de Bolder, bij Brouwerij Fortuna of buiten in overleg, via onze vaste eilandpartners.",
         },
         {
           src: bonfireImage,
@@ -103,7 +103,7 @@ export const personeelsuitjeVlieland: LandingContent = {
       kind: "prose",
       title: "Waarom via Bureau Vlieland?",
       paragraphs: [
-        "Wij zitten op het eiland en werken al jaren met dezelfde schippers, gidsen, koks en hoteliers. Daardoor weten wij wat op een dag past, hoeveel tijd de overtocht en het fietsen echt kosten en waar een groep van honderd mensen tegelijk kan eten. U hoeft niet met tien aanbieders te bellen: u legt uw wensen bij ons neer en krijgt binnen vijf werkdagen een voorstel.",
+        "Wij zitten op het eiland en werken al jaren met dezelfde eilandpartners: schippers, gidsen, horeca en hoteliers. Daardoor weten wij wat op een dag past, hoeveel tijd de overtocht en het fietsen echt kosten en waar een groep van honderd mensen tegelijk kan eten. U hoeft niet met tien aanbieders te bellen: u legt uw wensen bij ons neer en krijgt binnen vijf werkdagen een voorstel.",
       ],
       closing: "Geen standaardpakket, wel een programma dat op uw groep is gebouwd.",
     },
@@ -127,7 +127,7 @@ export const personeelsuitjeVlieland: LandingContent = {
     {
       question: "Hoe groot kan de groep zijn?",
       answer:
-        "Van 20 tot 150 collega's is gebruikelijk. Vanaf ongeveer 50 personen verdelen wij de groep over meerdere activiteiten en afvaarten; bij meer dan 150 overleggen wij eerst over boot, logies en eetlocaties.",
+        "Van 20 tot 150 collega's. Vanaf ongeveer 50 personen verdelen wij de groep over meerdere activiteiten en afvaarten. Komt u met een kleiner team? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners.",
     },
     {
       question: "Hoe werkt de overtocht met een grote groep?",
@@ -137,7 +137,7 @@ export const personeelsuitjeVlieland: LandingContent = {
     {
       question: "Kunnen collega's kiezen uit verschillende activiteiten?",
       answer:
-        "Ja. Een keuzeprogramma is bij personeelsuitjes de regel: twee tot vier activiteiten naast elkaar, van zeehondentocht en wadexcursie tot blokarten, een fietstocht of een strandwandeling. Iedereen komt samen bij lunch, borrel en diner.",
+        "Ja. Een keuzeprogramma is bij personeelsuitjes de regel: twee tot vier activiteiten naast elkaar uit het aanbod van onze eilandpartners, van een tocht over het water tot een actieve ochtend op het strand, een fietstocht of een strandwandeling. Het actuele aanbod staat bij de [bouwstenen](/bouwstenen). Iedereen komt samen bij lunch, borrel en diner.",
     },
     {
       question: "Kunnen wij blijven slapen?",
@@ -147,7 +147,7 @@ export const personeelsuitjeVlieland: LandingContent = {
     {
       question: "Is een feestavond mogelijk?",
       answer:
-        "Ja. Een feestavond in het dorp, een vuur op het strand of een diner met muziek sluiten de dag af. Wij regelen locatie, catering en de terugweg naar het logies.",
+        "Ja. Een feestavond in het dorp, een vuur op het strand of een diner met muziek sluiten de dag af. Wij regelen de locatie, het groepsdiner via onze vaste eilandpartners en de terugweg naar het logies.",
     },
     {
       question: "Wanneer moeten wij boeken?",

@@ -26,7 +26,7 @@ interface Step {
 const STEPS: Step[] = [
   {
     title: "U vertelt wat u zoekt",
-    text: "Groepsgrootte, periode en wat u nodig heeft: activiteiten, eten en drinken, overnachting, boot en fietsen. Twee minuten werk, vrijblijvend.",
+    text: "Eerst uw groepsgrootte en of u blijft overnachten, dan de periode en wat u nodig heeft: activiteiten, eten en drinken, boot en fietsen. Twee minuten werk, vrijblijvend.",
   },
   {
     title: "Wij stellen het samen",
@@ -45,7 +45,7 @@ export const HowItWorks = ({ number }: { number: string }) => (
         eyebrow="Zo werkt het"
         number={number}
         title="Drie stappen naar uw programma"
-        intro="U hoeft niets zelf uit te zoeken. Vertel ons wat u zoekt, wij doen de rest."
+        intro="U hoeft niets zelf uit te zoeken. Vertel ons wat u zoekt, wij doen de rest. Wij maken programma's voor groepen van 20 tot 150 personen, voor een dag of meerdere dagen; kleinere groepen brengen wij onder bij een van onze vaste eilandpartners."
       />
       <ol className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {STEPS.map((step, idx) => (

@@ -7,7 +7,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Een groepsweekend op Vlieland, op maat samengesteld voor vriendengroepen, sportclubs en verenigingen: activiteiten, logies, catering en overtocht in één aanvraag.";
+  "Een groepsweekend op Vlieland voor 20 tot 150 personen met overnachting, op maat samengesteld voor vriendengroepen, sportclubs en verenigingen: activiteiten via onze eilandpartners, logies, groepsdiner en overtocht in één aanvraag.";
 
 export const groepsweekendVlieland: LandingContent = {
   slug: "groepsweekend-vlieland",
@@ -21,13 +21,13 @@ export const groepsweekendVlieland: LandingContent = {
     alt: "Groep vrienden op Vlieland",
     eyebrow: "Groepsweekend",
     title: "Groepsweekend op Vlieland",
-    intro: "Van vriendenweekend tot verenigingsuitje: wij maken er een onvergetelijke ervaring van.",
+    intro: "Van vriendenweekend tot verenigingsuitje, voor groepen van 20 tot 150 personen met overnachting: wij maken er een onvergetelijke ervaring van.",
   },
   intro: {
     title: "Samen ontsnappen aan de drukte",
     paragraphs: [
       "Een groepsweekend op Vlieland is de perfecte manier om samen te ontsnappen aan de drukte van alledag. Of u nu met een vriendengroep komt, een sportclub of een vereniging: wij zorgen voor een programma dat past bij uw wensen en budget.",
-      "Wij zijn uitsluitend op Vlieland actief en werken al jaren met dezelfde vaste gidsen, koks en hoteliers. Geen wisselende onderaannemers, maar mensen die wij persoonlijk kennen.",
+      "Wij zijn uitsluitend op Vlieland actief en werken al jaren met dezelfde vaste eilandpartners. Geen wisselende onderaannemers, maar mensen die wij persoonlijk kennen. Komt u met een kleinere groep of voor één dag? Dan brengen wij uw aanvraag onder bij een van hen.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -47,9 +47,9 @@ export const groepsweekendVlieland: LandingContent = {
       title: "Wat wij verzorgen",
       intro: "Van activiteiten tot overnachting: wij regelen alles voor uw groepsweekend.",
       images: [
-        { src: beachActivityImage, alt: "Strandactiviteit op Vlieland", title: "Activiteiten", text: "Van beachvolleybal tot eilandspellen, fietstochten tot escape rooms." },
+        { src: beachActivityImage, alt: "Strandactiviteit op Vlieland", title: "Activiteiten", text: "Een actieve ochtend op het strand of het wad, een fietstocht of een tocht over het water, uit het aanbod van onze eilandpartners." },
         { src: cyclingGroupImage, alt: "Groep fietst over Vlieland", title: "Vervoer en fietsen", text: "Fietsverhuur, groepsvervoer en logistieke ondersteuning op het eiland." },
-        { src: outdoorDrinksImage, alt: "Borrel buiten op Vlieland", title: "Catering en horeca", text: "BBQ op locatie, diner in een restaurant of borrel bij zonsondergang." },
+        { src: outdoorDrinksImage, alt: "Borrel buiten op Vlieland", title: "Samen eten", text: "Groepsdiner op locatie, lunchpakketten voor onderweg of een borrel bij zonsondergang." },
       ],
       aside: {
         icon: BedDouble,
@@ -73,12 +73,12 @@ export const groepsweekendVlieland: LandingContent = {
     {
       question: "Voor hoeveel personen kan Bureau Vlieland een groepsweekend organiseren?",
       answer:
-        "Van groepen vanaf 20 personen tot groepen van 80 en meer. Voor grotere groepen combineren wij meerdere logies of werken wij met een groepsaccommodatie of hotelovername.",
+        "Van 20 tot 150 personen. Voor grotere groepen combineren wij meerdere logies of werken wij met een groepsaccommodatie. Kleinere groepen brengen wij onder bij een van onze vaste eilandpartners.",
     },
     {
       question: "Wat kost een groepsweekend op Vlieland?",
       answer:
-        "Een groepsweekend start vanaf ongeveer € 195 per persoon voor twee nachten inclusief basisprogramma, exclusief overtocht. De prijs varieert met logiestype, activiteiten en catering.",
+        "Een groepsweekend start vanaf ongeveer € 195 per persoon voor twee nachten inclusief basisprogramma, exclusief overtocht. De prijs varieert met logiestype, activiteiten en groepsdiner.",
     },
     {
       question: "Welke logies zijn geschikt voor een grotere groep op Vlieland?",

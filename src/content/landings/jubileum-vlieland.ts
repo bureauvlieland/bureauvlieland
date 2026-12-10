@@ -6,7 +6,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Een jubileum vieren op Vlieland: verjaardag, pensioen of huwelijksjubileum. Bureau Vlieland regelt locatie, catering, logies voor uw gasten en het programma.";
+  "Een jubileum vieren op Vlieland met 20 tot 150 gasten: verjaardag, pensioen of huwelijksjubileum, voor een dag of een weekend met overnachting. Bureau Vlieland regelt locatie, groepsdiner, logies voor uw gasten en het programma.";
 
 export const jubileumVlieland: LandingContent = {
   slug: "jubileum-vlieland",
@@ -20,13 +20,13 @@ export const jubileumVlieland: LandingContent = {
     alt: "Feestelijk diner buiten op Vlieland",
     eyebrow: "Jubileum",
     title: "Jubileum vieren op Vlieland",
-    intro: "Maak van uw verjaardag, pensioen of huwelijksjubileum een onvergetelijke viering.",
+    intro: "Maak van uw verjaardag, pensioen of huwelijksjubileum een onvergetelijke viering, met 20 tot 150 gasten, voor een dag of een heel weekend met overnachting.",
   },
   intro: {
     title: "Een mijlpaal verdient een eiland",
     paragraphs: [
-      "Een jubileum verdient een bijzondere viering. Vlieland biedt de perfecte setting: rust, ruimte en een unieke sfeer. Of u nu een intiem diner voor 20 personen organiseert of een groot feest voor 100 gasten, wij helpen u met de juiste invulling.",
-      "Een feest organiseren op een eiland vraagt om goede planning. Wij kennen Vlieland als geen ander en zorgen ervoor dat alles op rolletjes loopt.",
+      "Een jubileum verdient een bijzondere viering. Vlieland biedt de perfecte setting: rust, ruimte en een unieke sfeer. Of u nu een diner voor 20 gasten organiseert of een feest voor 150, met of zonder overnachting, wij helpen u met de juiste invulling.",
+      "Een feest organiseren op een eiland vraagt om goede planning. Wij kennen Vlieland door en door en zorgen ervoor dat alles op rolletjes loopt. Een kleiner gezelschap brengen wij onder bij een van onze vaste eilandpartners.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -47,8 +47,8 @@ export const jubileumVlieland: LandingContent = {
       title: "Wij verzorgen de details",
       intro: "Van het diner tot de aankleding en de overnachting van uw gasten: één aanspreekpunt, één factuur.",
       images: [
-        { src: buffetImage, alt: "Buffet voor een groep met de vuurtoren op de achtergrond", title: "Catering en diner", text: "Van walking dinner tot meergangenmenu, BBQ op locatie of borrel met hapjes." },
-        { src: outdoorDrinksImage, alt: "Borrel buiten op Vlieland", title: "Activiteiten", text: "Een eilandtour, zeehondentocht of creatieve workshop voor uw gasten." },
+        { src: buffetImage, alt: "Buffet voor een groep met de vuurtoren op de achtergrond", title: "Groepsdiner op locatie", text: "In de Bolder, bij Brouwerij Fortuna of buiten in overleg, via onze vaste eilandpartners; een borrel met hapjes vooraf." },
+        { src: outdoorDrinksImage, alt: "Borrel buiten op Vlieland", title: "Activiteiten", text: "Activiteiten voor uw gasten via onze eilandpartners, afgestemd op alle leeftijden." },
       ],
       aside: {
         icon: Tent,
@@ -76,17 +76,17 @@ export const jubileumVlieland: LandingContent = {
     {
       question: "Voor hoeveel gasten kan Bureau Vlieland een jubileum organiseren?",
       answer:
-        "Van intieme diners voor 10 personen tot feesten voor 150 gasten en meer. Voor grote gezelschappen werken wij met meerdere logies en regelen wij de groepslogistiek volledig voor u.",
+        "Van 20 tot 150 gasten. Voor grote gezelschappen werken wij met meerdere logies en regelen wij de groepslogistiek volledig voor u. Een kleiner gezelschap brengen wij onder bij een van onze vaste eilandpartners.",
     },
     {
       question: "Wat kost een jubileumfeest op Vlieland?",
       answer:
-        "Een eendaags jubileumdiner met locatie en catering start vanaf ongeveer € 125 per persoon. Een jubileumweekend met overnachting en aanvullend programma ligt vanaf € 295 per persoon.",
+        "Een eendaags jubileumdiner met locatie en groepsdiner start vanaf ongeveer € 125 per persoon. Een jubileumweekend met overnachting en aanvullend programma ligt vanaf € 295 per persoon.",
     },
     {
       question: "Regelt Bureau Vlieland ook catering en overnachtingen voor de gasten?",
       answer:
-        "Ja. Bureau Vlieland verzorgt alles: locatie, catering, overnachtingen voor uw gasten, eventuele activiteiten en de overtocht. Eén aanspreekpunt, één factuur.",
+        "Ja. Bureau Vlieland verzorgt alles: locatie, groepsdiner via onze vaste eilandpartners, overnachtingen voor uw gasten, eventuele activiteiten en de overtocht. Eén aanspreekpunt, één factuur.",
     },
   ],
   also: [

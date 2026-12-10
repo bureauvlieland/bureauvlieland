@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Phone } from "lucide-react";
 import { Container, Section, SectionHeader } from "@/components/system";
 
 export const FinalCTA = ({ number }: { number: string }) => {
@@ -32,7 +32,7 @@ export const FinalCTA = ({ number }: { number: string }) => {
                   Uw volgende eilanddag <span className="italic text-primary">begint nu.</span>
                 </>
               }
-              intro="Twee minuten om uw wensen door te geven. Binnen vijf werkdagen een vrijblijvend voorstel, met prijzen per onderdeel."
+              intro="Twee minuten om uw wensen door te geven. Binnen vijf werkdagen een vrijblijvend voorstel, met prijzen per onderdeel. Liever even overleggen? Bel ons."
             />
 
             <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -42,19 +42,17 @@ export const FinalCTA = ({ number }: { number: string }) => {
                   <ArrowUpRight aria-hidden="true" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="xl"
-                variant="ghost"
-                className="text-foreground"
-              >
-                <a href="tel:0562700208">Liever bellen? 0562 700 208</a>
+              <Button asChild size="xl" variant="outline">
+                <a href="tel:0562700208">
+                  <Phone aria-hidden="true" />
+                  Bel 0562 700 208
+                </a>
               </Button>
             </div>
 
             <div className="mt-16 flex flex-wrap justify-center gap-x-10 gap-y-4 border-t border-border pt-10 text-eyebrow font-medium uppercase text-muted-foreground">
               <span>· Maatwerk</span>
-              <span>· Lokale specialist</span>
+              <span>· Onafhankelijke eilandregisseur</span>
               <span>· Eén factuur</span>
               <span>· Vrijblijvende offerte</span>
             </div>

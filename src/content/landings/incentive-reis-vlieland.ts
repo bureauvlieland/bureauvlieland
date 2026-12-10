@@ -7,7 +7,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Een incentive op Vlieland: een beloningsreis van twee of drie dagen op het Waddeneiland, met logies, diner op het strand en tochten over het wad. Van boot tot borrel geregeld vanaf het eiland.";
+  "Een incentive op Vlieland voor groepen van 20 tot 150 personen: een beloningsreis van twee of drie dagen met overnachting op het Waddeneiland, met logies, groepsdiner op locatie en activiteiten via onze eilandpartners. Van boot tot borrel geregeld vanaf het eiland.";
 
 export const incentiveReisVlieland: LandingContent = {
   slug: "incentive-reis-vlieland",
@@ -21,13 +21,13 @@ export const incentiveReisVlieland: LandingContent = {
     alt: "Exclusieve incentive reis op Vlieland",
     eyebrow: "Incentive",
     title: "Incentive op Vlieland",
-    intro: "Een reis als beloning voor wie het verschil maakt. Exclusief, overzichtelijk en volledig verzorgd.",
+    intro: "Een reis als beloning voor wie het verschil maakt, voor groepen van 20 tot 150 personen, meestal meerdaags met overnachting. Exclusief, overzichtelijk en volledig verzorgd.",
   },
   intro: {
     title: "Een beloning die een herinnering wordt",
     paragraphs: [
       "Het eilandgevoel maakt de ervaring uniek. Alles draait om samenzijn, beleving en kwaliteit. Een incentive reis naar Vlieland is meer dan een beloning: het is een herinnering die blijft.",
-      "Wij zijn uitsluitend op Vlieland actief en kennen de meest bijzondere plekken en aanbieders van het eiland persoonlijk. Dat merkt u terug in de kwaliteit van het programma.",
+      "Wij zijn uitsluitend op Vlieland actief en kennen de meest bijzondere plekken en aanbieders van het eiland persoonlijk. Dat merkt u terug in de kwaliteit van het programma. Komt u met een kleiner gezelschap? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -47,8 +47,8 @@ export const incentiveReisVlieland: LandingContent = {
       title: "Exclusief programma op maat",
       intro: "Of het nu gaat om een beloning voor topperformers of een motiverend event voor het hele team: wij zorgen voor een passend programma.",
       images: [
-        { src: speedboatImage, alt: "Speedboottocht op Vlieland", title: "Unieke ervaringen", text: "Speedboottocht, privé rondvaart of exclusieve excursie." },
-        { src: outdoorDiningImage, alt: "Diner aan een lange tafel buiten", title: "Culinaire hoogtepunten", text: "Diner bij zonsondergang of walking dinner op het strand." },
+        { src: speedboatImage, alt: "Speedboottocht op Vlieland", title: "Unieke ervaringen", text: "Een tocht over de Waddenzee of een excursie voor alleen uw groep, via onze eilandpartners." },
+        { src: outdoorDiningImage, alt: "Diner aan een lange tafel buiten", title: "Groepsdiner op locatie", text: "In de Bolder, bij Brouwerij Fortuna of buiten in overleg, via onze vaste eilandpartners." },
         { src: outdoorDrinksImage, alt: "Borrel op Vlieland", title: "Bijzondere locaties", text: "Van strandpaviljoen tot privésetting in de duinen." },
       ],
       aside: {
@@ -65,10 +65,10 @@ export const incentiveReisVlieland: LandingContent = {
         "Een incentive reis is een beloningsreis voor wie het verschil maakt. De meeste incentives op Vlieland duren twee of drie dagen: een aankomstdiner, een vol dagprogramma met exclusieve activiteiten en een ontspannen vertrek na een laatste ochtend op het eiland.",
       ],
       checklist: [
-        "Privé zeiltocht of speedboottocht rond het eiland",
-        "Diner op het strand bij zonsondergang",
-        "Vuurtorenbeklimming buiten openingstijden",
-        "Wadexcursie met een eigen gids",
+        "Een tocht over de Waddenzee voor alleen uw groep",
+        "Groepsdiner op locatie, buiten in overleg",
+        "Activiteiten via onze eilandpartners, exclusief voor uw gezelschap",
+        "Logies voor de hele groep, onafhankelijk gekozen",
         "Privécharter als alternatief voor de veerdienst",
       ],
       image: { src: heroImage, alt: "Groep op incentive reis op Vlieland" },
@@ -97,12 +97,12 @@ export const incentiveReisVlieland: LandingContent = {
     {
       question: "Welke exclusieve activiteiten zijn mogelijk?",
       answer:
-        "Privé zeiltochten, een diner op het strand bij zonsondergang, vuurtorenbeklimming buiten openingstijden, exclusieve wadexcursies met een persoonlijke gids en chef's table diners op bijzondere locaties.",
+        "Wij stellen het programma samen uit het aanbod van onze eilandpartners, exclusief voor uw groep: een eigen tocht over de Waddenzee, een actieve ochtend op het strand en een groepsdiner op een bijzondere locatie. Het actuele aanbod staat bij de [bouwstenen](/bouwstenen).",
     },
     {
       question: "Regelt Bureau Vlieland ook een privé-overtocht of charter?",
       answer:
-        "Ja. Voor selecte groepen organiseren wij een privécharter (zeilcharter of motorboot) als alternatief voor de reguliere veerdienst van Doeksen. Dit voegt exclusiviteit toe aan het programma.",
+        "Ja. Voor selecte groepen organiseren wij via onze eilandpartners een privécharter als alternatief voor de reguliere veerdienst van Doeksen. Dit voegt exclusiviteit toe aan het programma.",
     },
   ],
   also: [

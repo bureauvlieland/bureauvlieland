@@ -1,8 +1,9 @@
 # Plan: de website en de aanvraag voor 2027
 
-Status: akkoord van Erwin op 9 december 2026 ("begin met fase 1"). Fase 1 is
-gebouwd op 9 december (zie "Fase 1: gebouwd" hieronder); fase 2 tot 4
-wachten op het sein van Erwin en op de punten onder "Besluiten gevraagd".
+Status: akkoord van Erwin op 9 december 2026 ("begin met fase 1", daarna
+"doorgaan"). Fase 1 en fase 2 zijn gebouwd op 9 december (zie "Fase 1:
+gebouwd" en "Fase 2: gebouwd" hieronder); fase 3 en 4 wachten op het sein
+van Erwin en op de punten onder "Besluiten gevraagd".
 Het plan is van 9 december 2026, op basis van de koerswijziging van Erwin
 van dezelfde dag. Uitvoeren per fase, elk in een eigen pull request met
 preview. Het geparkeerde plan voor grote groepen
@@ -288,12 +289,12 @@ hierboven staat hier, de rest is gebouwd zoals beschreven.
   budgetindicatie. Het vinkje "Overnachting" in de behoeftenlijst is weg,
   `?nodig=overnachting` zet nu het antwoord op ja. Een voorbeeldprogramma
   van meer dan één dag vult overnachting en nachten vooraf in.
-- Budgetbanden als aanname, in afwachting van vraag 3: tot € 100, € 100
-  tot € 250, € 250 tot € 450, meer dan € 450 per persoon, en "Weet ik nog
-  niet, graag advies". Aanpassen is één lijst in `src/lib/requestForm.ts`.
-- Programma-bouwer en snel aanvragen: alleen de budgetvraag erbij in het
-  contactformulier (de overnachtingswens zit in de bouwer al in de
-  basisstap; snel aanvragen stelt die vraag niet).
+- Budgetvraag: gebouwd als verplichte keuzelijst met bandbreedtes, en op
+  9 december weer verwijderd op besluit van Erwin (gasten weten het budget
+  vaak nog niet). De edge function en het mailsjabloon accepteren het veld
+  nog, zodat een aanvraag zonder budget gewoon doorloopt.
+- Programma-bouwer en snel aanvragen: ongewijzigd (de overnachtingswens zit
+  in de bouwer al in de basisstap; snel aanvragen stelt die vraag niet).
 - Opslag zonder migratie van tabellen: eerste regels van `general_notes`
   en `program_description`, velden `wants_accommodation`, `nights` en
   `budget_band` in `attribution`, en de geschiedenis.
@@ -384,6 +385,62 @@ cuisine, high-end, privéchef, "8 tot", "10 tot", "tot 200", "400",
 Island Events, WestCord, Paal 50). Geen apart controlescript tegen de
 database: de vaste teksten noemen na deze fase geen activiteiten meer bij
 naam, dus er valt niets te vergelijken.
+
+**Fase 2: gebouwd (9 december 2026).** De tabel hierboven is uitgevoerd,
+met deze keuzes op de open punten (allemaal terug te draaien):
+
+- Menu en voettekst in drie groepen: "Programma's" (meerdaags bedrijfsuitje,
+  personeelsuitje, zakelijk evenement, verenigings- en groepsweekend,
+  familieweekend, jubileum, trouwen op Vlieland, plus voorbeeldprogramma's,
+  referenties en alle doelgroepen), "Zelf regelen op Vlieland" (activiteiten
+  direct boeken, fietsen huren, alle activiteiten, overnachten, samen eten,
+  agenda, met de programma-bouwer en snel aanvragen als tekstlink) en "Over
+  ons". De programma-bouwer is uit het menu (vraag 4). De links naar Café
+  Boven en Trattoria Oliva staan in de voettekst onder "Eten en drinken op
+  het eiland", niet meer als "onze horeca" (besluit Erwin, 9 december).
+- Trouwen op Vlieland: nieuwe pagina `/trouwen-op-vlieland` op het
+  landingssjabloon (de doorsturing naar vlieland.nl is weg), met de knop naar
+  het formulier met `?soort=bruiloft`. Het sjabloon kreeg daarvoor een
+  optioneel veld `cta`.
+- Catering: de pagina heet "Groepsdiners op locatie voor grote groepen" met
+  één sectie per locatie en "Lunchpakketten voor onderweg" zonder inhoud. De
+  foto's van het plateren, de amuses, de gedekte tafel en het dessert staan
+  als sfeerbeeld in een galerij "Zo ziet een groepsdiner op locatie eruit",
+  zonder chefs bij naam (besluit Erwin, 9 december); De Lange Paal is weg.
+  Buiten eten blijft "in overleg": aanvragen, dan kijken wij wat kan. Het formulier
+  `/catering-aanvragen` heeft één format met een verplichte locatiekeuze
+  (vanaf 20 personen); de mailteksten in de edge function
+  `send-catering-request` zijn herschreven, geen migratie nodig.
+- Activiteiten: `/activiteiten-vlieland` leest uit de gepubliceerde
+  bouwstenen; de vaste lijsten (ook `ActivityFilter` en de uitgelichte
+  activiteiten op die pagina) zijn weg. `ActivityFilter`, `activityLinks.ts`
+  en `activityFacets.ts` zijn nu alleen nog via `SeeAlsoActivities` of
+  helemaal niet in gebruik: opruimen in fase 4. `activityContent.ts` (vaste
+  teksten per bouwsteen) is niet aangeraakt; de wadlooppagina blijft
+  (vraag 6).
+- Voorbeeldprogramma's: de doelgroepregels in `programTemplateCopy.ts` op 20
+  tot 150, filter "Meerdaags" standaard aan. De verhalen van bestaande
+  programma's beschrijven nog de inhoud van die programma's; depubliceren
+  van kleine programma's is admin-werk voor Erwin.
+- Referenties op de homepage (besluit Erwin, 9 december): een nieuw blok
+  `ReferenceHighlights` toont drie gepubliceerde referenties uit de
+  referentiemachine, met Kreeft, Lexence en het Stedelijk Gymnasium voorop
+  als die gepubliceerd zijn, met aantal, duur, periode en wat wij deden.
+  Alleen wat de klant goedkeurde verschijnt; niets is hard in de code
+  gezet.
+- Dagprogramma's worden nergens uitgesloten (besluit Erwin, 9 december):
+  "voor een dag of meerdere dagen" in plaats van "meerdaags is de kern",
+  geen standaardfilter op meerdaags bij de voorbeeldprogramma's.
+- Niet gebouwd op besluit van Erwin: de hub-pagina (vraag 12) en een
+  aanpassing van het manifest (tekstvraag 7). De voorbeeldprogramma's
+  blijven zoals ze zijn.
+- Bewaking: `src/content/landings/__tests__/publieke-teksten.test.ts` leest
+  llms.txt, de landingsteksten, de homepage, het menu en de publieke
+  pagina's en faalt op BBQ, chefs bij naam, high-end, oude groepsgroottes,
+  partners bij naam, gedachtestreepjes en activiteiten bij naam in vaste
+  teksten (klantcitaten en de twee activiteitpagina's uitgezonderd).
+- Na de deploy: in Search Console het nieuwe adres `/trouwen-op-vlieland`
+  laten indexeren; de sitemap is opnieuw gegenereerd en bevat het.
 
 ### Fase 3: admin en doorverwijzingen (2 dagen)
 
@@ -497,56 +554,44 @@ Input van Erwin nodig:
 
 ## Besluiten gevraagd
 
-1. **Geen automatische routering.** Besloten (Erwin, 9 december):
-   technisch blijft de intake zoals hij is; de grens "50 of meer met
-   overnachting" staat in de werkwijze van Erwin en in de teksten, niet in
-   de code. Het eerste voorstel (route per aanvraag, eigen bevestiging,
-   taak "Doorverwijskandidaat") is losgelaten.
-2. **Onder de 20 en de organisatiefee.** Besloten (Erwin, 9 december):
-   onder de 20 geen aparte behandeling, de grens van 20 is alleen
-   communicatie. De staffel per groepsgrootte staat al in Instellingen.
-   Open: wil Erwin daarnaast een handmatige afwijking van de fee per
-   project (klein, halve dag), of volstaat de staffel plus het uitzetten
-   van fees zoals nu?
-3. **Budget.** Bandbreedtes per persoon (voorstel hierboven) of een
-   totaalbudget? En "weet ik nog niet" als toegestane keuze (de vraag
-   blijft verplicht, het antwoord mag open zijn)?
-4. **Programma-bouwer.** Direct boeken en fietsen huren blijven zeker
-   (besluit Erwin, 9 december) en krijgen een eigen menugroep "Zelf
-   regelen op Vlieland". Open: de programma-bouwer uit het menu en alleen
-   nog als tekstlink, of ook in het menu laten? Voorstel: tekstlink, geen
-   bouwtijd meer.
-5. **Referenties op de homepage.** De drie namen met aantallen in de
-   hero-omgeving, zodra het akkoord van de klanten er is. Akkoord?
-6. **Activiteiten in vaste teksten.** Voorstel: vaste teksten noemen geen
-   activiteiten bij naam meer; blokken lezen uit de gepubliceerde
-   bouwstenen. De wadlooppagina blijft alleen als er een gepubliceerde
-   wadexcursie-bouwsteen is. Akkoord? Dit maakt de site onafhankelijk van
-   latere wijzigingen in het aanbod.
-7. **Catering: foto's en De Lange Paal.** De Lexence-foto's van het eten
-   als sfeerbeeld houden (zonder chefs te noemen) of vervangen door
-   locatiefoto's? De Lange Paal uit de locatiegalerij (staat niet in de
-   koers)?
-8. **Samenwerken (bureaus en trainers).** Blijft de pagina, en komt ze in
-   "Over ons"? White-label voor bureaus die grote groepen brengen past bij
-   de koers; voor kleine trainingsgroepen niet. Voorstel: blijft, met de
-   groepsgrootte in de intro.
-9. **Doorsturen van kleine-teampagina's.** Teamuitje, ideeën, heisessie en
-   incentive worden herschreven op de hele organisatie en meerdaagse
-   bijeenkomsten. Alternatief uit het geparkeerde plan: 301 naar
-   bedrijfsuitje, meerdaags en zakelijk evenement. Voorstel: herschrijven,
-   na een seizoen Search Console bekijken.
-10. **Vergoeding evenementen.** Staffel of percentage, en welke bedragen;
-    tot die er zijn valt een evenement terug op de bruiloftsstaffel.
-11. **Standaardpartner evenementen.** Paal 50, zodra de afspraak rond is;
-    tot dan blijft de keuze in het dialoog handmatig. De afspraak met Paal
-    50 over evenementen (tarief, de vijf werkdagen, versie 2 van de
-    regeling) blijft open tot de commissieafspraak rond is.
-12. **Hub-pagina.** Een nieuwe pagina `/grote-groepen-vlieland` ("Met 50
-    tot 150 personen naar Vlieland": boot, bedden, drie groepen tegelijk,
-    de drie referenties, de aanvraag) uit het geparkeerde plan, als
-    landingsdoel voor de kern van de koers. Voorstel: ja, in fase 2, half
-    tot één dag extra.
+Alle punten zijn op 9 december 2026 door Erwin beslist; de uitkomst staat
+per punt. Open blijft alleen de commissieafspraak met Paal 50.
+
+1. **Geen automatische routering.** Besloten: technisch blijft de intake
+   zoals hij is; de grens "50 of meer met overnachting" staat in de
+   werkwijze van Erwin en in de teksten, niet in de code.
+2. **Onder de 20 en de organisatiefee.** Besloten: onder de 20 geen aparte
+   behandeling, de grens van 20 is alleen communicatie. De staffel in
+   Instellingen plus het uitzetten van fees volstaat; geen handmatige
+   afwijking per project.
+3. **Budget.** Besloten: geen budgetvraag in het formulier. Gasten weten dat
+   vaak nog niet. De vraag is op 9 december weer verwijderd.
+4. **Programma-bouwer.** Besloten: direct boeken en fietsen huren blijven en
+   staan in de menugroep "Zelf regelen op Vlieland"; de programma-bouwer is
+   daar een tekstlink.
+5. **Referenties op de homepage.** Besloten: ja. Het blok toont de
+   gepubliceerde referenties met Kreeft, Lexence en het Stedelijk Gymnasium
+   voorop.
+6. **Activiteiten in vaste teksten.** Besloten: vaste teksten noemen geen
+   activiteiten bij naam; blokken lezen uit de gepubliceerde bouwstenen. De
+   wadlooppagina blijft: wadexcursies zijn gewoon beschikbaar.
+7. **Catering: foto's en De Lange Paal.** Besloten: de foto's van het eten
+   blijven als sfeerbeeld (zonder chefs bij naam); De Lange Paal is weg.
+   Buiten eten kan gewoon: aanvragen, dan kijken wij wat kan.
+8. **Samenwerken.** Blijft, in "Over ons", met de groepsgrootte in de intro.
+9. **Kleine-teampagina's.** Besloten: herschreven op de hele organisatie,
+   zonder dagprogramma's uit te sluiten; na een seizoen Search Console
+   bekijken.
+10. **Vergoeding evenementen.** Besloten: een staffel, zoals bij bruiloften.
+    De bedragen zet Erwin in fase 3 in Instellingen.
+11. **Standaardpartner evenementen.** Besloten: Paal 50. De commissieafspraak
+    (tarief, de vijf werkdagen, versie 2 van de regeling) is nog niet rond;
+    tot die tijd blijft de keuze in het dialoog handmatig.
+12. **Hub-pagina.** Besloten: niet bouwen.
+13. **Lunchpakketten.** Besloten: laten zoals het is, zonder inhoud of
+    partner.
+14. **Manifest en voorbeeldprogramma's.** Besloten: het manifest blijft
+    ongewijzigd; de voorbeeldprogramma's blijven voorlopig zoals ze zijn.
 
 ## Wat dit plan bewust niet doet
 

@@ -16,11 +16,12 @@ import heroImage from "@/assets/cycling-group.jpg";
 
 const URL = "https://bureauvlieland.nl/voorbeeldprogrammas";
 
-type DurationFilter = "all" | "1" | "2" | "3" | "4+";
+type DurationFilter = "all" | "meerdaags" | "1" | "2" | "3" | "4+";
 type ThemeFilter = "all" | ProgramTheme;
 
 const DURATION_OPTIONS: { id: DurationFilter; label: string }[] = [
   { id: "all", label: "Alle duren" },
+  { id: "meerdaags", label: "Meerdaags" },
   { id: "1", label: "1 dag" },
   { id: "2", label: "2 dagen" },
   { id: "3", label: "3 dagen" },
@@ -55,7 +56,7 @@ const routes: RouteChooserRoute[] = [
 const faq = [
   {
     question: "Wat is een voorbeeldprogramma?",
-    answer: "Een voorbeeldprogramma is een kant-en-klare dagindeling voor Vlieland, samengesteld uit activiteiten, catering en vervoer. U kunt het één op één overnemen of als startpunt gebruiken.",
+    answer: "Een voorbeeldprogramma is een programma dat wij eerder voor een groep maakten, samengesteld uit verblijf, activiteiten via onze eilandpartners, eten en vervoer. U kunt het als startpunt gebruiken voor uw eigen aanvraag.",
   },
   {
     question: "Kan ik een voorbeeldprogramma aanpassen?",
@@ -73,13 +74,18 @@ const faq = [
 
 const VoorbeeldprogrammaOverzicht = () => {
   const { data: templates, isLoading } = usePublishedTemplates();
+  // Geen standaardfilter op duur (besluit Erwin, 9 december): dagprogramma's doen wij ook.
   const [duration, setDuration] = useState<DurationFilter>("all");
   const [theme, setTheme] = useState<ThemeFilter>("all");
 
   const filtered = useMemo(() => {
     if (!templates) return [];
     return templates.filter((t) => {
-      if (duration !== "all" && durationBucket(t.duration_days) !== duration) return false;
+      if (duration === "meerdaags") {
+        if (t.duration_days < 2) return false;
+      } else if (duration !== "all" && durationBucket(t.duration_days) !== duration) {
+        return false;
+      }
       if (theme !== "all" && inferTheme(t.name, t.description) !== theme) return false;
       return true;
     });
@@ -110,11 +116,11 @@ const VoorbeeldprogrammaOverzicht = () => {
         <title>Voorbeeldprogramma's Vlieland | Bureau Vlieland</title>
         <meta
           name="description"
-          content={`${templates?.length ?? "Diverse"} kant-en-klare programma's voor uw groep op Vlieland: kies een programma en pas het naar wens aan.`}
+          content="Programma's voor grote groepen op Vlieland, zoals wij ze eerder maakten. Kies een voorbeeld als startpunt en vraag het aan voor uw groep van 20 tot 150 personen."
         />
         <link rel="canonical" href={URL} />
         <meta property="og:title" content="Voorbeeldprogramma's Vlieland | Bureau Vlieland" />
-        <meta property="og:description" content="Kant-en-klare programma's voor groepen op Vlieland, van avontuur tot wellness." />
+        <meta property="og:description" content="Programma's voor grote groepen op Vlieland, zoals wij ze eerder maakten." />
         <meta property="og:url" content={URL} />
         {socialImageMeta("/og/voorbeeldprogrammas.jpg")}
         {itemListJsonLd && <script type="application/ld+json">{JSON.stringify(itemListJsonLd)}</script>}
@@ -127,8 +133,8 @@ const VoorbeeldprogrammaOverzicht = () => {
           image={heroImage}
           alt="Groep fietst over een bospad door de duinen van Vlieland"
           eyebrow="Voorbeeldprogramma's"
-          title="Kant-en-klare programma's voor uw groep"
-          intro="Dagindelingen van eerdere groepen, van een actieve eilanddag tot een meerdaagse heisessie. Laat u inspireren en pas ze naar wens aan; elk programma is volledig aanpasbaar."
+          title="Programma's voor grote groepen, zoals wij ze eerder maakten"
+          intro="Programma's van eerdere groepen van 20 tot 150 personen, met overnachting. Laat u inspireren en vraag een voorbeeld aan als startpunt; wij passen het aan uw groep en datum aan."
           cta={{ label: "Start uw aanvraag", to: "/programma-op-maat" }}
           secondary={{ label: "Liever zelf samenstellen?", to: "/programma-samenstellen" }}
         />

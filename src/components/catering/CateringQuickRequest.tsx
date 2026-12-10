@@ -8,21 +8,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format, differenceInCalendarDays } from "date-fns";
 import { nl } from "date-fns/locale";
-import {
-  Building2,
-  CalendarIcon,
-  Clock,
-  Flame,
-  GlassWater,
-  Mail,
-  MapPin,
-  Phone,
-  Sandwich,
-  Sparkles,
-  User,
-  Users,
-  UtensilsCrossed,
-} from "lucide-react";
+import { Beer, Building2, CalendarIcon, Clock, Mail, MapPin, Phone, TentTree, User, Users, Warehouse } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buildAttribution } from "@/lib/entryPageTracker";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,28 +25,42 @@ import {
 } from "@/components/system";
 
 interface CateringQuickRequestProps {
-  initialType?: string | null;
+  /** Vooraf gekozen locatie (`?locatie=bolder|fortuna|buiten`). */
+  initialLocation?: string | null;
 }
 
-const TYPES = [
-  { key: "lunch", label: "Lunch", icon: Sandwich, desc: "Broodjes, soep of salade" },
-  { key: "borrel", label: "Borrel en receptie", icon: GlassWater, desc: "Hapjes met drankpakket" },
-  { key: "bbq", label: "BBQ op locatie", icon: Flame, desc: "Compleet verzorgd, op uw verblijf of buitenlocatie" },
-  { key: "diner", label: "Diner", icon: UtensilsCrossed, desc: "3-gangen, buffet of walking dinner" },
-  { key: "maatwerk", label: "Iets anders", icon: Sparkles, desc: "Vertel ons wat u in gedachten heeft" },
-];
+/** Het ene format van het formulier; gaat als `cateringType` mee naar de mail en in `program_description`. */
+export const CATERING_FORMAT_LABEL = "Groepsdiner op locatie";
+
+/** De drie locaties voor een groepsdiner; de keuze gaat als tekst mee in `catering_location_text`. */
+export const CATERING_LOCATIONS = [
+  { key: "bolder", label: "De Bolder", icon: Warehouse, desc: "Zaal met podium en bar op kampeerterrein Stortemelk" },
+  { key: "fortuna", label: "Brouwerij Fortuna", icon: Beer, desc: "Proeflokaal van de eilandbrouwerij, in het dorp" },
+  { key: "buiten", label: "Buitenlocatie in overleg", icon: TentTree, desc: "Afhankelijk van seizoen en plek; wij bespreken het met u" },
+] as const;
+
+export type CateringLocationKey = (typeof CATERING_LOCATIONS)[number]["key"];
+
+export const cateringLocationLabel = (key: string | null | undefined): string =>
+  CATERING_LOCATIONS.find((l) => l.key === key)?.label ?? "";
+
+/** Minimale groepsgrootte voor een groepsdiner (zie /catering). */
+export const MIN_GUESTS = 20;
 
 const LEAD_TIME_DAYS = 7;
 
-export const CateringQuickRequest = ({ initialType = null }: CateringQuickRequestProps) => {
+const isLocationKey = (value: string | null | undefined): value is CateringLocationKey =>
+  CATERING_LOCATIONS.some((l) => l.key === value);
+
+export const CateringQuickRequest = ({ initialLocation = null }: CateringQuickRequestProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<{ reference: string | null } | null>(null);
 
-  const [type, setType] = useState<string>(initialType || "");
+  const [location, setLocation] = useState<CateringLocationKey | "">(isLocationKey(initialLocation) ? initialLocation : "");
+  const [outdoorDetail, setOutdoorDetail] = useState("");
   const [date, setDate] = useState<Date | null>(null);
   const [startTime, setStartTime] = useState("");
-  const [guests, setGuests] = useState<number>(20);
-  const [locationText, setLocationText] = useState("");
+  const [guests, setGuests] = useState<number>(MIN_GUESTS);
 
   const [company, setCompany] = useState("");
   const [name, setName] = useState("");
@@ -70,18 +70,24 @@ export const CateringQuickRequest = ({ initialType = null }: CateringQuickReques
   const [dietary, setDietary] = useState("");
 
   const leadTimeWarning = date && differenceInCalendarDays(date, new Date()) < LEAD_TIME_DAYS;
+  const tooFewGuests = guests > 0 && guests < MIN_GUESTS;
+
+  // De locatiekeuze gaat als tekst mee in het bestaande veld catering_location_text.
+  const locationText =
+    location === "buiten" && outdoorDetail.trim()
+      ? `${cateringLocationLabel(location)}: ${outdoorDetail.trim()}`
+      : cateringLocationLabel(location);
 
   const canSubmit =
-    !!type &&
+    !!location &&
     !!date &&
-    guests > 0 &&
-    locationText.trim().length > 0 &&
+    guests >= MIN_GUESTS &&
     name.trim().length > 0 &&
     email.trim().length > 0 &&
     phone.trim().length > 0;
 
   const handleSubmit = async () => {
-    if (!date || !type) return;
+    if (!date || !location) return;
     setIsSubmitting(true);
     try {
       const requestId = crypto.randomUUID();
@@ -100,12 +106,12 @@ export const CateringQuickRequest = ({ initialType = null }: CateringQuickReques
         general_notes: notes || null,
         dietary_notes: dietary || null,
         origin: "catering_only",
-        program_description: `Catering: ${type}`,
+        program_description: `Catering: ${CATERING_FORMAT_LABEL}, ${locationText}`,
         quote_status: "concept",
         catering_location_text: locationText,
         catering_start_time: startTime || null,
         attribution: buildAttribution(),
-      } as any);
+      });
       if (insErr) throw insErr;
 
       await supabase.rpc("append_customer_program_history", {
@@ -113,7 +119,7 @@ export const CateringQuickRequest = ({ initialType = null }: CateringQuickReques
         p_customer_token: token,
         p_action: "created",
         p_actor_name: name,
-        p_new_value: { kind: "catering_only", quick_request: true },
+        p_new_value: { kind: "catering_only", quick_request: true, location: location },
       });
 
       const { data: refRow } = await supabase
@@ -128,7 +134,7 @@ export const CateringQuickRequest = ({ initialType = null }: CateringQuickReques
             requestId,
             referenceNumber: refRow?.reference_number || null,
             customerToken: token,
-            cateringType: type,
+            cateringType: CATERING_FORMAT_LABEL,
             date: isoDate,
             startTime: startTime || null,
             locationText,
@@ -156,7 +162,7 @@ export const CateringQuickRequest = ({ initialType = null }: CateringQuickReques
 
       setSubmitted({ reference: refRow?.reference_number || null });
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (e: any) {
+    } catch (e) {
       console.error("Catering submit error", e);
       toast({
         title: "Aanvraag niet verzonden",
@@ -182,21 +188,35 @@ export const CateringQuickRequest = ({ initialType = null }: CateringQuickReques
 
   return (
     <div className="space-y-8">
-      <OptionGroup label="Wat heeft u in gedachten?" columns={2}>
-        {TYPES.map((t) => {
-          const Icon = t.icon;
+      <OptionGroup
+        label="Waar wilt u met de groep eten?"
+        help="Eén format: een groepsdiner op locatie vanaf 20 personen. Het eten verzorgen onze vaste eilandpartners."
+        columns={3}
+      >
+        {CATERING_LOCATIONS.map((l) => {
+          const Icon = l.icon;
           return (
             <OptionCard
-              key={t.key}
-              selected={type === t.key}
-              onSelect={() => setType(t.key)}
-              title={t.label}
-              description={t.desc}
+              key={l.key}
+              selected={location === l.key}
+              onSelect={() => setLocation(l.key)}
+              title={l.label}
+              description={l.desc}
               icon={<Icon />}
             />
           );
         })}
       </OptionGroup>
+
+      {location === "buiten" && (
+        <FormField label="Welke plek heeft u in gedachten?" htmlFor="catering-buiten" leading={<MapPin />} help="Optioneel. Een buitenlocatie bespreken wij altijd eerst met u.">
+          <Input
+            placeholder="Bijvoorbeeld bij uw groepsaccommodatie of aan het strand"
+            value={outdoorDetail}
+            onChange={(e) => setOutdoorDetail(e.target.value)}
+          />
+        </FormField>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -233,15 +253,15 @@ export const CateringQuickRequest = ({ initialType = null }: CateringQuickReques
         <FormField label="Starttijd" htmlFor="catering-starttijd" leading={<Clock />}>
           <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
         </FormField>
-        <FormField label="Aantal personen" htmlFor="catering-personen" required leading={<Users />}>
-          <Input type="number" min={1} value={guests} onChange={(e) => setGuests(Math.max(1, Number(e.target.value) || 0))} />
-        </FormField>
-        <FormField label="Locatie op Vlieland" htmlFor="catering-locatie" required leading={<MapPin />}>
-          <Input
-            placeholder="Bijvoorbeeld Brouwerij Fortuna, eigen vakantiehuis, strand"
-            value={locationText}
-            onChange={(e) => setLocationText(e.target.value)}
-          />
+        <FormField
+          label="Aantal personen"
+          htmlFor="catering-personen"
+          required
+          leading={<Users />}
+          help={`Minimaal ${MIN_GUESTS} personen.`}
+          error={tooFewGuests ? `Een groepsdiner regelen wij vanaf ${MIN_GUESTS} personen. Kleinere groep? Bel 0562 700 208.` : undefined}
+        >
+          <Input type="number" min={MIN_GUESTS} value={guests || ""} onChange={(e) => setGuests(Math.max(0, Number(e.target.value) || 0))} />
         </FormField>
       </div>
 

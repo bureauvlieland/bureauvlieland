@@ -1,5 +1,8 @@
 // Teksten van de twee cateringmails (klantbevestiging en bureaumelding), los
-// van Deno.serve zodat de test ze kan importeren. De huisstijlwrapper
+// van Deno.serve zodat de test ze kan importeren. Het formulier kent één
+// format (groepsdiner op locatie: de Bolder, Brouwerij Fortuna of buiten in
+// overleg, via vaste eilandpartners); de teksten noemen geen chefs en geen
+// menu's. De huisstijlwrapper
 // (wrapEmailHtml) komt er in index.ts omheen; hier alleen de binnenkant.
 
 import { sanitizeHtml } from "../_shared/email-templates.ts";
@@ -39,7 +42,7 @@ export function horecaLabel(value: boolean | null | undefined): string {
 }
 
 function itemsHtml(items: CateringItem[]): string {
-  if (!items.length) return `<p style="color:#666;">Maatwerk — invulling volgt in afstemming.</p>`;
+  if (!items.length) return `<p style="color:#666;">Het menu stemmen wij met u en onze vaste eilandpartners af; de invulling staat in het voorstel.</p>`;
   return `<ul style="padding-left:18px;margin:8px 0;">${items
     .map(
       (i) => `<li style="margin-bottom:6px;">
@@ -56,10 +59,10 @@ export function customerSubject(referenceNumber: string): string {
   return `Bevestiging van uw cateringaanvraag${referenceNumber ? ` (${referenceNumber})` : ""}`;
 }
 
-/** Onderwerp van de bureaumelding: type, aantal, datum en dossiernummer. */
+/** Onderwerp van de bureaumelding: format, aantal, datum en dossiernummer. */
 export function bureauSubject(input: Pick<CateringMailInput, "cateringType" | "guests" | "date" | "referenceNumber">): string {
   const ref = input.referenceNumber ? ` (${input.referenceNumber})` : "";
-  return `Nieuwe cateringaanvraag — ${input.cateringType} · ${input.guests} personen · ${input.date}${ref}`;
+  return `Nieuwe cateringaanvraag: ${input.cateringType} · ${input.guests} personen · ${input.date}${ref}`;
 }
 
 /** Deeplink naar de aanvraag in de admin (route /admin/aanvragen/:id). */
@@ -82,11 +85,11 @@ export function buildCustomerHtml(input: CateringMailInput): string {
   const indicative = fmtEur(input.indicativeTotal ?? null);
   return `
       <h2 style="color:#0F4C5C;margin:0 0 8px;">Beste ${safe.name},</h2>
-      <p>Hartelijk dank voor uw cateringaanvraag bij Bureau Vlieland. Wij hebben uw aanvraag in goede orde ontvangen en nemen <strong>${CATERING_RESPONSE_PROMISE}</strong> contact met u op met een definitieve offerte.</p>
+      <p>Hartelijk dank voor uw aanvraag voor een groepsdiner op Vlieland. Wij hebben uw aanvraag in goede orde ontvangen en nemen <strong>${CATERING_RESPONSE_PROMISE}</strong> contact met u op met een voorstel op maat. Het eten verzorgen onze vaste eilandpartners; wij regelen de afstemming, de planning en de factuur.</p>
 
       <h3 style="color:#0F4C5C;margin-top:24px;">Uw aanvraag</h3>
       <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:6px 0;color:#555;width:160px;">Type</td><td style="padding:6px 0;"><strong>${safe.type}</strong></td></tr>
+        <tr><td style="padding:6px 0;color:#555;width:160px;">Format</td><td style="padding:6px 0;"><strong>${safe.type}</strong></td></tr>
         <tr><td style="padding:6px 0;color:#555;">Datum</td><td style="padding:6px 0;">${safe.date}${safe.startTime ? ` om ${safe.startTime}` : ""}</td></tr>
         <tr><td style="padding:6px 0;color:#555;">Aantal gasten</td><td style="padding:6px 0;">${input.guests}</td></tr>
         <tr><td style="padding:6px 0;color:#555;">Locatie</td><td style="padding:6px 0;">${safe.location}</td></tr>
@@ -94,12 +97,12 @@ export function buildCustomerHtml(input: CateringMailInput): string {
         ${safe.ref ? `<tr><td style="padding:6px 0;color:#555;">Referentie</td><td style="padding:6px 0;">${safe.ref}</td></tr>` : ""}
       </table>
 
-      <h3 style="color:#0F4C5C;margin-top:24px;">Samenstelling</h3>
+      <h3 style="color:#0F4C5C;margin-top:24px;">Menu</h3>
       ${itemsHtml(input.items)}
 
       <p style="background:#f7fafc;padding:12px 14px;border-left:3px solid #0F4C5C;margin-top:16px;">
         <strong>Indicatieve prijs:</strong> ${indicative} (incl. btw)<br>
-        <span style="font-size:12px;color:#555;">Drank is altijd een p.m.-post en wordt na afloop op nacalculatie verrekend. De definitieve prijs staat in de offerte.</span>
+        <span style="font-size:12px;color:#555;">Drank is altijd een p.m.-post en wordt na afloop op nacalculatie verrekend. De definitieve prijs staat in het voorstel. U ontvangt één factuur, ook als er meerdere eilandpartners bij betrokken zijn.</span>
       </p>
 
       ${safe.dietary ? `<h3 style="color:#0F4C5C;margin-top:24px;">Dieetwensen</h3><p>${safe.dietary.replace(/\n/g, "<br>")}</p>` : ""}
@@ -128,23 +131,23 @@ export function buildBureauHtml(input: CateringMailInput): string {
   const indicative = fmtEur(input.indicativeTotal ?? null);
   const url = adminRequestUrl(input.baseUrl, input.requestId);
   return `
-      <h2 style="color:#0F4C5C;margin:0 0 8px;">Nieuwe cateringaanvraag${safe.ref ? ` — ${safe.ref}` : ""}</h2>
-      <p style="margin:0 0 16px;"><strong>Aan zet:</strong> Bureau Vlieland — de klant is ${CATERING_RESPONSE_PROMISE} een definitieve offerte beloofd.</p>
+      <h2 style="color:#0F4C5C;margin:0 0 8px;">Nieuwe cateringaanvraag${safe.ref ? ` (${safe.ref})` : ""}</h2>
+      <p style="margin:0 0 16px;"><strong>Aan zet:</strong> Bureau Vlieland, de klant is ${CATERING_RESPONSE_PROMISE} een voorstel op maat beloofd. Menu en locatie afstemmen met de eilandpartner.</p>
       <h3>Klant</h3>
       <p>
-        <strong>${safe.name}</strong>${safe.company ? ` — ${safe.company}` : ""}<br>
+        <strong>${safe.name}</strong>${safe.company ? `, ${safe.company}` : ""}<br>
         ${safe.email} · ${safe.phone}
       </p>
-      <h3>Catering</h3>
+      <h3>Groepsdiner</h3>
       <ul>
-        <li><strong>Type:</strong> ${safe.type}</li>
+        <li><strong>Format:</strong> ${safe.type}</li>
         <li><strong>Datum:</strong> ${safe.date}${safe.startTime ? ` om ${safe.startTime}` : ""}</li>
         <li><strong>Gasten:</strong> ${input.guests}</li>
         <li><strong>Locatie:</strong> ${safe.location}</li>
         <li><strong>Horeca op locatie:</strong> ${horecaLabel(input.hasHorecaOnSite)}</li>
         <li><strong>Indicatieve prijs (incl. btw):</strong> ${indicative}</li>
       </ul>
-      <h3>Samenstelling</h3>
+      <h3>Menu</h3>
       ${itemsHtml(input.items)}
       ${safe.dietary ? `<h3>Dieet</h3><p>${safe.dietary.replace(/\n/g, "<br>")}</p>` : ""}
       ${safe.notes ? `<h3>Opmerkingen klant</h3><p>${safe.notes.replace(/\n/g, "<br>")}</p>` : ""}

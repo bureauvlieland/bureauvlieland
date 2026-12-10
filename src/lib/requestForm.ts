@@ -1,7 +1,7 @@
 /**
  * Het ene aanvraagformulier (`/programma-op-maat`, plan klantreis en
  * ondertekening, fase 2; plan website 2027, fase 1): de vragen vooraan
- * (overnachting, budget), de vinkjes "wat heeft u nodig", de soorten uitje,
+ * (overnachting), de vinkjes "wat heeft u nodig", de soorten uitje,
  * de voorinvulling vanuit een voorbeeldprogramma en de samenvatting die in
  * `program_description`, de notities en de bevestigingsmail terechtkomt.
  * Puur, zodat het getest kan worden zonder React of database.
@@ -19,29 +19,6 @@ export const NEEDS: ReadonlyArray<{ key: NeedKey; label: string; hint: string }>
   { key: "eten", label: "Eten en drinken", hint: "Lunch, borrel of diner met de hele groep" },
   { key: "vervoer", label: "Boot en fietsen", hint: "Overtocht en fietsen op het eiland" },
 ];
-
-/**
- * Budgetindicatie per persoon, verplicht in het formulier. De klant kiest,
- * wij noemen geen tarief; de grenzen volgen de prijsindicatie in de FAQ.
- * "onbekend" is een geldig antwoord: de vraag is verplicht, het antwoord mag
- * open zijn.
- */
-export const BUDGET_BANDS: ReadonlyArray<{ key: string; label: string }> = [
-  { key: "tot_100", label: "Tot € 100 per persoon" },
-  { key: "100_250", label: "€ 100 tot € 250 per persoon" },
-  { key: "250_450", label: "€ 250 tot € 450 per persoon" },
-  { key: "boven_450", label: "Meer dan € 450 per persoon" },
-  { key: "onbekend", label: "Weet ik nog niet, graag advies" },
-];
-
-export function budgetBandLabel(key: string | null | undefined): string | null {
-  if (!key) return null;
-  return BUDGET_BANDS.find((b) => b.key === key)?.label ?? null;
-}
-
-export function isBudgetBand(value: string | null | undefined): boolean {
-  return !!value && BUDGET_BANDS.some((b) => b.key === value);
-}
 
 const NEED_KEYS = new Set<string>(NEEDS.map((n) => n.key));
 
@@ -143,8 +120,6 @@ export interface RequestSummaryInput {
   wantsAccommodation?: boolean | null;
   /** Aantal nachten, alleen bij overnachting en alleen als de klant het invulde. */
   nights?: number | null;
-  /** Sleutel uit `BUDGET_BANDS`. */
-  budgetBand?: string | null;
   periodText?: string | null;
   templateName?: string | null;
 }
@@ -169,8 +144,7 @@ export function needsLabels(needs: NeedKey[]): string[] {
 /**
  * Eén regel voor `program_description`, zichtbaar bovenaan het project in de
  * admin en in de Werkbank: "Maatwerk zakelijk · Heisessie · met overnachting,
- * 2 nachten · budget € 100 tot € 250 per persoon · activiteiten, eten en
- * drinken · periode: voorjaar 2027 · voorbeeld: Eilanddag compleet". Zo ziet
+ * 2 nachten · activiteiten, eten en drinken · periode: voorjaar 2027 · voorbeeld: Eilanddag compleet". Zo ziet
  * Erwin in één oogopslag of hij de aanvraag zelf doet of doorverwijst.
  */
 export function describeRequest(input: RequestSummaryInput): string {
@@ -179,8 +153,6 @@ export function describeRequest(input: RequestSummaryInput): string {
   if (type) parts.push(type);
   const accommodation = accommodationPhrase(input.wantsAccommodation, input.nights);
   if (accommodation) parts.push(accommodation);
-  const budget = budgetBandLabel(input.budgetBand);
-  if (budget) parts.push(`budget ${budget.charAt(0).toLowerCase()}${budget.slice(1)}`);
   const needs = needsLabels(input.needs);
   if (needs.length > 0) parts.push(needs.join(", "));
   if (input.periodText?.trim()) parts.push(`periode: ${input.periodText.trim()}`);
@@ -199,8 +171,6 @@ export function summaryForNotes(input: RequestSummaryInput): string {
       `Overnachting: ${input.wantsAccommodation ? `ja${n ? `, ${n} ${n === 1 ? "nacht" : "nachten"}` : ""}` : "nee, dagprogramma"}`,
     );
   }
-  const budget = budgetBandLabel(input.budgetBand);
-  if (budget) lines.push(`Budget: ${budget}`);
   const needs = needsLabels(input.needs);
   if (needs.length > 0) lines.push(`Gewenst: ${needs.join(", ")}`);
   if (input.periodText?.trim()) lines.push(`Periode: ${input.periodText.trim()}`);

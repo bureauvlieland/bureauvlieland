@@ -7,7 +7,7 @@ import { ISLAND_FACTS, LOGIES_LINK } from "./shared";
 import type { LandingContent } from "./types";
 
 const description =
-  "Ideeën voor een bedrijfsuitje op Vlieland: actief, op het water, culinair of verdiepend. Bureau Vlieland vertaalt ideeën naar één samenhangend programma.";
+  "Ideeën voor een bedrijfsuitje op Vlieland met de hele organisatie, van 20 tot 150 personen, voor een dag of meerdaags: actief, op het water, samen eten of verdiepend. Bureau Vlieland vertaalt ideeën naar één samenhangend programma.";
 
 export const bedrijfsuitjeIdeeenVlieland: LandingContent = {
   slug: "bedrijfsuitje-ideeen-vlieland",
@@ -22,13 +22,13 @@ export const bedrijfsuitjeIdeeenVlieland: LandingContent = {
     eyebrow: "Inspiratie",
     title: "Bedrijfsuitje ideeën op Vlieland",
     intro:
-      "Zoekt u inspiratie voor een bedrijfsuitje? Het eiland biedt talloze mogelijkheden, van actief tot verdiepend. Wij vertalen ideeën naar een samenhangend programma.",
+      "Zoekt u inspiratie voor een bedrijfsuitje met de hele organisatie, van 20 tot 150 personen, voor een dag of met overnachting? Het eiland biedt veel mogelijkheden, van actief tot verdiepend. Wij vertalen ideeën naar een samenhangend programma.",
   },
   intro: {
     title: "Meer dan een leuk idee",
     paragraphs: [
       "Een goed bedrijfsuitje is meer dan een leuk idee. Wij helpen bij het kiezen, combineren en organiseren van onderdelen tot één logisch geheel.",
-      "Wij zijn uitsluitend op Vlieland actief en werken al jaren met dezelfde vaste gidsen, koks en hoteliers: geen wisselende onderaannemers, maar mensen die wij persoonlijk kennen.",
+      "Wij zijn uitsluitend op Vlieland actief en werken al jaren met dezelfde vaste eilandpartners: geen wisselende onderaannemers, maar mensen die wij persoonlijk kennen. Komt u met een kleiner team? Dan brengen wij uw aanvraag onder bij een van hen.",
     ],
   },
   facts: ISLAND_FACTS,
@@ -38,10 +38,10 @@ export const bedrijfsuitjeIdeeenVlieland: LandingContent = {
       title: "Mogelijkheden op Vlieland",
       columns: 2,
       items: [
-        { icon: Bike, title: "Actief en buiten", text: "Fietsen, surfen, beachsporten of eilandspellen." },
-        { icon: Ship, title: "Water en natuur", text: "Zeehondentocht, speedboot of wadexcursie." },
-        { icon: Utensils, title: "Culinair", text: "BBQ, diner bij zonsondergang of walking dinner." },
-        { icon: Camera, title: "Beleving", text: "Vuurtorenbezoek, dorpstour of silent disco." },
+        { icon: Bike, title: "Actief en buiten", text: "Fietsen over het eiland of een actieve ochtend op het strand, uit het aanbod van onze eilandpartners." },
+        { icon: Ship, title: "Water en natuur", text: "Op en rond de Waddenzee, per boot of te voet, met de gidsen en schippers van onze eilandpartners." },
+        { icon: Utensils, title: "Samen eten", text: "Groepsdiner op locatie en lunchpakketten voor onderweg." },
+        { icon: Camera, title: "Beleving", text: "Het dorp, de duinen en een avondprogramma voor de hele groep." },
       ],
       closing: "Alle onderdelen staan bij de [bouwstenen](/bouwstenen), met prijs per onderdeel.",
     },
@@ -51,8 +51,8 @@ export const bedrijfsuitjeIdeeenVlieland: LandingContent = {
       intro: "Van actieve outdooractiviteiten tot inhoudelijke sessies, altijd op maat samengesteld.",
       images: [
         { src: cyclingImage, alt: "Groep fietst over Vlieland", title: "Eiland verkennen", text: "Per fiets, e-bike of te voet door de duinen en het dorp." },
-        { src: speedboatImage, alt: "Speedboottocht", title: "Avontuur op het water", text: "Speedboot, zeehondentocht of privérondvaart over de Waddenzee." },
-        { src: cateringImage, alt: "Rijkgevulde borrelplanken, catering op Vlieland", title: "Culinaire ervaringen", text: "BBQ op locatie, walking dinner of luxe meergangenmenu." },
+        { src: speedboatImage, alt: "Speedboottocht", title: "Avontuur op het water", text: "Een tocht over de Waddenzee, uit het aanbod van onze eilandpartners." },
+        { src: cateringImage, alt: "Rijkgevulde borrelplanken, catering op Vlieland", title: "Samen eten", text: "Een groepsdiner op locatie: in de Bolder, bij Brouwerij Fortuna of buiten in overleg." },
       ],
       aside: {
         icon: PenLine,
@@ -85,22 +85,22 @@ export const bedrijfsuitjeIdeeenVlieland: LandingContent = {
     {
       question: "Welke originele ideeën zijn er voor een bedrijfsuitje op Vlieland?",
       answer:
-        "Een wadexcursie met gids, blokarten op het strand, powerkiten, een Vliehors-Expreststocht, een kookworkshop met een lokale chef, of een avondsurvival in de duinen. Wij combineren onderdelen op maat.",
+        "Een actieve ochtend op het strand of het wad, een tocht over het water, een avond in de duinen of een groepsdiner op een bijzondere locatie. Het actuele aanbod van onze eilandpartners staat bij de [bouwstenen](/bouwstenen); wij combineren onderdelen op maat tot één programma.",
     },
     {
       question: "Wat is een goed bedrijfsuitje voor een klein team?",
       answer:
-        "Voor teams tot 12 personen werkt een combinatie van een actieve ochtend (bijvoorbeeld zeilen of blokarten), een gezamenlijke lunch en een reflectiesessie op een rustige locatie het beste.",
+        "Onze programma's zijn gebouwd voor de hele organisatie of voor meerdaagse bijeenkomsten, van 20 tot 150 personen. Komt u met een kleiner team? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners.",
     },
     {
       question: "Welke actieve bedrijfsuitjes kunnen wij op Vlieland doen?",
       answer:
-        "Blokarten, powerkiten, zeilen, mountainbiken door het duingebied, paardrijden langs de vloedlijn en georganiseerde duinwandelingen. Allemaal te combineren in één programma.",
+        "Een actieve ochtend op het strand of in de duinen, een fietstocht over het eiland of een tocht over het water, uit het aanbod van onze eilandpartners. Allemaal te combineren in één programma; zie de [bouwstenen](/bouwstenen).",
     },
     {
       question: "Hoe combineert u een actief bedrijfsuitje met ontspanning?",
       answer:
-        "Plan een actieve ochtend, gevolgd door een uitgebreide lunch en een rustig middagprogramma, bijvoorbeeld een wandeling met een natuurgids of een bezoek aan museum Tromp's Huys.",
+        "Plan een actieve ochtend, gevolgd door een lunch en een rustig middagprogramma, bijvoorbeeld een wandeling door de duinen of een vrij uur in het dorp.",
     },
   ],
   also: [

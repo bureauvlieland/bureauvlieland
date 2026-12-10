@@ -146,8 +146,8 @@ const Evenementen = () => {
           return <EventSection key={event.title} event={event} number={number} tone={tone} flip={i % 2 === 1} />;
         })}
         <RouteChooser
-          title="Deelnemen met uw groep?"
-          intro="Wij regelen boot, verblijf en het programma rond het evenement. Kies hoe u wilt starten."
+          title="Deelnemen met een grote groep?"
+          intro="Komt u met 20 tot 150 personen naar een evenement op Vlieland? Wij regelen de boot, het verblijf en het programma eromheen: één aanspreekpunt, één factuur, ook tijdens uw verblijf. Start uw aanvraag en wij laten binnen 5 werkdagen weten hoe wij u verder helpen."
         />
         <FaqSection schemaId="evenementen" pageUrl={URL} items={FAQ} />
         <RelatedLinks />

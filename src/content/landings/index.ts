@@ -11,6 +11,7 @@ import { groepsweekendVlieland } from "./groepsweekend-vlieland";
 import { jubileumVlieland } from "./jubileum-vlieland";
 import { familieweekendVlieland } from "./familieweekend-vlieland";
 import { groepsreizenVlieland } from "./groepsreizen-vlieland";
+import { trouwenOpVlieland } from "./trouwen-op-vlieland";
 import { wadlopenVlieland } from "./wadlopen-vlieland";
 import { zeehondentochtenVlieland } from "./zeehondentochten-vlieland";
 
@@ -33,6 +34,7 @@ export const LANDINGS: LandingContent[] = [
   jubileumVlieland,
   familieweekendVlieland,
   groepsreizenVlieland,
+  trouwenOpVlieland,
 ];
 
 /** Activiteitpagina's (tweede sjabloonvariant, `ActivityPage`). */

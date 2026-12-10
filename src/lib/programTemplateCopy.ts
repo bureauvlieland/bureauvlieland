@@ -26,7 +26,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Eén dag, geen overnachting nodig",
     ],
     forWhom:
-      "Bedrijfsuitjes, teamuitjes en groepen vrienden van 15 tot 80 personen die in één dag het beste van Vlieland willen ervaren.",
+      "Bedrijven, verenigingen en vriendengroepen van 20 tot 150 personen die in één dag het beste van Vlieland willen ervaren.",
     vibe: ["Actief", "Ontdekken", "Buiten"],
     practical: [
       "Volledig dagprogramma — vroeg vertrek vanuit Harlingen, retour eind van de middag.",
@@ -49,7 +49,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Geen druk programma — geen stress",
     ],
     forWhom:
-      "Kleine teams (10–30 personen) en vriendengroepen die rust, ruimte en kwaliteit van leven boven een vol programma stellen.",
+      "Groepen van 20 tot 150 personen die rust, ruimte en kwaliteit van leven boven een vol programma stellen.",
     vibe: ["Rustig", "Vrij", "Genieten"],
     practical: [
       "Aankomst rond 10:00, vertrek vanaf circa 17:00.",
@@ -72,7 +72,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Fiets de hele dag inbegrepen",
     ],
     forWhom:
-      "Sportieve teams en actieve groepen van 15 tot 60 personen die houden van wind, zand en gezonde wedijver.",
+      "Sportieve en actieve groepen van 20 tot 150 personen die houden van wind, zand en gezonde wedijver.",
     vibe: ["Sportief", "Energiek", "Outdoor"],
     practical: [
       "Activiteiten vinden plaats op het strand — kleed u op weer en wind.",
@@ -95,7 +95,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Inclusief overnachting tussen de twee dagen",
     ],
     forWhom:
-      "Teams en vriendengroepen van 15 tot 60 personen die avontuur en ontspanning willen combineren in een tweedaagse beleving.",
+      "Bedrijven, verenigingen en vriendengroepen van 20 tot 150 personen die avontuur en ontspanning willen combineren in een tweedaagse beleving.",
     vibe: ["Avontuur", "Verbinding", "Buitenleven"],
     practical: [
       "Tweedaags programma met overnachting op het eiland.",
@@ -118,7 +118,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Begeleide fietstocht en koffie & gebak aan boord",
     ],
     forWhom:
-      "Foodies, culinaire reisgezelschappen en bedrijven (15–40 personen) die hechten aan smaak, kwaliteit en het verhaal achter het product.",
+      "Culinaire reisgezelschappen, verenigingen en bedrijven van 20 tot 150 personen die hechten aan smaak, kwaliteit en het verhaal achter het product.",
     vibe: ["Culinair", "Ambachtelijk", "Sfeervol"],
     practical: [
       "Tweedaags programma met overnachting op het eiland.",
@@ -141,7 +141,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Verzorgde lunch op locatie",
     ],
     forWhom:
-      "Teams (10–30 personen) die echt willen opladen, en vriendengroepen die rust, gezondheid en welzijn vooropstellen.",
+      "Organisaties en groepen van 20 tot 150 personen die echt willen opladen en rust, gezondheid en welzijn vooropstellen.",
     vibe: ["Rust", "Welzijn", "Natuur"],
     practical: [
       "Tweedaags programma met overnachting op het eiland.",
@@ -165,7 +165,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Vrije tijd op de slotdag",
     ],
     forWhom:
-      "Bedrijfsuitjes, congressen en grote groepen (20–80 personen) die meerdere dagen samen optrekken en het maximale uit Vlieland willen halen.",
+      "Bedrijven, congressen en grote groepen van 20 tot 150 personen die meerdere dagen samen optrekken en het maximale uit Vlieland willen halen.",
     vibe: ["Compleet", "Energiek", "Onvergetelijk"],
     practical: [
       "Driedaags programma met twee overnachtingen.",
@@ -188,7 +188,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Twee overnachtingen op het eiland",
     ],
     forWhom:
-      "Kleine teams en groepen (8–24 personen) die diepgaand willen opladen, met gezondheid en welzijn als rode draad.",
+      "Groepen van 20 tot 150 personen die diepgaand willen opladen, met gezondheid en welzijn als rode draad.",
     vibe: ["Mindful", "Natuur", "Verstilling"],
     practical: [
       "Driedaags programma met twee overnachtingen.",
@@ -213,7 +213,7 @@ export const PROGRAM_TEMPLATE_COPY: Record<string, ProgramTemplateCopy> = {
       "Warm buffet aan boord tijdens de terugvaart",
     ],
     forWhom:
-      "Bedrijfsuitjes, familiefeesten, vriendengroepen en relatie-evenementen vanaf circa 30 personen die exclusiviteit, comfort en gastvrijheid zoeken.",
+      "Bedrijven, families, verenigingen en relatie-evenementen van 20 tot 150 personen die exclusiviteit, comfort en gastvrijheid zoeken.",
     vibe: ["Exclusief", "Verzorgd", "Op maat"],
     practical: [
       "Eendaags programma — vertrektijden in overleg.",

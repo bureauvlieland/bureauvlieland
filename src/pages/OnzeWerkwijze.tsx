@@ -14,14 +14,14 @@ const URL = "https://bureauvlieland.nl/onze-werkwijze";
 
 const FAQ = [
   {
-    question: "Wanneer kies ik voor zelf samenstellen en wanneer voor maatwerk?",
+    question: "Wanneer kies ik voor het formulier en wanneer voor de programma-bouwer?",
     answer:
-      "Heeft u een redelijk helder beeld van wat u wilt en is uw groep tot circa 30 personen? Dan komt u met de programma-bouwer snel uit. Bij grotere groepen, complexere wensen of als u liever even wilt sparren, is maatwerk fijner. Wij denken graag met u mee.",
+      "Komt u met een grote groep en met overnachting? Start dan met het formulier: wij maken een voorstel op maat. Heeft u al een helder beeld van de onderdelen, dan kunt u ze alvast zelf samenstellen in de programma-bouwer; wij maken het daarna kloppend. Bent u met een kleinere groep of komt u voor een dag? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners.",
   },
   {
     question: "Wie is mijn aanspreekpunt?",
     answer:
-      "Vanaf het moment dat u contact opneemt heeft u één vast aanspreekpunt bij Bureau Vlieland, voor, tijdens en na uw bezoek. Op het eiland zelf wordt u door de betreffende partners ontvangen; wij zijn op de achtergrond bereikbaar als er iets nodig is.",
+      "Vanaf het moment dat u contact opneemt heeft u één vast aanspreekpunt bij Bureau Vlieland, voor, tijdens en na uw verblijf. Op het eiland ontvangen de eilandpartners uw groep; wij zijn er en lossen op als er iets nodig is.",
   },
   {
     question: "Wat regelt Bureau Vlieland wel, en wat niet?",
@@ -50,13 +50,13 @@ const OnzeWerkwijze = () => {
         <title>Onze werkwijze – groepen organiseren op Vlieland</title>
         <meta
           name="description"
-          content="Zo werkt Bureau Vlieland: zelf uw programma samenstellen of op maat. Eén vast aanspreekpunt, alle eilandpartners geboekt, één overzichtelijke factuur."
+          content="Zo organiseert Bureau Vlieland een meerdaags programma voor groepen van 20 tot 150 personen: één aanspreekpunt, alle eilandpartners geboekt, één factuur."
         />
         <link rel="canonical" href={URL} />
         <meta property="og:title" content="Onze werkwijze – Bureau Vlieland" />
         <meta
           property="og:description"
-          content="Twee routes, één belofte: één partij, één factuur. Ontdek hoe Bureau Vlieland uw programma op Vlieland organiseert."
+          content="Voor groepen van 20 tot 150 personen: één aanspreekpunt, één factuur, ook tijdens uw verblijf. Zo organiseert Bureau Vlieland uw programma op Vlieland."
         />
         {socialImageMeta("/og/onze-werkwijze.jpg")}
         <meta property="og:url" content={URL} />
@@ -69,12 +69,16 @@ const OnzeWerkwijze = () => {
           alt="Groep tijdens een programma van Bureau Vlieland op het eiland"
           eyebrow="Werkwijze"
           title="Onze werkwijze"
-          intro="Eén partij, één factuur: zo organiseren wij uw programma op Vlieland. Zelf samenstellen of op maat, altijd met één vast aanspreekpunt."
+          intro="Voor groepen van 20 tot 150 personen. Wij bemiddelen, regelen, begeleiden en lossen op: één aanspreekpunt, één factuur, ook tijdens uw verblijf."
           cta={{ label: "Start uw aanvraag", to: "/programma-op-maat" }}
           secondary={{ label: "Liever zelf samenstellen?", to: "/programma-samenstellen" }}
         />
         <RouteCards number={routes.number} tone={routes.tone} />
-        <ProcessSteps number={process.number} tone={process.tone} />
+        <ProcessSteps
+          number={process.number}
+          tone={process.tone}
+          note="Een dagprogramma kan ook; de stappen zijn dan korter. Bent u met een kleinere groep? Dan brengen wij uw aanvraag onder bij een van onze vaste eilandpartners."
+        />
         <RouteChooser />
         <FaqSection schemaId="werkwijze" pageUrl={URL} items={FAQ} />
         <RelatedLinks />

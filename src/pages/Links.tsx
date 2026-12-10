@@ -36,7 +36,7 @@ const links = [
   {
     to: "/activiteiten-vlieland",
     label: "Activiteiten op Vlieland",
-    description: "Van zeehondentocht tot Vliehors Expres",
+    description: "Activiteiten via onze eilandpartners",
     icon: Waves,
   },
 

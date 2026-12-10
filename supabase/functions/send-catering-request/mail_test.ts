@@ -5,21 +5,21 @@ const input: CateringMailInput = {
   requestId: "11111111-1111-4111-8111-111111111111",
   referenceNumber: "BV-2611-0042",
   contact: { name: "Anna & Bram", company: "", email: "anna@example.test", phone: "0612345678", notes: "Graag <b>vega</b>", dietary: "" },
-  cateringType: "Walking dinner",
+  cateringType: "Groepsdiner op locatie",
   date: "zaterdag 6 juni 2027",
   startTime: "18:00",
-  locationText: "Strandpaviljoen",
-  hasHorecaOnSite: true,
+  locationText: "De Bolder",
+  hasHorecaOnSite: null,
   guests: 40,
-  items: [{ name: "Hapjes", priceIndication: "€ 12,50 p.p." }],
-  indicativeTotal: 500,
+  items: [],
+  indicativeTotal: null,
   baseUrl: "https://bureauvlieland.nl",
 };
 
 Deno.test("onderwerpen dragen het dossiernummer", () => {
   assertEquals(customerSubject("BV-2611-0042"), "Bevestiging van uw cateringaanvraag (BV-2611-0042)");
   assertEquals(customerSubject(""), "Bevestiging van uw cateringaanvraag");
-  assertEquals(bureauSubject(input), "Nieuwe cateringaanvraag — Walking dinner · 40 personen · zaterdag 6 juni 2027 (BV-2611-0042)");
+  assertEquals(bureauSubject(input), "Nieuwe cateringaanvraag: Groepsdiner op locatie · 40 personen · zaterdag 6 juni 2027 (BV-2611-0042)");
 });
 
 Deno.test("klantmail: u-vorm, 5 werkdagen zoals de site belooft, tekst ontsmet", () => {
@@ -29,6 +29,15 @@ Deno.test("klantmail: u-vorm, 5 werkdagen zoals de site belooft, tekst ontsmet",
   assertStringIncludes(html, "&lt;b&gt;vega&lt;/b&gt;");
   assertEquals(html.includes("<b>vega</b>"), false);
   assertEquals(html.includes("2 werkdagen"), false);
+  assertStringIncludes(html, "De Bolder");
+  assertStringIncludes(html, "vaste eilandpartners");
+});
+
+Deno.test("beide mails: geen BBQ, chefs of gedachtestreepjes", () => {
+  for (const html of [buildCustomerHtml(input), buildBureauHtml(input), bureauSubject(input)]) {
+    assertEquals(/bbq|barbecue|chef/i.test(html), false, html);
+    assertEquals(html.includes("—"), false, html);
+  }
 });
 
 Deno.test("bureaumail: Aan zet met de beloofde termijn en een deeplink naar de aanvraag", () => {

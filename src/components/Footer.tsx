@@ -14,7 +14,7 @@ export const Footer = () => {
             <div>
               <img src={logo} alt="Bureau Vlieland" className="h-16 w-auto mb-4" loading="lazy" />
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Professionele evenementenorganisatie op het mooiste Waddeneiland van Nederland.
+                De onafhankelijke eilandregisseur voor groepen van 20 tot 150 personen op Vlieland. Eén aanspreekpunt, één factuur, ook tijdens uw verblijf.
               </p>
             </div>
 
@@ -79,18 +79,49 @@ export const Footer = () => {
             </div>
           </div>
 
-          {/* Column 2: Wat we organiseren */}
+          {/* Column 2: Programma's */}
           <div>
-            <h4 className="font-semibold text-foreground mb-4">Wat we organiseren</h4>
+            <h4 className="font-semibold text-foreground mb-4">Programma's</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link to="/programma-op-maat" className="hover:text-primary transition-colors font-medium text-foreground">
                   Start uw aanvraag
                 </Link>
               </li>
+              <li><Link to="/meerdaags-bedrijfsuitje-vlieland" className="hover:text-primary transition-colors">Meerdaags bedrijfsuitje</Link></li>
+              <li><Link to="/bedrijfsuitje-vlieland" className="hover:text-primary transition-colors">Bedrijfsuitje</Link></li>
+              <li><Link to="/personeelsuitje-vlieland" className="hover:text-primary transition-colors">Personeelsuitje</Link></li>
+              <li><Link to="/zakelijk-evenement-vlieland" className="hover:text-primary transition-colors">Zakelijk evenement</Link></li>
+              <li><Link to="/teamuitje-vlieland" className="hover:text-primary transition-colors">Teambuilding</Link></li>
+              <li><Link to="/heisessie-vlieland" className="hover:text-primary transition-colors">Heisessie</Link></li>
+              <li><Link to="/incentive-reis-vlieland" className="hover:text-primary transition-colors">Incentive</Link></li>
+              <li><Link to="/groepsweekend-vlieland" className="hover:text-primary transition-colors">Verenigings- en groepsweekend</Link></li>
+              <li><Link to="/familieweekend-vlieland" className="hover:text-primary transition-colors">Familieweekend</Link></li>
+              <li><Link to="/jubileum-vlieland" className="hover:text-primary transition-colors">Jubileum vieren</Link></li>
+              <li><Link to="/trouwen-op-vlieland" className="hover:text-primary transition-colors">Trouwen op Vlieland</Link></li>
+              <li><Link to="/voorbeeldprogrammas" className="hover:text-primary transition-colors">Voorbeeldprogramma's</Link></li>
+              <li><Link to="/referenties" className="hover:text-primary transition-colors">Referenties</Link></li>
+              <li><Link to="/voor-wie" className="hover:text-primary transition-colors font-medium text-foreground">Alle doelgroepen</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 3: Zelf regelen op Vlieland */}
+          <div>
+            <h4 className="font-semibold text-foreground mb-4">Zelf regelen op Vlieland</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>
+                <Link to="/activiteiten-boeken" className="hover:text-primary transition-colors">
+                  Activiteiten direct boeken
+                </Link>
+              </li>
+              <li>
+                <a href="https://bureauvlieland.fietsreserveren.nl/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                  Fietsen huren
+                </a>
+              </li>
               <li>
                 <Link to="/bouwstenen" className="hover:text-primary transition-colors">
-                  Activiteiten
+                  Alle activiteiten
                 </Link>
               </li>
               <li>
@@ -100,75 +131,27 @@ export const Footer = () => {
               </li>
               <li>
                 <Link to="/catering" className="hover:text-primary transition-colors">
-                  Catering
+                  Samen eten
                 </Link>
               </li>
               <li>
                 <Link to="/evenementen" className="hover:text-primary transition-colors">
-                  Evenementen
+                  Agenda
                 </Link>
               </li>
               <li>
-                <Link to="/voorbeeldprogrammas" className="hover:text-primary transition-colors">
-                  Voorbeeldprogramma's
+                <Link to="/programma-samenstellen" className="hover:text-primary transition-colors">
+                  Zelf een programma samenstellen
                 </Link>
               </li>
-              <li>
-                <Link to="/referenties" className="hover:text-primary transition-colors">
-                  Referenties
-                </Link>
-              </li>
-              <li>
-                <Link to="/programma-op-maat" className="hover:text-primary transition-colors">
-                  Programma op maat
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Voor wie */}
-          <div>
-            <h4 className="font-semibold text-foreground mb-4">Voor wie</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/bedrijfsuitje-vlieland" className="hover:text-primary transition-colors">Bedrijfsuitje</Link></li>
-              <li><Link to="/personeelsuitje-vlieland" className="hover:text-primary transition-colors">Personeelsuitje</Link></li>
-              <li><Link to="/meerdaags-bedrijfsuitje-vlieland" className="hover:text-primary transition-colors">Meerdaags bedrijfsuitje</Link></li>
-              <li><Link to="/teamuitje-vlieland" className="hover:text-primary transition-colors">Teambuilding</Link></li>
-              <li><Link to="/heisessie-vlieland" className="hover:text-primary transition-colors">Heisessie</Link></li>
-              <li><Link to="/zakelijk-evenement-vlieland" className="hover:text-primary transition-colors">Zakelijk evenement</Link></li>
-              <li><Link to="/incentive-reis-vlieland" className="hover:text-primary transition-colors">Incentive</Link></li>
-              <li><Link to="/bedrijfsuitje-ideeen-vlieland" className="hover:text-primary transition-colors">Bedrijfsuitje ideeën</Link></li>
-              
-              <li><Link to="/groepsreizen-vlieland" className="hover:text-primary transition-colors">Groepsreis Vlieland</Link></li>
-              <li><Link to="/groepsweekend-vlieland" className="hover:text-primary transition-colors">Groepsweekend</Link></li>
-              <li><Link to="/jubileum-vlieland" className="hover:text-primary transition-colors">Jubileum vieren</Link></li>
-              <li><Link to="/familieweekend-vlieland" className="hover:text-primary transition-colors">Familieweekend</Link></li>
-              <li><Link to="/voor-wie" className="hover:text-primary transition-colors font-medium text-foreground">Alle doelgroepen</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 4: Online boeken */}
-          <div>
-            <h4 className="font-semibold text-foreground mb-4">Online boeken</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <a href="https://verhuur.bureauvlieland.nl/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-                  Materiaalbeheer & verhuur
+                  Materiaalbeheer en verhuur
                 </a>
-              </li>
-              <li>
-                <a href="https://bureauvlieland.fietsreserveren.nl/" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-                  Fietsverhuur
-                </a>
-              </li>
-              <li>
-                <Link to="/activiteiten-boeken" className="hover:text-primary transition-colors">
-                  Losse activiteiten
-                </Link>
               </li>
             </ul>
 
-            <h4 className="font-semibold text-foreground mb-4 mt-8">Onze horeca</h4>
+            <h4 className="font-semibold text-foreground mb-4 mt-8">Eten en drinken op het eiland</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <a href="https://cafeboven.nl" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
@@ -182,9 +165,23 @@ export const Footer = () => {
               </li>
             </ul>
           </div>
+
+          {/* Column 4: Over ons */}
+          <div>
+            <h4 className="font-semibold text-foreground mb-4">Over ons</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li><Link to="/onze-werkwijze" className="hover:text-primary transition-colors">Onze werkwijze</Link></li>
+              <li><Link to="/voor-wie" className="hover:text-primary transition-colors">Voor wie</Link></li>
+              <li><Link to="/over-ons" className="hover:text-primary transition-colors">Over Bureau Vlieland</Link></li>
+              <li><Link to="/partners" className="hover:text-primary transition-colors">Aangesloten partners</Link></li>
+              <li><Link to="/samenwerken" className="hover:text-primary transition-colors">Samenwerken</Link></li>
+              <li><Link to="/contact" className="hover:text-primary transition-colors">Contact</Link></li>
+              <li><Link to="/veelgestelde-vragen" className="hover:text-primary transition-colors">Veelgestelde vragen</Link></li>
+            </ul>
+          </div>
         </div>
 
-        {/* SEO strip — long-tail landings, kept crawlable but uit hoofdmenu */}
+        {/* SEO-strook: long-tail landingspagina's, crawlbaar maar niet in het hoofdmenu */}
         <div className="pt-6 mb-6 border-t border-border">
           <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-3">
             Veelgevraagd op Vlieland
@@ -195,8 +192,7 @@ export const Footer = () => {
             <Link to="/zeehondentochten-vlieland" className="hover:text-primary transition-colors">Zeehondentochten</Link>
             <Link to="/snel-aanvragen" className="hover:text-primary transition-colors">Snel aanvragen</Link>
             <Link to="/activiteiten-boeken" className="hover:text-primary transition-colors">Losse activiteiten boeken</Link>
-            <Link to="/programma-samenstellen" className="hover:text-primary transition-colors">Programma samenstellen</Link>
-            <Link to="/programma-op-maat?nodig=eten" className="hover:text-primary transition-colors">Catering aanvragen</Link>
+            <Link to="/catering-aanvragen" className="hover:text-primary transition-colors">Groepsdiner aanvragen</Link>
           </nav>
         </div>
 
@@ -207,12 +203,6 @@ export const Footer = () => {
 
           {/* Utility row */}
           <nav aria-label="Footer secundair" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            <Link to="/over-ons" className="hover:text-primary transition-colors">Over ons</Link>
-            <Link to="/onze-werkwijze" className="hover:text-primary transition-colors">Onze werkwijze</Link>
-            <Link to="/partners" className="hover:text-primary transition-colors">Partners</Link>
-            <Link to="/samenwerken" className="hover:text-primary transition-colors">Samenwerken</Link>
-            <Link to="/contact" className="hover:text-primary transition-colors">Contact</Link>
-            <Link to="/veelgestelde-vragen" className="hover:text-primary transition-colors">Veelgestelde vragen</Link>
             <Link to="/sitemap" className="hover:text-primary transition-colors">Sitemap</Link>
             <Link to="/algemene-voorwaarden" className="hover:text-primary transition-colors">Algemene voorwaarden</Link>
             <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>

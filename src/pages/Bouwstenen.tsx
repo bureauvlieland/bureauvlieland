@@ -188,7 +188,7 @@ const Bouwstenen = () => {
         <title>Bouwstenen: alle activiteiten en diensten | Bureau Vlieland</title>
         <meta
           name="description"
-          content="Bekijk alle bouwstenen voor uw programma op Vlieland: activiteiten, catering, vervoer en meer. Voeg toe aan uw programma of boek direct."
+          content="De activiteiten die wij via onze eilandpartners in uw programma opnemen, met catering, vervoer en diensten. Voeg toe aan uw programma of boek direct."
         />
         <link rel="canonical" href={URL} />
         <meta property="og:title" content="Bouwstenen | Bureau Vlieland" />
@@ -203,7 +203,7 @@ const Bouwstenen = () => {
         <PageHero
           eyebrow="Bouwstenen"
           title="Alle bouwstenen"
-          intro="Activiteiten, catering, vervoer en diensten: voeg ze toe aan een programma, vraag ze los aan of reserveer direct."
+          intro="Dit zijn de activiteiten die wij via onze eilandpartners in uw programma opnemen, met catering, vervoer en diensten erbij. Voeg ze toe aan een programma, vraag ze los aan of reserveer direct."
           cta={{ label: "Stel een programma samen", to: "/programma-samenstellen" }}
           secondary={{ label: "Eén losse activiteit aanvragen", to: "/snel-aanvragen" }}
         />

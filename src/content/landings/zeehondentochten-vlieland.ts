@@ -83,7 +83,7 @@ export const zeehondentochtenVlieland: ActivityLandingContent = {
       spacing: "compact",
       title: "Voor groepen: als onderdeel van uw dag op Vlieland",
       paragraphs: [
-        "Voor bedrijfsuitjes, teambuilding of familieweekenden combineren wij de zeehondentocht graag met de overtocht vanuit Harlingen, fietsverhuur, een lunch in het dorp en eventueel een wadexcursie.",
+        "Voor groepen van 20 tot 150, bij een bedrijfsuitje, personeelsuitje of familieweekend, combineren wij de zeehondentocht graag met de overtocht vanuit Harlingen, fietsverhuur, lunchpakketten voor onderweg en eventueel een [wadexcursie](/wadlopen-vlieland). Kleinere groepen boeken de tocht direct online op deze pagina; wie meer wil laten regelen, brengen wij onder bij een van onze vaste eilandpartners.",
       ],
       closing: "Eén aanvraag, één aanspreekpunt, één factuur.",
     },

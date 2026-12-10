@@ -2,9 +2,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import type { BuildingBlock } from "@/types/buildingBlock";
+import { CATERING_FORMAT_LABEL, cateringLocationLabel } from "./CateringQuickRequest";
 
 export type CateringSelection = {
-  type: string | null;
+  /** Gekozen locatie (sleutel uit CATERING_LOCATIONS), of null zolang er niets gekozen is. */
+  location: string | null;
   date: Date | null;
   startTime: string;
   locationText: string;
@@ -51,15 +53,6 @@ interface CateringSummaryProps {
   blocks: BuildingBlock[];
 }
 
-const typeLabels: Record<string, string> = {
-  lunch: "Lunch",
-  borrel: "Borrel & receptie",
-  bbq: "BBQ",
-  diner: "Diner",
-  ontbijt: "Ontbijt",
-  maatwerk: "Maatwerk",
-};
-
 export const CateringSummary = ({ selection, blocks }: CateringSummaryProps) => {
   const mainBlock = selection.mainBlockId ? blocks.find((b) => b.id === selection.mainBlockId) : null;
   const addons = selection.addonBlockIds
@@ -74,10 +67,14 @@ export const CateringSummary = ({ selection, blocks }: CateringSummaryProps) => 
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <div className="space-y-1">
-          {selection.type && (
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground">Format</span>
+            <Badge variant="secondary">{CATERING_FORMAT_LABEL}</Badge>
+          </div>
+          {selection.location && (
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Type</span>
-              <Badge variant="secondary">{typeLabels[selection.type] || selection.type}</Badge>
+              <span className="text-muted-foreground">Locatie</span>
+              <span>{cateringLocationLabel(selection.location) || selection.location}</span>
             </div>
           )}
           {selection.date && (
@@ -94,7 +91,7 @@ export const CateringSummary = ({ selection, blocks }: CateringSummaryProps) => 
           )}
           {selection.locationText && (
             <div className="flex items-start justify-between gap-2">
-              <span className="text-muted-foreground">Locatie</span>
+              <span className="text-muted-foreground">Toelichting</span>
               <span className="text-right">{selection.locationText}</span>
             </div>
           )}
@@ -132,7 +129,7 @@ export const CateringSummary = ({ selection, blocks }: CateringSummaryProps) => 
           </div>
           {hasIndicative && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Eén of meer items zijn op aanvraag — definitieve prijs in de offerte.
+              Eén of meer items zijn op aanvraag; de definitieve prijs staat in de offerte.
             </p>
           )}
         </div>
