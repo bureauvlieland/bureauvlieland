@@ -16,7 +16,6 @@ import { getBlockImage, getProviderName } from "@/lib/buildingBlockUtils";
 import { usePublicPartnerUnavailability } from "@/hooks/usePublicPartnerUnavailability";
 import { PartnerAvailabilityNote } from "@/components/shared/PartnerAvailabilityNote";
 import { FaqSection } from "@/components/FaqSection";
-import { SeeAlsoActivities } from "@/components/SeeAlsoActivities";
 import { ReviewsBlock } from "@/components/reviews/ReviewsBlock";
 import { getActivityContent } from "@/content/activityContent";
 import { buildFallbackFaq } from "@/lib/activityFallbackFaq";
@@ -346,8 +345,6 @@ const ActiviteitDetail = () => {
         )}
 
         <ReviewsBlock scope={{ blockId: block.id }} fallbackToGoogle={false} title="Wat groepen zeggen" tone="sand" />
-
-        <SeeAlsoActivities currentSlug={block.slug ?? block.id} />
 
         {related.length > 0 && (
           <Section tone="muted" spacing="compact">

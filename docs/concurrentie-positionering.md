@@ -1,8 +1,17 @@
 # Concurrentiepositie: waarom kiezen voor Bureau Vlieland?
 
-Status: analyse, geen concrete bouwtaken — voedt de roadmap-discussie.
+Status: analyse, geen concrete bouwtaken; voedt de roadmap-discussie.
 Aangevraagd door Erwin (10 september) naar aanleiding van islandevents.nl en
 wadevents.nl.
+
+Notitie (10 december 2026): het zelfbedieningsargument uit deze analyse (de
+klant stelt zelf samen en boekt zelf) is losgelaten. Sinds
+`docs/plan-website-2027.md` positioneert Bureau Vlieland zich als de
+onafhankelijke eilandregisseur voor groepen van 20 tot 150 personen, met
+één aanspreekpunt en één factuur; direct online boeken van losse
+activiteiten en zelf fietsen huren blijven bestaan als "Zelf regelen op
+Vlieland". Vergelijkende claims over andere aanbieders staan niet op de
+site.
 
 Ik kon beide sites niet rechtstreeks openen vanuit deze omgeving (extern
 webverkeer is hier geblokkeerd), maar wel via zoekresultaten en cache-tekst

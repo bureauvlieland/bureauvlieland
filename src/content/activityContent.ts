@@ -1,7 +1,7 @@
 /**
  * Verdiepende, unieke content per activiteit (SEO + AI-citatie).
  *
- * Alleen de tien belangrijkste activiteiten hebben hier een entry.
+ * Alleen gepubliceerde bouwstenen met verdiepende tekst hebben hier een entry.
  * Ontbreekt een slug, dan valt `/activiteit/:slug` terug op de
  * standaardweergave uit de database.
  *
@@ -14,7 +14,7 @@ import type { FaqItem } from "@/components/FaqSection";
 export type ActivityContent = {
   /** Eén citeerbare samenvattende zin (AI Overviews / ChatGPT). */
   summary: string;
-  /** Verdiepende alinea's — unieke tekst, geen herhaling van de DB-omschrijving. */
+  /** Verdiepende alinea's: unieke tekst, geen herhaling van de DB-omschrijving. */
   paragraphs: string[];
   /** Praktische feiten als label/waarde-paren. */
   practical: { label: string; value: string }[];
@@ -29,20 +29,20 @@ export const activityContent: Record<string, ActivityContent> = {
       "De zeehondentocht op Vlieland duurt ongeveer 45 minuten, vertrekt vanuit de haven van Oost-Vlieland en vaart langs de zandbanken waar gewone en grijze zeehonden liggen te rusten.",
     paragraphs: [
       "Rondom Vlieland liggen de zandplaten van de Waddenzee, en juist daar komen zeehonden bij laag water uit het water om te rusten en op te warmen. Vanaf het water komt u dichterbij dan vanaf het strand ooit lukt: de boot houdt respectvol afstand, maar met een verrekijker of een telelens ziet u de dieren duidelijk liggen. U treft er twee soorten aan: de gewone zeehond (kleiner, ronde kop) en de grijze zeehond (fors, met een langgerekte 'paardenkop').",
-      "De tocht wordt gepland op het getij, niet op de klok. De schipper kiest een vertrektijd rond laagwater, want alleen dan liggen de platen droog. Voor groepen betekent dat: het vaarmoment is leidend, en de rest van het dagprogramma bouwen wij daaromheen. Dat is precies het soort puzzel dat wij voor u oplossen — u krijgt één programma en één factuur.",
+      "De tocht wordt gepland op het getij, niet op de klok. De schipper kiest een vertrektijd rond laagwater, want alleen dan liggen de platen droog. Voor groepen betekent dat: het vaarmoment is leidend, en de rest van het dagprogramma bouwen wij daaromheen. Dat is precies het soort puzzel dat wij voor u oplossen: u krijgt één programma en één factuur.",
       "Onderweg vertelt de schipper over het ontstaan van de Waddenzee, de werking van eb en vloed en over het herstel van de zeehondenpopulatie in de afgelopen decennia. Het is daarmee net zo goed een korte natuurexcursie als een boottocht. Doordat de tocht kort is en u aan boord blijft, is dit voor gezelschappen met kinderen een laagdrempelige manier om het wad van dichtbij te beleven.",
     ],
     practical: [
       { label: "Duur", value: "Circa 45 minuten varen" },
       { label: "Vertrekpunt", value: "Reddingbootsteiger, jachthaven Oost-Vlieland" },
-      { label: "Prijs", value: "€32,50 p.p. — hele boot exclusief €425" },
+      { label: "Prijs", value: "€32,50 p.p., hele boot exclusief €425" },
       { label: "Groepsgrootte", value: "10 tot 40 personen" },
       { label: "Seizoen", value: "Voorjaar t/m najaar; afhankelijk van getij" },
-      { label: "Weersafhankelijk", value: "Ja — bij harde wind kan de tocht vervallen" },
+      { label: "Weersafhankelijk", value: "Ja, bij harde wind kan de tocht vervallen" },
     ],
     goodToKnow: [
       "Neem een verrekijker mee; de boot houdt bewust afstand van de dieren.",
-      "Op het water is het altijd kouder dan aan wal — een winddichte jas is geen overbodige luxe.",
+      "Op het water is het altijd kouder dan aan wal; een winddichte jas is geen overbodige luxe.",
       "Zeehonden zien is nooit gegarandeerd, maar in de praktijk is de kans zeer groot rond laagwater.",
     ],
     faq: [
@@ -54,7 +54,7 @@ export const activityContent: Record<string, ActivityContent> = {
       {
         question: "Ziet u gegarandeerd zeehonden?",
         answer:
-          "Een garantie geeft niemand — het zijn wilde dieren. De tocht wordt echter rond laagwater gepland, wanneer de zeehonden op de droogvallende zandplaten liggen. In de praktijk worden er vrijwel altijd zeehonden gespot.",
+          "Een garantie geeft niemand, het zijn wilde dieren. De tocht wordt echter rond laagwater gepland, wanneer de zeehonden op de droogvallende zandplaten liggen. In de praktijk worden er vrijwel altijd zeehonden gespot.",
       },
       {
         question: "Kan de zeehondentocht met een grote groep?",
@@ -119,7 +119,7 @@ export const activityContent: Record<string, ActivityContent> = {
     summary:
       "De Vliehors Expres rijdt in ongeveer twee uur met een omgebouwde legertruck over de Vliehors, de twintig vierkante kilometer grote zandvlakte aan de westkant van Vlieland die de Sahara van het Noorden wordt genoemd.",
     paragraphs: [
-      "De Vliehors is het grootste zandstrand van Europa en normaal gesproken niet zomaar toegankelijk: het gebied wordt deels gebruikt als militair oefenterrein en is verder beschermd natuurgebied. Met de Vliehors Expres — een oude legertruck met ramen — rijdt u er wél overheen, onder begeleiding van een chauffeur-gids die het terrein op zijn duimpje kent.",
+      "De Vliehors is het grootste zandstrand van Europa en normaal gesproken niet zomaar toegankelijk: het gebied wordt deels gebruikt als militair oefenterrein en is verder beschermd natuurgebied. Met de Vliehors Expres, een oude legertruck met ramen, rijdt u er wél overheen, onder begeleiding van een chauffeur-gids die het terrein op zijn duimpje kent.",
       "Onderweg passeert u de wrakstukken en de betonnen doelen van het schietterrein, komt u langs plekken waar zeehonden op de zandbanken liggen en rijdt u naar de Posthuys-zijde van het eiland. De gids vertelt over strandingen, over de verdwenen dorpen van West-Vlieland en over hoe wind en zee dit landschap elk jaar opnieuw vormgeven.",
       "Omdat het gebied leeg en weids is, werkt de rit uitstekend als opening van een groepsdag: iedereen zit samen in één truck, er is niets dat afleidt, en aan het eindpunt kunt u uitstappen voor een strandwandeling. De rit vertrekt vanaf Badweg 6 en wordt geboekt voor gezelschappen van 15 tot 50 personen.",
     ],
@@ -133,7 +133,7 @@ export const activityContent: Record<string, ActivityContent> = {
     ],
     goodToKnow: [
       "De Vliehors is militair oefenterrein; op oefendagen kan de route worden aangepast.",
-      "Het waait er vrijwel altijd — neem een jas mee, ook op zomerse dagen.",
+      "Het waait er vrijwel altijd; neem een jas mee, ook op zomerse dagen.",
       "Raap niets op wat op munitie of metaal lijkt en blijf bij de groep.",
     ],
     faq: [
@@ -155,7 +155,7 @@ export const activityContent: Record<string, ActivityContent> = {
       {
         question: "Gaat de tocht bij regen door?",
         answer:
-          "In de regel wel — u zit in de truck. Alleen bij storm of bij militaire oefeningen kan de rit worden verplaatst of aangepast.",
+          "In de regel wel, u zit in de truck. Alleen bij storm of bij militaire oefeningen kan de rit worden verplaatst of aangepast.",
       },
     ],
   },
@@ -165,7 +165,7 @@ export const activityContent: Record<string, ActivityContent> = {
       "Powerkiten op het strand van Vlieland duurt ongeveer anderhalf uur, gebeurt met tweelijns- of vierlijnsmatrassen onder begeleiding van een instructeur en vraagt geen voorkennis.",
     paragraphs: [
       "Op het brede Noordzeestrand van Vlieland staat vrijwel altijd wind, en dat maakt het eiland een van de betere plekken in Nederland om te powerkiten. U begint met een kleine kite om het stuurgevoel te pakken te krijgen, en werkt op naar een groter model dat u echt over het zand trekt. De instructeur legt eerst het windvenster uit: waar in de lucht de kite kracht maakt en waar juist niet.",
-      "Het aantrekkelijke van powerkiten als groepsactiviteit is dat de leercurve steil is. Binnen een kwartier stuurt iedereen zijn eigen kite, en na een half uur staan de eerste deelnemers te slippen over het strand. Dat levert precies de mix van spanning en gelach op waar teamdagen om vragen — zonder dat u sportief hoeft te zijn.",
+      "Het aantrekkelijke van powerkiten als groepsactiviteit is dat de leercurve steil is. Binnen een kwartier stuurt iedereen zijn eigen kite, en na een half uur staan de eerste deelnemers te slippen over het strand. Dat levert precies de mix van spanning en gelach op waar teamdagen om vragen, zonder dat u sportief hoeft te zijn.",
       "De activiteit is uitstekend te combineren met blokarten op hetzelfde stuk strand ter hoogte van bushalte Ankerplaats; het materiaal en de begeleiding staan dan al klaar. Houd er rekening mee dat er op die locatie geen toiletvoorzieningen zijn. Wij plannen het als één blok in het dagprogramma, inclusief het fietsen naar het strand en terug.",
     ],
     practical: [
@@ -173,7 +173,7 @@ export const activityContent: Record<string, ActivityContent> = {
       { label: "Locatie", value: "Strand t.h.v. bushalte Ankerplaats, Oost-Vlieland" },
       { label: "Prijs", value: "€35,00 per persoon" },
       { label: "Groepsgrootte", value: "10 tot 40 personen" },
-      { label: "Voorkennis", value: "Niet nodig — beginners zijn welkom" },
+      { label: "Voorkennis", value: "Niet nodig, beginners zijn welkom" },
       { label: "Voorzieningen", value: "Op de locatie zijn geen toiletvoorzieningen aanwezig" },
     ],
     goodToKnow: [
@@ -240,52 +240,12 @@ export const activityContent: Record<string, ActivityContent> = {
     ],
   },
 
-  blokarten: {
-    summary:
-      "Blokarten op Vlieland is strandzeilen in een driewielige kar met zeil; een sessie duurt ongeveer 1 uur, kost €32,50 per persoon en wordt geboekt voor groepen van 8 tot 16 personen.",
-    paragraphs: [
-      "Een blokart is een lage driewieler met een zeil, waarmee u over het harde, natte zand langs de vloedlijn racet. Sturen doet u met uw voeten, snelheid regelt u met het touw waarmee u het zeil aantrekt of laat vieren. Dat klinkt technisch, maar in de praktijk rijdt vrijwel iedereen na een korte instructie zelfstandig een baan.",
-      "Doordat u vlak boven het zand zit, voelt de snelheid als het dubbele. Er zit een natuurlijke competitie in: groepen gaan onherroepelijk tijden vergelijken. Voor teamdagen is dat een sterke motor — het is fysiek licht maar mentaal fanatiek.",
-      "Blokarten kan alleen bij laag water en met pal aanlandige wind. Er is minimaal windkracht 3 (8 tot 10 knopen) nodig; windkracht 4 tot 6 geeft de beste omstandigheden. Bij te weinig of juist te veel wind kan de activiteit worden verschoven. De instructeur beslist dat op de dag zelf; wij zorgen dan voor een passend alternatief in hetzelfde tijdvak.",
-    ],
-    practical: [
-      { label: "Duur", value: "Circa 1 uur" },
-      { label: "Locatie", value: "Strand t.h.v. bushalte Ankerplaats, Oost-Vlieland" },
-      { label: "Prijs", value: "€32,50 per persoon" },
-      { label: "Groepsgrootte", value: "8 tot 16 personen" },
-      { label: "Voorwaarden", value: "Laag water en pal aanlandige wind, minimaal windkracht 3" },
-      { label: "Voorzieningen", value: "Op de locatie zijn geen toiletvoorzieningen aanwezig" },
-    ],
-    goodToKnow: [
-      "Draag een zonnebril of sportbril: opspattend zand is het enige echte ongemak.",
-      "Instructie door een begeleider hoort bij de activiteit.",
-      "Ook geschikt voor deelnemers die niet sportief zijn: u zit, u rent niet.",
-    ],
-    faq: [
-      {
-        question: "Wat is blokarten precies?",
-        answer:
-          "Blokarten is strandzeilen in een lage driewielige kar met een zeil. U stuurt met de voeten en regelt de snelheid met het zeiltouw. Een sessie duurt ongeveer 1 uur inclusief instructie en kost €32,50 per persoon.",
-      },
-      {
-        question: "Wanneer kan er geblokart worden?",
-        answer:
-          "Alleen bij laag water en pal aanlandige wind. Er is minimaal windkracht 3 nodig; windkracht 4 tot 6 geeft de beste omstandigheden. De instructeur beoordeelt dat op de dag zelf.",
-      },
-      {
-        question: "Is blokarten gevaarlijk?",
-        answer:
-          "Nee, mits u de instructie van de begeleider volgt. Het zwaartepunt van de kar ligt zeer laag en de activiteit gaat alleen door bij geschikte wind- en waterstand. Blokarten wordt geboekt voor 8 tot 16 personen.",
-      },
-    ],
-  },
-
   vuurtorenbezoek: {
     summary:
       "Het vuurtorenbezoek op Vlieland duurt ongeveer een uur, gaat via een trap naar boven en levert bij helder weer uitzicht op het hele eiland, de Waddenzee en de buureilanden.",
     paragraphs: [
       "De vuurtoren van Vlieland staat op het hoogste duin van het eiland, waardoor u al vanaf de voet ver kijkt. Boven op het balkon ziet u in één blik hoe smal Vlieland eigenlijk is: aan de ene kant de Noordzee met de eindeloze branding, aan de andere kant het wad met zijn geulen en platen. Bij helder weer herkent u Terschelling en Texel aan de horizon.",
-      "De beklimming gaat via een trap; er is geen lift. Dat maakt het bezoek minder geschikt voor wie slecht ter been is, maar de klim is met rustpunten goed te doen. Boven is beperkt ruimte, dus grotere groepen gaan in kleinere clusters naar boven — daar houden wij in de planning rekening mee.",
+      "De beklimming gaat via een trap; er is geen lift. Dat maakt het bezoek minder geschikt voor wie slecht ter been is, maar de klim is met rustpunten goed te doen. Boven is beperkt ruimte, dus grotere groepen gaan in kleinere clusters naar boven; daar houden wij in de planning rekening mee.",
       "Als programmaonderdeel werkt het vuurtorenbezoek het best aan het begin van een verblijf: het geeft deelnemers meteen gevoel voor de schaal en de indeling van het eiland, waardoor de rest van het programma logischer voelt. Combineer het met een fietstocht die vanaf de vuurtoren het dorp in of de duinen door gaat.",
     ],
     practical: [
@@ -297,7 +257,7 @@ export const activityContent: Record<string, ActivityContent> = {
       { label: "Beste moment", value: "Helder weer; begin van het verblijf" },
     ],
     goodToKnow: [
-      "Op het balkon staat vrijwel altijd wind — houd petten en losse spullen vast.",
+      "Op het balkon staat vrijwel altijd wind; houd petten en losse spullen vast.",
       "Niet geschikt voor deelnemers met hoogtevrees of ernstige knieklachten.",
       "Neem een camera of verrekijker mee; bij helder zicht ziet u de buureilanden.",
     ],
@@ -337,7 +297,7 @@ export const activityContent: Record<string, ActivityContent> = {
       { label: "Ondergrond", value: "Verharde fietspaden" },
     ],
     goodToKnow: [
-      "Regen op Vlieland komt zijdelings — een winddichte jas werkt beter dan een paraplu.",
+      "Regen op Vlieland komt zijdelings; een winddichte jas werkt beter dan een paraplu.",
       "Met e-bikes blijft een gemengde groep makkelijker bij elkaar.",
       "Wij reserveren de fietsen vooraf; in het hoogseizoen is dat geen overbodige luxe.",
     ],
@@ -374,7 +334,7 @@ export const activityContent: Record<string, ActivityContent> = {
       { label: "Prijs", value: "€8,00 per volwassene, €5,50 per kind (4 t/m 12 jaar)" },
       { label: "Open sinds", value: "Voorjaar 2020, na restauratie door vrijwilligers" },
       { label: "Te zien", value: "Tentoonstelling, korte film, loopgraven, elf bunkers en buitenmuseum" },
-      { label: "Weer", value: "Grotendeels binnen — ook een goede optie bij regen" },
+      { label: "Weer", value: "Grotendeels binnen, ook een goede optie bij regen" },
     ],
     goodToKnow: [
       "Trek een extra laag aan: in de bunker is het ook in de zomer koel.",
@@ -416,7 +376,7 @@ export const activityContent: Record<string, ActivityContent> = {
       { label: "Voorzieningen", value: "Op de locatie zijn geen toiletvoorzieningen aanwezig" },
     ],
     goodToKnow: [
-      "Wij verdelen de subgroepen vooraf in overleg met u — dat scheelt tijd op het strand.",
+      "Wij verdelen de subgroepen vooraf in overleg met u; dat scheelt tijd op het strand.",
       "Combineer met een borrel of BBQ op locatie aansluitend.",
       "Kleding die tegen zand en water kan is verstandig; neem een extra set mee.",
     ],
