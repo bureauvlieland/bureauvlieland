@@ -28,6 +28,14 @@ export interface EmailTypeInfo {
 }
 
 export const EMAIL_TYPES: Record<string, EmailTypeInfo> = {
+  // Evenementen en tickets (bestellingen via de kassa)
+  bestelling_wacht_op_betaling: { label: "Bestelling geplaatst, wacht op betaling", category: "Klant" },
+  bestelling_bevestiging: { label: "Bestelling betaald, tickets verstuurd", category: "Klant" },
+  bestelling_herinnering: { label: "Betaalherinnering bestelling", category: "Klant" },
+  bestelling_vervallen: { label: "Bestelling vervallen (niet betaald)", category: "Klant" },
+  bestelling_terugbetaald: { label: "Terugbetaling bestelling", category: "Klant" },
+  bestelling_geannuleerd: { label: "Bestelling geannuleerd", category: "Klant" },
+
   // Aanvragen
   program_request_bureau: { label: "Nieuwe aanvraag (melding bureau)", category: "Aanvraag" },
   program_request_customer: { label: "Aanvraag bevestigd aan klant", category: "Aanvraag" },
