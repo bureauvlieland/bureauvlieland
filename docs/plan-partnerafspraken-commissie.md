@@ -2,8 +2,9 @@
 
 Status: onderzoek en plan 9 december 2026; de twee conceptafspraken staan in
 migratie `20261209120000_partnerafspraken-commissie.sql` (versie 1, ingang
-1 januari 2027, status concept). Alle vijf fasen gebouwd op 9 december (zie
-Voortgang). Publiceren blijft handwerk in Systeem, Partnerafspraken.
+1 januari 2027, status concept). Alle vijf fasen gebouwd op 9 december, de
+herinnering na 14 dagen op 10 december (zie Voortgang). Publiceren blijft
+handwerk in Systeem, Partnerafspraken.
 
 ## Voortgang
 
@@ -39,7 +40,23 @@ staan en zegt de toast dat), "Opnieuw publiceren" vraagt met of zonder
 mail, een gepubliceerde versie heeft de knop "Partners mailen" (of "Nog
 niet gemailde partners mailen"), en onder de status staat hoeveel partners
 de mail kregen (`usePartnerAgreementMailSummaries`, `agreementMailSummaries`
-met test). Niet gebouwd: de herinnering na 14 dagen.
+met test).
+
+**Herinnering na 14 dagen (10 december 2026).** Eigen dagelijkse job, niet
+via de digest: edge function `send-agreement-reminders` (service role, geen
+JWT, `dryRun` mogelijk), ingepland met migratie
+`20261214100000_partnerafspraken-herinnering.sql` op 07:15 UTC. De selectie
+is puur en getest in `_shared/partnerAgreementMail.ts`
+(`agreementRemindersDue`): per sleutel alleen de laatste gepubliceerde
+versie, minimaal 14 dagen na `published_at`, alleen actieve partners in het
+bereik met account en e-mailadres die deze versie nog niet accepteerden. De
+mail (`buildAgreementReminderMail`, u-vorm) noemt het aantal dagen, de
+versie en de ingangsdatum en linkt naar het portaal. Elke partner krijgt per
+versie hooguit één herinnering: idempotentiesleutel
+`partner-agreement-reminder-<afspraak>-<partner>` met een venster van een
+jaar. Logging in `email_log` als `partner_agreement_reminder`; de admin telt
+het mee in de rij van de afspraak ("N herinnerd"). Tests in
+`send-agreement-reminders/reminders.test.ts`.
 
 **Fase 5 (9 december 2026).** Migratie
 `20261211100000_commissie-standaardpercentages.sql`: één instelling
@@ -300,8 +317,9 @@ Gebouwd op 9 december, zie Voortgang.
   overgeslagen. Bij "Opnieuw publiceren" eerst de vraag of de mail opnieuw
   moet. In de rij van de afspraak het aantal verstuurde mails uit
   `email_log`.
-- Buiten deze fase: een herinnering na 14 dagen aan partners die nog open
-  staan, via de dagelijkse digest.
+- Gebouwd op 10 december 2026 (zie Voortgang): een herinnering na 14 dagen
+  aan partners die nog open staan, als eigen dagelijkse job in plaats van
+  via de digest.
 
 ## Fase 3: twee grondslagen voor logiespartners
 

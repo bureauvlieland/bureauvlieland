@@ -90,3 +90,105 @@ export function buildAgreementPublishedMail(agreement: AgreementMailAgreement, p
 
   return { subject, html: `<div>${aanhef}${intro}${toelichting}${verzoek}${knop}${vragen}${groet}</div>` };
 }
+
+// ── Herinnering na 14 dagen ─────────────────────────────────────────────────
+
+export const AGREEMENT_REMINDER_EMAIL_TYPE = "partner_agreement_reminder";
+
+/** Na zoveel dagen zonder akkoord krijgt een partner een herinnering. */
+export const AGREEMENT_REMINDER_AFTER_DAYS = 14;
+
+/** Sleutel van de herinnering; één herinnering per partner per versie. */
+export function agreementReminderIdempotencyKey(agreementId: string, partnerId: string): string {
+  return `partner-agreement-reminder-${agreementId}-${partnerId}`;
+}
+
+export interface ReminderAgreement extends AgreementMailAgreement {
+  status: string;
+  published_at: string | null;
+}
+
+export interface ReminderPartner extends AgreementScopePartner {
+  id: string;
+  name: string;
+  email: string | null;
+  auth_user_id: string | null;
+}
+
+export interface ReminderAcceptance {
+  agreement_id: string;
+  partner_id: string;
+}
+
+export interface ReminderDue {
+  agreement: ReminderAgreement;
+  partner: ReminderPartner;
+  /** Dagen sinds publicatie. */
+  daysOpen: number;
+}
+
+/** Per sleutel de laatste gepubliceerde versie. */
+export function currentPublishedAgreements<T extends Pick<ReminderAgreement, "key" | "version" | "status">>(agreements: T[]): T[] {
+  const perKey = new Map<string, T>();
+  for (const a of agreements) {
+    if (a.status !== "published") continue;
+    const huidig = perKey.get(a.key);
+    if (!huidig || a.version > huidig.version) perKey.set(a.key, a);
+  }
+  return [...perKey.values()];
+}
+
+/**
+ * Wie krijgt vandaag een herinnering? Partners met portaalaccount en
+ * e-mailadres waarvoor de huidige versie van een afspraak geldt, die er nog
+ * geen akkoord op gaven, zodra de publicatie `afterDays` dagen geleden is.
+ * Of de partner al eerder een herinnering kreeg, bewaakt de idempotentie
+ * in `email_log`; dat zit niet hier.
+ */
+export function agreementRemindersDue(input: {
+  agreements: ReminderAgreement[];
+  acceptances: ReminderAcceptance[];
+  partners: ReminderPartner[];
+  now: Date;
+  afterDays?: number;
+}): ReminderDue[] {
+  const afterDays = input.afterDays ?? AGREEMENT_REMINDER_AFTER_DAYS;
+  const accepted = new Set(input.acceptances.map((c) => `${c.agreement_id}:${c.partner_id}`));
+  const out: ReminderDue[] = [];
+  for (const agreement of currentPublishedAgreements(input.agreements)) {
+    if (!agreement.published_at) continue;
+    const gepubliceerd = new Date(agreement.published_at).getTime();
+    if (Number.isNaN(gepubliceerd)) continue;
+    const daysOpen = Math.floor((input.now.getTime() - gepubliceerd) / 86_400_000);
+    if (daysOpen < afterDays) continue;
+    for (const partner of input.partners) {
+      if (!agreementAppliesToPartner(agreement, partner)) continue;
+      if (!partner.auth_user_id || !partner.email) continue;
+      if (accepted.has(`${agreement.id}:${partner.id}`)) continue;
+      out.push({ agreement, partner, daysOpen });
+    }
+  }
+  return out;
+}
+
+/**
+ * Onderwerp en tekst van de herinnering. U-vorm, zonder gedachtestreepjes.
+ * `{{partner_name}}` blijft staan voor `personalize`.
+ */
+export function buildAgreementReminderMail(agreement: AgreementMailAgreement, portalUrl: string, daysOpen: number): AgreementPublishedMail {
+  const titel = sanitizeHtml(agreement.title);
+  const ingang = formatDutchDate(agreement.effective_from);
+  const subject = `Herinnering: uw akkoord op de afspraak ${agreement.title}`;
+  const p = (inner: string) => `<p style="margin:0 0 16px; font-size:15px; line-height:1.6; color:#1a1a1a;">${inner}</p>`;
+  const aanhef = p("Beste {{partner_name}},");
+  const intro = p(
+    `${daysOpen} dagen geleden publiceerde Bureau Vlieland de afspraak <strong>${titel}</strong> (versie ${agreement.version}) in het partnerportaal. Wij hebben uw akkoord daarop nog niet ontvangen. De afspraak geldt vanaf ${ingang}.`,
+  );
+  const verzoek = p(
+    "Wilt u de afspraak in het portaal lezen en daar uw akkoord geven? Dat kost een minuut. Uw akkoord wordt vastgelegd met datum, versie en de tekst van dat moment.",
+  );
+  const knop = `<p style="margin:0 0 24px;"><a href="${portalUrl}" style="display:inline-block; padding:12px 20px; background-color:#1a1a1a; color:#ffffff; text-decoration:none; border-radius:6px; font-size:15px;">Naar de afspraken in het portaal</a></p>`;
+  const vragen = p("Heeft u vragen of bezwaren bij de afspraak? Antwoord dan op deze mail, dan nemen wij contact met u op.");
+  const groet = p("Met vriendelijke groet,<br>Bureau Vlieland");
+  return { subject, html: `<div>${aanhef}${intro}${verzoek}${knop}${vragen}${groet}</div>` };
+}
