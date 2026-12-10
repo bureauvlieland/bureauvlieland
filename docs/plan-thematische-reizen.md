@@ -1,6 +1,7 @@
 # Plan: evenementen, tickets en arrangementen voor losse gasten
 
-Status: concept, versie 2 van 10 december 2026. Nog niets gebouwd.
+Status: concept, versie 2 van 10 december 2026, aangevuld met het besluit
+Mollie (Erwin, 10 december). Nog niets gebouwd.
 Versie 1 van dezelfde dag ging over "thematische reizen met inschrijving".
 Erwin heeft het doel daarna scherper gezet, en dat verandert het concept:
 
@@ -15,9 +16,10 @@ Erwin heeft het doel daarna scherper gezet, en dat verandert het concept:
 - **De boot zit niet in het pakket.** Dat zou heel veel losse boekingen
   betekenen. Rederij Doeksen geeft kortingscodes uit voor evenementen, zodat
   gasten zelf boeken; wij sturen de code mee na betaling.
-- **Betalen via factuur** zoals nu, geen betaalprovider (besluit van
-  eerder op 10 december). Bij losse ticketverkoop wringt dat; zie "Betalen"
-  en besluit 5.
+- **Betalen: factuur én Mollie.** Eerder op 10 december was het besluit
+  "via factuur, geen betaalprovider"; na het advies hieronder heeft Erwin
+  besloten Mollie erbij te bouwen. De factuur blijft de basis, Mollie
+  (iDEAL) wordt een tweede manier om die factuur te voldoen, in fase 1.
 
 De oorspronkelijke vraag blijft staan: thematische reizen (fotografieweekend,
 verzorging, logies, workshops, vrije tijd) uit de bouwstenen of op maat, en
@@ -54,7 +56,7 @@ tickets verkopen voor zaterdag 25 september 2027, dus vanaf het late
 voorjaar. Dat zet de kern van de module (tickets, bestelling, betaling,
 e-ticket) als eerste, logies en allotments direct daarna, en de
 organisatorlaag voor Podium Vlieland vóór hun verkoopstart in de zomer.
-Samen circa 19 bouwdagen in vier fasen.
+Samen circa 20 bouwdagen in vier fasen.
 
 ## Wat er nu is (inventaris 10 december 2026)
 
@@ -313,37 +315,62 @@ boekhouder welk model daar past (besluit 2).
 
 ### Betalen
 
-Besluit van 10 december: via factuur zoals nu, geen betaalprovider. Dat
-betekent: elke bestelling maakt direct een factuur met de bestaande
-betaalpagina (IBAN, kenmerk, QR-code), de bankkoppeling herkent de
-betaling en zet de bestelling op betaald, waarna tickets en code worden
-verstuurd. Een bestelling houdt haar plaatsen vast tot de betaaltermijn
-verloopt.
+Besluit Erwin, 10 december: de factuur blijft de basis, en Mollie komt
+erbij voor directe betaling. Zo werkt het:
 
-Wat daar bij losse tickets aan vastzit, eerlijk benoemd:
+- Elke bestelling maakt direct een factuur (`bureau_invoices`, type
+  deelfactuur of volledig, gekoppeld aan de bestelling). Die factuur is
+  het ene ding dat betaald moet worden; hoe, maakt voor de boekhouding
+  niet uit.
+- **Mollie** is de eerste knop op de bevestigingspagina: iDEAL, en als
+  Mollie ze aan heeft staan ook creditcard, Bancontact en Apple Pay. Na
+  een geslaagde betaling meldt Mollie zich bij onze webhook; de factuur
+  wordt op betaald gezet, de bestelling wordt definitief en de tickets en
+  de bootcode gaan direct de deur uit. Dat is de weg voor losse tickets en
+  voor de meeste arrangementen.
+- **Overschrijving** blijft als tweede knop met de bestaande betaalpagina
+  (IBAN, kenmerk, QR-code); de bankkoppeling herkent de betaling. Dat is
+  de weg voor groepen, bedrijven en gasten die geen iDEAL willen, en
+  standaard bij bedragen boven een in te stellen grens (voorstel € 1.000).
+- Een bestelling houdt haar plaatsen vijftien minuten vast tijdens het
+  afrekenen. Kiest de gast overschrijving, dan blijft de reservering
+  staan tot de betaaltermijn (twee dagen) verloopt, met een herinnering na
+  één dag. Bij Mollie is de plek na de betaling binnen seconden definitief
+  of na vijftien minuten weer vrij.
+- Terugbetalen bij annulering of afgelasting gaat bij een Mollie-betaling
+  via de terugbetaalfunctie van Mollie vanuit de admin (geheel of
+  gedeeltelijk, met de staffel); bij een overschrijving blijft het een
+  handmatige overboeking met een creditfactuur, zoals nu.
+- Kosten: Mollie rekent geen vaste kosten en per iDEAL-transactie een
+  bedrag van rond € 0,29 exclusief btw; die kosten zitten in de
+  vergoeding, niet als regel bij de gast.
 
-- Een consument die een ticket van € 79,50 koopt verwacht iDEAL en een
-  ticket binnen een minuut. Bij een overschrijving zit er een werkdag
-  tussen, en soms een weekend. Een deel van de kopers maakt het dan niet
-  af. De Vuurtorenloop en vrijwel elke ticketshop werken met iDEAL.
-- Plaatsen die tot de betaaltermijn zijn vastgehouden, zijn voor anderen
-  niet beschikbaar. Bij een uitverkopend festival betekent een termijn van
-  drie dagen dat "vol" en "nog plaatsen" dagen achterlopen; bij een
-  termijn van één dag vervallen veel goede bestellingen.
-- De bankkoppeling matcht op kenmerk en bedrag. Bij honderden kleine
-  bestellingen worden afrondingen, verkeerde kenmerken en gedeelde
-  betalingen handwerk.
+**Mollie en het verkoopmodel.** Bij model A (Bureau Vlieland verkoopt)
+komt het geld op het Mollie-account van Bureau Vlieland en rekenen wij af
+met organisator en hotels zoals in "Hoe het voor jou werkt". Bij model B
+(de organisator verkoopt) zijn er twee mogelijkheden, te kiezen in fase 3:
+de organisator koppelt zijn eigen Mollie-account (Mollie Connect, de
+organisator logt één keer in bij Mollie en geeft ons toestemming) zodat het
+geld direct bij hem binnenkomt en wij per betaling onze vergoeding als
+"application fee" inhouden, of alles komt bij ons binnen en de afrekening
+betaalt uit. De eerste is schoner voor de boekhouding en voor de
+pakketreisvraag; de tweede is sneller gebouwd. Voor fase 1 is alleen het
+account van Bureau Vlieland nodig.
 
-Daarom staat betaling als **besluit 5 opnieuw open**, met dit voorstel:
-factuur en overschrijving blijven de standaard voor arrangementen boven een
-in te stellen bedrag en voor groepen; voor losse tickets en kleine
-bestellingen komt iDEAL via een betaalprovider (Mollie: geen vaste kosten,
-circa € 0,29 per iDEAL-transactie, uitbetaling naar de rekening van de
-organisator mogelijk, wat model B eenvoudig maakt). De betaalprovider is
-dan een tweede manier om dezelfde factuur te voldoen; de factuurmodule en
-de bankkoppeling veranderen niet. Als Erwin bij "alleen factuur" blijft,
-wordt de termijn kort (twee dagen), de voorraad per ticketsoort krijgt een
-kleine buffer voor afvallers, en de wachtlijst wordt vanaf fase 1 gebouwd.
+**Wat er technisch komt.** Een edge function die bij Mollie een betaling
+aanmaakt met het factuurbedrag, de omschrijving (bestelnummer en editie)
+en de terugkeer-URL, en de gast doorstuurt; een webhook-functie die bij
+elke statusmelding van Mollie de betaling ophaalt en de factuur en de
+bestelling bijwerkt (betaald, mislukt, verlopen, geannuleerd, terugbetaald);
+een tabel `betalingen` met provider, Mollie-id, bedrag, status, methode en
+tijdstippen, zodat elke betaling herleidbaar is en de webhook meer dan één
+keer mag binnenkomen zonder dubbel werk; een terugbetaalfunctie; en een
+dagelijkse controle die open Mollie-betalingen naloopt voor het geval een
+webhook is gemist. De Mollie-sleutels staan als secret bij de edge
+functions, met een testsleutel voor previews. De terugkeer-URL toont de
+stand van de bestelling, niet de betaalstatus van Mollie zelf, zodat een
+gast die terugkomt vóór de webhook een nette "wij verwerken uw betaling"
+ziet.
 
 ### De boot
 
@@ -460,8 +487,9 @@ beschikbaarheid), wat Google bij evenementen toont, naast de FAQ.
 
 **Voorwaarden en geld**
 
-- **Betaaltermijn en vasthouden**: zie "Betalen". Bij overschrijving
-  nooit langer dan twee dagen vasthouden.
+- **Betaaltermijn en vasthouden**: zie "Betalen". iDEAL als eerste knop,
+  overschrijving als tweede; bij overschrijving nooit langer dan twee
+  dagen vasthouden.
 - **Annuleringsstaffel van de organisator** op de ticketsoort; tickets
   meestal niet restitueerbaar maar overdraagbaar (naam wijzigen in het
   portaal), arrangementen met staffel; adviseer een annuleringsverzekering.
@@ -572,6 +600,9 @@ Fase 1:
   aantal, prijs_per_stuk, btw_tarief, nachten, omschrijving_snapshot.
 - `tickets`: bestelling_id, bestelregel_id, naam, qr_code, status,
   gebruikt_at.
+- `betalingen`: factuur_id, bestelling_id, provider (mollie of bank),
+  provider_id, bedrag, methode, status, aangemaakt_at, betaald_at,
+  terugbetaald_bedrag, laatste_webhook_at, ruwe_status (jsonb).
 - `bureau_invoices` krijgt een nullable `bestelling_id`;
   `program_requests.origin` krijgt `evenement`; de fee-engine zet de
   organisatiefee voor die herkomst uit; `program_participants` krijgt
@@ -582,12 +613,14 @@ aantal, verkocht, prijs_per_nacht, bijdrage_pp, toeslag_eenpersoons,
 verzorging, verlenging_prijs_per_nacht, releasedatum, afspraakvorm,
 status), `allotmentverzoeken` (status en berichten), kamerlijst als view.
 Fase 3: `organisator_gebruikers` (koppeling aan `auth.users`),
-`afrekeningen` en regels. Fase 4: `wachtlijst`, `betalingen` als de
-betaalprovider komt.
+`afrekeningen` en regels, `organisatoren.mollie_*` voor Mollie Connect.
+Fase 4: `wachtlijst`.
 
 Logica die los van schermen wordt getest: capaciteit per pool met
 reserveringen en buffer, prijsberekening van een bestelling (ticket,
-kamer naar bezetting, opties, code), betaaltermijn en vervallen,
+kamer naar bezetting, opties, code), betaaltermijn en vervallen, de
+verwerking van een Mollie-status naar factuur en bestelling (ook bij
+dubbele of verlate webhooks),
 status van een editie uit verkoop en datums, allotment afboeken en
 vrijgeven, afrekening per organisator.
 
@@ -605,12 +638,15 @@ vrijgeven, afrekening per organisator.
 - Amusetour-opvolger: naam, rechten, datum (25 september 2027), de
   deelnemende locaties, starttijden, ticketsoorten, upsells, hotels.
 - Pakketreis en garantie, consumentenvoorwaarden, btw-opbouw met de
-  boekhouder, en als besluit 5 dat zegt: contract met de betaalprovider.
+  boekhouder.
+- Mollie-account van Bureau Vlieland aanmaken en laten goedkeuren (KvK,
+  bankrekening, website met voorwaarden; de goedkeuring duurt dagen, niet
+  uren), iDEAL aanzetten, testsleutel en livesleutel.
 - Allotmentafspraak als bijlage bij de logiesafspraak die partners in het
   portaal accepteren.
 - Doeksen: afspraak over codes per editie.
 
-### Fase 1: de kassa (circa 7 dagen)
+### Fase 1: de kassa (circa 8 dagen)
 
 Doel: één evenement van Bureau Vlieland verkopen met losse tickets en
 opties, zonder logies. Dit is de basis voor alles erna.
@@ -621,11 +657,12 @@ opties, zonder logies. Dit is de basis voor alles erna.
 - Publiek: hoofdstuk Evenementen met overzicht en evenementpagina op het
   wervende sjabloon, de kassa in drie stappen met reservering van vijftien
   minuten, bevestiging.
-- Betaling: factuur met betaalpagina direct bij de bestelling; de
-  bankkoppeling zet op betaald; e-tickets (PDF met QR, op de
-  factuur-PDF-renderer) en bootcode in de mail na betaling; vervallen na
-  de termijn met herinnering. Als besluit 5 iDEAL zegt: de betaalprovider
-  in deze fase, als tweede manier om de factuur te voldoen.
+- Betaling: factuur direct bij de bestelling; Mollie (iDEAL) als eerste
+  knop met webhook, overschrijving met de bestaande betaalpagina als
+  tweede; de bankkoppeling en de webhook zetten beide dezelfde factuur op
+  betaald; e-tickets (PDF met QR, op de factuur-PDF-renderer) en bootcode
+  in de mail na betaling; vervallen na de termijn met herinnering;
+  terugbetalen via Mollie vanuit de admin.
 - Portaal per bestelling: tickets, namen, dieet, facturen.
 - Admin per editie: verkoop tegen capaciteit, deelnemerslijst per
   ticketsoort met export, Werkbank-taken voor uitzonderingen.
@@ -655,7 +692,9 @@ Doel: Podium Vlieland zelfstandig op het platform, vóór hun verkoopstart.
   ticketsoorten, opties, codes, verkoop, lijsten, afrekening.
 - Verkoopmodel B: bevestigingen, tickets en facturen in naam van de
   organisator; afzender per organisator in de factuurmodule; afrekening
-  per editie of maand met de vergoeding.
+  per editie of maand met de vergoeding; Mollie Connect met het eigen
+  account van de organisator en onze vergoeding als application fee, of
+  uitbetaling vanuit ons account (besluit 5b).
 - Programmaschema A en B met "programma volgt"; ticketsoort alleen met
   code (Sleutelhouders); gratis optie met lidnummer.
 - Eigen pad per organisator met logo en kleur; link voor hun site.
@@ -667,7 +706,8 @@ Doel: Podium Vlieland zelfstandig op het platform, vóór hun verkoopstart.
   al gebruikt, onbekend; aanwezigheidslijst.
 - Wachtlijst met automatische uitnodiging.
 - Wijzigen en annuleren door de gast volgens de staffel; terugbetalen
-  vanuit de admin (via bank, of via de provider als die er is).
+  vanuit de admin (Mollie bij een Mollie-betaling, anders per bank met
+  creditfactuur).
 - Privé-editie via `/programma-op-maat?evenement=`; thema's als filter.
 
 ## Planning tegen de kalender
@@ -675,7 +715,8 @@ Doel: Podium Vlieland zelfstandig op het platform, vóór hun verkoopstart.
 | Wanneer | Wat | Waarom dan |
 |---|---|---|
 | december 2026, januari 2027 | Fase 0 | Besluiten en gesprekken met Podium Vlieland en de boekhouder |
-| februari, maart 2027 | Fase 1 en 2 | Kassa en logies klaar vóór de verkoopstart van de Amusetour-opvolger |
+| januari 2027 | Mollie-account aanvragen en goedkeuren | Loopt parallel aan fase 0, duurt dagen tot weken |
+| februari, maart 2027 | Fase 1 en 2 | Kassa met Mollie en logies klaar vóór de verkoopstart van de Amusetour-opvolger |
 | april, mei 2027 | Eerste verkoop: Amusetour-opvolger (25 september 2027), fotografieweekend najaar 2027 | Eigen evenementen eerst, model A |
 | mei, juni 2027 | Fase 3 | Podium Vlieland inrichten en het seizoen 2027 en 2028 importeren |
 | zomer 2027 | Podium verkoopt via het platform | Hun verkoopstart voor december |
@@ -699,11 +740,11 @@ meer realistisch; het Vuurtorenloopweekend wordt een editie voor 2028.
    Geen boekingskosten als aparte regel voor de gast (voorstel).
 4. **Naam en plek op de site.** "Evenementen" als hoofdstuk, met de
    agendapagina als overzicht? Of een eigen subdomein voor het platform?
-5. **Betaling.** Besluit van 10 december: via factuur. Voorstel om dat te
-   heroverwegen voor losse tickets: iDEAL via een betaalprovider als tweede
-   manier om de factuur te voldoen, factuur en overschrijving blijven voor
-   arrangementen en groepen. Zo niet: betaaltermijn twee dagen, buffer per
-   pool, wachtlijst vanaf fase 1.
+5. **Betaling.** Besloten (Erwin, 10 december): Mollie erbij, in fase 1,
+   als eerste knop naast de factuur met overschrijving. Open blijft 5b:
+   bij model B het eigen Mollie-account van de organisator via Mollie
+   Connect (voorstel) of uitbetaling vanuit ons account; en de grens
+   waarboven overschrijving de standaard is (voorstel € 1.000).
 6. **Prijsmodel arrangementen.** Per persoon op een tweepersoonskamer met
    toeslag alleen en "kamer delen" zonder toeslag (voorstel), met de
    bijdrage per hotel in het allotment?
@@ -740,6 +781,9 @@ meer realistisch; het Vuurtorenloopweekend wordt een editie voor 2028.
 - Geen wijziging aan het groepsverhaal, de wizard, het aanvraagformulier
   of de doorverwijzingen.
 - Geen klantaccounts; toegang per bestelling via een tokenlink.
+- Geen Mollie voor de bestaande groepsprojecten; daar blijft de factuur
+  met overschrijving zoals nu. Alleen bestellingen uit deze module krijgen
+  de Mollie-knop.
 - Geen dynamische prijzen; prijs per ticketsoort, per editie instelbaar.
 - Geen zaalplattegrond met stoelkeuze; plaatsen zijn ongenummerd (Podium
   werkt zo).
@@ -755,7 +799,8 @@ meer realistisch; het Vuurtorenloopweekend wordt een editie voor 2028.
   pakketreisvraag, het consumentenvoorwaardenpunt, "geen partnernamen"
   behalve waar de gast kiest.
 - Veranderd: "reis" en "inschrijving" zijn "evenement", "ticketsoort" en
-  "bestelling" geworden; losse tickets, pools, opties, kortingscodes,
+  "bestelling" geworden; betalen is factuur plus Mollie in plaats van
+  alleen factuur; losse tickets, pools, opties, kortingscodes,
   e-tickets en organisatoren zijn nieuw; de boot is uit het pakket; de
   pilot verschuift van de Vuurtorenloop 2027 naar de Amusetour-opvolger en
   het fotografieweekend, met Podium Vlieland als eerste externe
