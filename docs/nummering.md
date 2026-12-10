@@ -48,7 +48,7 @@ een nieuwe reeks bij 001, wat de boekhouder en de Belastingdienst
 
 ## Waar het staat
 
-- **Database** (`20261123120000_factuurnummer-jaarreeks.sql`):
+- **Database** (`20261123130000_factuurnummer-jaarreeks.sql`):
   `sales_invoice_sequences(year, last_seq)` met
   `next_sales_invoice_number(datum)` (vergrendeld via `INSERT … ON CONFLICT
   DO UPDATE`, vangnet tegen handmatig ingevoerde nummers in beide
