@@ -29,6 +29,8 @@ const PAGES: { name: string; path: string; wachtOp?: string; maxHoogte?: number 
   { name: "werkwijze", path: "/onze-werkwijze" },
   { name: "contact", path: "/contact" },
   { name: "catering", path: "/catering" },
+  { name: "aanvraagformulier", path: "/programma-op-maat", wachtOp: "Uw groep" },
+  { name: "trouwen", path: "/trouwen-op-vlieland", wachtOp: "Vertel ons uw plannen" },
   { name: "logies", path: "/logies-vlieland" },
   { name: "bouwstenen", path: "/bouwstenen", wachtOp: "Aan programma toevoegen", maxHoogte: 8000 },
   { name: "voorbeeldprogrammas", path: "/voorbeeldprogrammas", wachtOp: "Bekijk programma" },

@@ -1,9 +1,11 @@
 # Plan: de website en de aanvraag voor 2027
 
-Status: akkoord van Erwin op 9 december 2026 ("begin met fase 1", daarna
-"doorgaan"). Fase 1 en fase 2 zijn gebouwd op 9 december (zie "Fase 1:
-gebouwd" en "Fase 2: gebouwd" hieronder); fase 3 en 4 wachten op het sein
-van Erwin en op de punten onder "Besluiten gevraagd".
+Status: uitgevoerd. Akkoord van Erwin op 9 december 2026 ("begin met fase
+1", daarna "doorgaan"); fase 1 en 2 gebouwd op 9 december, fase 3 en 4 op
+10 december (zie de secties "gebouwd" per fase hieronder). Open blijven de
+evenementenstaffel (Erwin vult de bedragen in Instellingen), de
+commissieafspraak met Paal 50 en, daarna, Paal 50 als standaardpartner en
+versie 2 van de partnerafspraak.
 Het plan is van 9 december 2026, op basis van de koerswijziging van Erwin
 van dezelfde dag. Uitvoeren per fase, elk in een eigen pull request met
 preview. Het geparkeerde plan voor grote groepen
@@ -553,6 +555,25 @@ Playwright-configuratie.
 Totaal 6 tot 7 bouwdagen, waarvan het grootste deel teksten. Fase 1 en 2
 zijn de koers; fase 3 is de administratie die bij meer doorverwijzingen
 handwerk scheelt.
+
+### Fase 4: gebouwd (10 december)
+
+- Weg: `ActivityFilter`, `SeeAlsoActivities`, `activityLinks.ts`,
+  `activityFacets.ts` (vaste activiteitenlijsten; de activiteitpagina toont
+  al drie gepubliceerde bouwstenen uit dezelfde categorie), `CateringSummary`
+  (oude cateringopbouw) en de foto's `cafe-boven-feest.jpg` en `oliva.jpg`.
+- `activityContent.ts`: de tekst voor blokarten (geen gepubliceerde
+  bouwsteen) weg, ook uit `activityFactsSource.ts`; gedachtestreepjes
+  vervangen door gewone interpunctie. De overige teksten horen bij
+  gepubliceerde bouwstenen en blijven.
+- Roadmap: dit plan als uitgevoerd, het geparkeerde plan voor grote groepen
+  als vervangen, de regel over bruiloften fase 3 als gebouwd.
+  `docs/plan-grote-groepen.md`, `docs/plan-bruiloftsdoorverwijzingen.md` en
+  `docs/concurrentie-positionering.md` verwijzen naar dit plan.
+- Visuele regressie: het aanvraagformulier (`/programma-op-maat`) en de
+  trouwpagina (`/trouwen-op-vlieland`) toegevoegd aan
+  `tests/e2e/visual/paginas.spec.ts`; homepage en cateringpagina stonden er
+  al in.
 
 ## Teksten: wat ik zelf kan en waar ik input nodig heb
 

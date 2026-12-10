@@ -1,8 +1,13 @@
 # Plan: de website voor grote groepen (50 tot 150 personen)
 
-Status: geparkeerd op 22 september 2026 (besluit Erwin): eerst een seizoen
-draaien met de optimalisaties van september, dan dit plan opnieuw bekijken
-(voorjaar 2027). Drie dingen zijn wel meteen opgepakt, zodat het seizoen
+Status: vervangen op 9 december 2026 door `docs/plan-website-2027.md`
+(koerswijziging Erwin: groepen van 20 tot 150, grote groepen zelf, kleinere
+via een partner). Dat plan heeft overgenomen wat hier nog paste (groepsgrootte
+en overnachting vooraan, de kernzin zonder vergelijking, de eilandfeiten, de
+referenties, de navigatie in drie groepen, de meting) en benoemt wat niet is
+overgenomen. Eerder: geparkeerd op 22 september 2026 (besluit Erwin): eerst
+een seizoen draaien met de optimalisaties van september, dan dit plan opnieuw
+bekijken (voorjaar 2027). Drie dingen zijn wel meteen opgepakt, zodat het seizoen
 antwoorden oplevert: de meting per groepsgrootte in admin (Projecten), de
 drie cases als referentiepagina (Kreeft, Lexence, Stedelijk Gymnasium; de
 klant keurt zelf goed) en Search Console (de site is al geverifieerd; het

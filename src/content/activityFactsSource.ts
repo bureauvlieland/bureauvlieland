@@ -71,15 +71,6 @@ export const activityFactsSource: Record<string, ActivityFactsSource> = {
     maxPeople: 20,
     location: "Strand t.h.v. bushalte Ankerplaats, Oost-Vlieland",
   },
-  blokarten: {
-    durationMinutes: 60,
-    prices: [32.5],
-    minPeople: 8,
-    maxPeople: 16,
-    location: "Strand t.h.v. bushalte Ankerplaats, Oost-Vlieland",
-    // Windkracht 3 / 8 tot 10 knopen staat letterlijk in de omschrijving.
-    allowExtra: { durations: [], prices: [] },
-  },
   vuurtorenbezoek: {
     durationMinutes: 60,
     prices: [8],
