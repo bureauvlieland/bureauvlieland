@@ -190,9 +190,12 @@ describe("publicatiemail", () => {
       log("a1", "bruin", "sent", "2026-12-11T08:00:00Z"),
       log("a2", "tuktuk", "delivered"),
       { status: "sent", related_partner_id: "x", sent_at: null, metadata: null },
+      { ...log("a1", "seeduyn", "sent", "2026-12-24T07:15:00Z"), email_type: "partner_agreement_reminder" },
+      { ...log("a1", "seeduyn", "opened", "2026-12-24T09:00:00Z"), email_type: "partner_agreement_reminder" },
+      { ...log("a1", "bruin", "failed", "2026-12-24T07:15:00Z"), email_type: "partner_agreement_reminder" },
     ]);
-    expect(stand.get("a1")).toEqual({ sent: 2, failed: 1, lastSentAt: "2026-12-11T08:00:00Z" });
-    expect(stand.get("a2")).toEqual({ sent: 1, failed: 0, lastSentAt: "2026-12-10T09:00:00Z" });
+    expect(stand.get("a1")).toEqual({ sent: 2, failed: 1, reminded: 1, lastSentAt: "2026-12-11T08:00:00Z" });
+    expect(stand.get("a2")).toEqual({ sent: 1, failed: 0, reminded: 0, lastSentAt: "2026-12-10T09:00:00Z" });
     expect(stand.size).toBe(2);
   });
 });

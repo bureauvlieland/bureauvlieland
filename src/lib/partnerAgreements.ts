@@ -216,8 +216,11 @@ export function weddingAgreementAccepted(
 
 /** E-mailtype in `email_log` van de mail die partners krijgen als een afspraak wordt gepubliceerd. */
 export const AGREEMENT_PUBLISHED_EMAIL_TYPE = "partner_agreement_published";
+export const AGREEMENT_REMINDER_EMAIL_TYPE = "partner_agreement_reminder";
 
 export interface AgreementMailLogLike {
+  /** email_type uit email_log; ontbreekt die, dan telt de regel als publicatiemail. */
+  email_type?: string | null;
   status: string;
   related_partner_id: string | null;
   sent_at: string | null;
@@ -229,6 +232,8 @@ export interface AgreementMailSummary {
   sent: number;
   /** Partners waarvoor elke poging mislukte. */
   failed: number;
+  /** Partners die een herinnering kregen omdat hun akkoord uitbleef. */
+  reminded: number;
   /** Laatste moment van versturen, of null. */
   lastSentAt: string | null;
 }
@@ -250,13 +255,15 @@ function agreementIdOf(entry: AgreementMailLogLike): string | null {
  * er geen geslaagde is.
  */
 export function agreementMailSummaries(entries: AgreementMailLogLike[]): Map<string, AgreementMailSummary> {
-  const perAfspraak = new Map<string, { ok: Set<string>; mislukt: Set<string>; laatste: string | null }>();
+  const perAfspraak = new Map<string, { ok: Set<string>; mislukt: Set<string>; herinnerd: Set<string>; laatste: string | null }>();
   for (const e of entries) {
     const id = agreementIdOf(e);
     if (!id) continue;
-    const bucket = perAfspraak.get(id) ?? { ok: new Set<string>(), mislukt: new Set<string>(), laatste: null };
+    const bucket = perAfspraak.get(id) ?? { ok: new Set<string>(), mislukt: new Set<string>(), herinnerd: new Set<string>(), laatste: null };
     const partner = e.related_partner_id ?? "";
-    if (GELUKT.has(e.status)) {
+    if (e.email_type === AGREEMENT_REMINDER_EMAIL_TYPE) {
+      if (GELUKT.has(e.status)) bucket.herinnerd.add(partner);
+    } else if (GELUKT.has(e.status)) {
       bucket.ok.add(partner);
       if (e.sent_at && (!bucket.laatste || e.sent_at > bucket.laatste)) bucket.laatste = e.sent_at;
     } else {
@@ -267,7 +274,7 @@ export function agreementMailSummaries(entries: AgreementMailLogLike[]): Map<str
   const out = new Map<string, AgreementMailSummary>();
   for (const [id, b] of perAfspraak) {
     const failed = [...b.mislukt].filter((p) => !b.ok.has(p)).length;
-    out.set(id, { sent: b.ok.size, failed, lastSentAt: b.laatste });
+    out.set(id, { sent: b.ok.size, failed, reminded: b.herinnerd.size, lastSentAt: b.laatste });
   }
   return out;
 }

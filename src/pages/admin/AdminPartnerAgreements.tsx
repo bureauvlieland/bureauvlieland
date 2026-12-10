@@ -78,9 +78,10 @@ const AdminPartnerAgreements = () => {
 
   const mailTekst = (id: string): string | null => {
     const m = mailStand?.get(id);
-    if (!m || (m.sent === 0 && m.failed === 0)) return null;
+    if (!m || (m.sent === 0 && m.failed === 0 && m.reminded === 0)) return null;
     const delen = [`${m.sent} partner${m.sent === 1 ? "" : "s"} gemaild`];
     if (m.failed) delen.push(`${m.failed} mislukt`);
+    if (m.reminded) delen.push(`${m.reminded} herinnerd`);
     return delen.join(", ");
   };
 
