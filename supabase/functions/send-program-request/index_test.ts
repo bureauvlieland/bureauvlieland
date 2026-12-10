@@ -8,7 +8,7 @@ import { describeGroup } from "./index.ts";
 // eilandpartner; bij een bruiloft regelen onze partners het. De test rendert
 // het sjabloon zoals de edge function dat doet.
 
-const MIGRATIE = new URL("../../migrations/20261209120000_aanvraag-overnachting-budget-bevestiging.sql", import.meta.url);
+const MIGRATIE = new URL("../../migrations/20261209130000_aanvraag-overnachting-budget-bevestiging.sql", import.meta.url);
 
 function laadKlantSjabloon(): string {
   const sql = Deno.readTextFileSync(MIGRATIE);

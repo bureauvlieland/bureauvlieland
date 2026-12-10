@@ -174,6 +174,16 @@ dan wachten. Start de workflow handmatig met de schakelaar *include_all* (zelfde
 als `supabase db push --include-all`); controleer eerst wat de achterliggende
 migratie doet, want die draait buiten de volgorde van de datums.
 
+Faalt de migratiestap met "duplicate key value violates unique constraint
+schema_migrations_pkey", dan hebben twee migratiebestanden hetzelfde
+versienummer (de veertien cijfers voor de eerste underscore). De CLI ziet het
+tweede bestand als nieuw, maar de versie staat al in de historie, en de hele
+run breekt af; niets erna komt dan nog in productie. Zo stond de database van
+23 november tot 10 december 2026 stil op `20261123120000`. Hernoem het bestand
+dat nog niet is toegepast naar een vrij nummer (bijvoorbeeld een uur later) en
+werk verwijzingen in docs en tests bij. De test `tests/migration-versions.test.ts`
+houdt dubbele versies sinds 10 december tegen.
+
 De workflow gebruikt een vaste CLI-versie (`version:` bij `supabase/setup-cli`).
 Met `latest` vraagt de actie bij elke run de nieuwste release op bij de
 GitHub-API, en dat verzoek loopt zonder token geregeld tegen "rate limit
