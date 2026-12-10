@@ -47,7 +47,7 @@ import {
   Inbox,
   MapPin,
   Ticket,
-  Landmark, Star, BookMarked, Heart, ScrollText, BellRing } from "lucide-react";
+  Landmark, Star, BookMarked, Heart, ScrollText, BellRing, PartyPopper } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { usePurchaseInvoiceInboxCount } from "@/hooks/usePurchaseInvoiceInbox";
 import { useSalesInboxCount } from "@/hooks/useSalesInbox";
@@ -175,6 +175,7 @@ const AdminSidebar = ({ admin, onLogout }: { admin: AdminInfo; onLogout: () => v
         { title: "Partnerprofielen", url: "/admin/partnerprofielen", icon: Hotel },
         { title: "Beoordelingen", url: "/admin/beoordelingen", icon: Star },
         { title: "Referenties", url: "/admin/referenties", icon: BookMarked },
+        { title: "Evenementen", url: "/admin/evenementen", icon: PartyPopper },
         { title: "Templates", url: "/admin/templates", icon: LayoutTemplate },
         { title: "Media", url: "/admin/media", icon: ImageIcon },
       ],
@@ -481,6 +482,8 @@ const ADMIN_TITLE_MAP: Array<{ match: RegExp; title: string }> = [
   { match: /^\/admin\/chat/, title: "Chat" },
   { match: /^\/admin\/bouwstenen/, title: "Bouwstenen" },
   { match: /^\/admin\/locaties/, title: "Locaties" },
+  { match: /^\/admin\/evenementen\/[^/]+/, title: "Evenement" },
+  { match: /^\/admin\/evenementen/, title: "Evenementen" },
   { match: /^\/admin\/templates/, title: "Templates" },
   { match: /^\/admin\/media/, title: "Media" },
   { match: /^\/admin\/financieel/, title: "Financieel" },

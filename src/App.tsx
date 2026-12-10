@@ -107,6 +107,8 @@ const AdminAccommodationDetail = lazy(() => import("./pages/admin/AdminAccommoda
 const AdminPartnerProfiles = lazy(() => import("./pages/admin/AdminPartnerProfiles"));
 const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
 const AdminReferenties = lazy(() => import("./pages/admin/AdminReferenties"));
+const AdminEvenementen = lazy(() => import("./pages/admin/AdminEvenementen"));
+const AdminEvenementDetail = lazy(() => import("./pages/admin/AdminEvenementDetail"));
 const AdminWeddingReferrals = lazy(() => import("./pages/admin/AdminWeddingReferrals"));
 const AdminPartnerAgreements = lazy(() => import("./pages/admin/AdminPartnerAgreements"));
 const AdminProjects = lazy(() => import("./pages/admin/AdminProjects"));
@@ -316,6 +318,8 @@ const App = () => {
             <Route path="/admin/partnerprofielen" element={<AdminPartnerProfiles />} />
             <Route path="/admin/beoordelingen" element={<AdminReviews />} />
             <Route path="/admin/referenties" element={<AdminReferenties />} />
+            <Route path="/admin/evenementen" element={<AdminEvenementen />} />
+            <Route path="/admin/evenementen/:id" element={<AdminEvenementDetail />} />
             <Route path="/admin/bruiloften" element={<AdminWeddingReferrals />} />
             <Route path="/admin/partnerafspraken" element={<AdminPartnerAgreements />} />
             <Route path="/admin/logiesprofielen" element={<Navigate to="/admin/partnerprofielen" replace />} />

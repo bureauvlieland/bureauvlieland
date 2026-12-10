@@ -7,3 +7,5 @@ export * from "./betaaltermijn";
 export * from "./editieStatus";
 export * from "./mollieStatus";
 export * from "./boot";
+export * from "./inhoud";
+export * from "./standen";
