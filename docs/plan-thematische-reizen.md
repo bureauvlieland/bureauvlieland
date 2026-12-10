@@ -1,7 +1,14 @@
 # Plan: evenementen, tickets en arrangementen voor losse gasten
 
-Status: concept, versie 2 van 10 december 2026, aangevuld met het besluit
-Mollie (Erwin, 10 december). Nog niets gebouwd.
+Status: besluiten genomen door Erwin op 10 december 2026 (zie "Besluiten"
+achterin); klaar om fase 1 in te plannen. Nog niets gebouwd. Kern van de
+besluiten: we bouwen eerst alleen model A (Bureau Vlieland verkoopt), de
+vergoeding is commissie zoals bij alles, allotments tegen de commerciële
+kamerprijs met commissie achteraf, de Doeksen-code is optioneel, namen pas
+een week vooraf, een minimum aantal deelnemers is altijd invulbaar (ook 0),
+en juridisch proberen we het niet als reis aan te vliegen zodat Bureau
+Vlieland geen reisorganisator wordt. Podium Vlieland en de
+Amusetour-opvolger worden gepland na oplevering voor de eigen evenementen.
 Versie 1 van dezelfde dag ging over "thematische reizen met inschrijving".
 Erwin heeft het doel daarna scherper gezet, en dat verandert het concept:
 
@@ -48,15 +55,18 @@ inkoopfacturen en commissies werken zoals nu. Nieuw zijn: capaciteit die
 echt blokkeert, een bestelling met meer kopers per editie, allotments, een
 e-ticket, een kassa voor consumenten en een afrekening per organisator.
 
-Volume en tempo bepalen de volgorde. Podium Vlieland draait per seizoen zes
-tot acht festivals met samen ongeveer vijftien tot twintig weekenden en
-midweken, zeven hotels en honderden boekingen, en verkoopt vanaf de zomer
-voor het seizoen dat in december begint. De opvolger van de Amusetour wil
-tickets verkopen voor zaterdag 25 september 2027, dus vanaf het late
-voorjaar. Dat zet de kern van de module (tickets, bestelling, betaling,
-e-ticket) als eerste, logies en allotments direct daarna, en de
-organisatorlaag voor Podium Vlieland vóór hun verkoopstart in de zomer.
-Samen circa 20 bouwdagen in vier fasen.
+Volgorde (besluit Erwin): eerst alleen model A, waarin Bureau Vlieland de
+verkoper is, voor de eigen evenementen (de Amusetour-opvolger, het
+fotografieweekend, het Vuurtorenloopweekend). De kern van de module
+(tickets, bestelling, betaling met Mollie, e-ticket) komt eerst, logies en
+allotments direct daarna. De organisatorlaag voor Podium Vlieland (model B)
+wordt pas gepland na oplevering voor de eigen evenementen; het plan
+beschrijft haar wel, zodat fase 1 en 2 er niets onmogelijk voor maken.
+Podium draait per seizoen zes tot acht festivals met samen vijftien tot
+twintig weekenden en midweken, zeven hotels en honderden boekingen, en
+verkoopt vanaf de zomer voor het seizoen dat in december begint; dat is
+de maat waar het model op gebouwd wordt. Samen circa 20 bouwdagen in vier
+fasen, waarvan de eerste twee nu worden ingepland.
 
 ## Wat er nu is (inventaris 10 december 2026)
 
@@ -183,8 +193,10 @@ Samen circa 20 bouwdagen in vier fasen.
    kamers, verkocht, prijs per kamer per nacht (inkoop) en de **bijdrage
    per persoon aan de arrangementsprijs** (zodat "vanaf € 254" per hotel
    kan verschillen), verzorging, eenpersoonstoeslag, releasedatum,
-   afspraakvorm (commissie of netto), status (uitgevraagd, toegezegd,
-   aangepast, geweigerd, vrijgegeven, afgerekend). Bij een arrangement
+   status (uitgevraagd, toegezegd, aangepast, geweigerd, vrijgegeven,
+   afgerekend). De prijs is de gewone commerciële kamerprijs van het hotel;
+   wij factureren de logiescommissie achteraf zoals nu (besluit 7), geen
+   netto-inkoop. Bij een arrangement
    kiest de gast het hotel en het kamertype uit de allotments; bij een los
    ticket is een kamer een optionele regel in dezelfde bestelling.
    Verlengen (extra nacht) komt uit hetzelfde allotment met een eigen
@@ -221,10 +233,11 @@ Samen circa 20 bouwdagen in vier fasen.
    Bij een arrangement staan de hotels met foto, ligging en prijs per
    persoon; bij een los ticket staat "verblijf erbij regelen?" met dezelfde
    hotels als optie.
-2. **Afrekenen in drie stappen:** tickets en aantallen (en bij
-   arrangementen hotel en kamertype, eenpersoonskamer of delen), opties en
+2. **Afrekenen in drie stappen:** tickets en aantallen (en bij ticket met
+   verblijf hotel en kamertype, eenpersoonskamer of delen), opties en
    kortingscode, gegevens en akkoord. Alles op één scherm per stap,
-   totaalbedrag altijd zichtbaar, geen boekingskosten als aparte regel.
+   totaalbedrag altijd zichtbaar met de prijs per regel (ticket, verblijf,
+   opties apart, zie "Juridisch"), geen boekingskosten als aparte regel.
 3. **Betalen.** Zie het hoofdstuk hierna; de gast ziet in elk geval direct
    een bevestiging van de bestelling met wat en hoeveel.
 4. **Na betaling:** de bevestiging in naam van de organisator met de
@@ -306,12 +319,22 @@ voorwaarden en de pakketreisvraag.
   afzender per organisator in de factuurmodule en een gescheiden
   boekhouding; de pakketreisvraag ligt dan bij de organisator.
 
-Voorstel: **beide, instelbaar per organisator**, met model A als standaard
-voor Bureau Vlieland zelf (fotografieweekend, Vuurtorenloopweekend, de
-opvolger van de Amusetour als die van ons is) en model B voor Podium
-Vlieland. In fase 1 bouwen we model A; model B komt in fase 3 met de
-organisatorlaag. Erwin bepaalt in fase 0 met Podium Vlieland en de
-boekhouder welk model daar past (besluit 2).
+Besluit Erwin (10 december): **we ontwikkelen eerst alleen model A.**
+Voor Podium Vlieland vermoedt hij model B, maar dat is nog niet bekend en
+wordt pas na oplevering voor de eigen evenementen besproken. De
+Amusetour-opvolger loopt waarschijnlijk gewoon via Bureau Vlieland, dus
+model A. Het model blijft wel instelbaar per organisator, zodat model B
+later zonder herbouw kan.
+
+**Vergoeding** (besluit 3): commissie, net als al het andere. Een
+percentage over de ticket- en optieomzet van de organisator, vastgelegd op
+de organisator en gefactureerd via de bestaande commissiefacturen; bij
+Bureau Vlieland als organisator is er geen vergoeding, de marge zit in de
+prijs. Logiescommissie over de kamers zoals nu.
+
+**Juridisch** (besluit 11): we proberen het niet als reis aan te vliegen,
+zodat Bureau Vlieland geen reisorganisator wordt. Dat heeft gevolgen voor
+het ontwerp, zie "Juridisch en fiscaal".
 
 ### Betalen
 
@@ -374,13 +397,15 @@ ziet.
 
 ### De boot
 
-Niet in het pakket. Per editie staat de kortingscode van Rederij Doeksen
-met de tekst ("30 procent korting op uw retour, boek zelf op doeksen.nl
-met deze code na betaling") in de bevestigingsmail en het portaal. Het
-kan één code per editie zijn of een lijst unieke codes die één voor één
-worden uitgegeven; beide ondersteund. Optioneel een vraag in de bestelling
-"met welke boot komt u?" voor de kamerlijst en de fietsverhuur; geen
-boeking door ons.
+Niet in het pakket. Per editie kan een kortingscode van Rederij Doeksen
+worden ingevuld, met de tekst ("30 procent korting op uw retour, boek zelf
+op doeksen.nl met deze code na betaling") in de bevestigingsmail en het
+portaal. De code is optioneel (besluit 8): geeft Doeksen voor een editie
+geen code, dan staat er alleen de verwijzing naar doeksen.nl met de tip om
+de boot op tijd te boeken. Het kan één code per editie zijn of een lijst
+unieke codes die één voor één worden uitgegeven; beide ondersteund. Geen
+boeking door ons. De vraag "met welke boot komt u?" is een optioneel veld
+dat per editie aan of uit kan.
 
 ### Reizen en arrangementen zonder evenement
 
@@ -389,8 +414,9 @@ evenement van organisator Bureau Vlieland met één editie per keer, één
 ticketsoort "Arrangement" die logies bevat, de docent of gids als
 bouwsteen in het programma, een pool "plaatsen bij de docent" van
 bijvoorbeeld twaalf, een minimum om door te gaan met besluitdatum, en
-opties (extra nacht, fiets, workshop). Er is dus geen apart "reis"-begrip
-nodig. "Deze reis op een eigen datum met uw eigen groep" blijft een knop
+opties (extra nacht, fiets, workshop). Het minimum is op elke editie
+invulbaar, ook 0 (besluit 12); bij 0 is er geen besluitdatum en gaat de
+editie altijd door. Er is dus geen apart "reis"-begrip nodig. "Deze reis op een eigen datum met uw eigen groep" blijft een knop
 naar `/programma-op-maat?evenement=` voor privé-edities. Alles uit versie 1
 over begeleider, verhaal, dagprogramma als tijdlijn en "gegarandeerd
 vertrek" geldt onverkort voor dit type.
@@ -452,8 +478,9 @@ beschikbaarheid), wat Google bij evenementen toont, naast de FAQ.
 - **Starttijden als ticketsoort** met eigen capaciteit houden de groepen
   bij een culinaire tour gelijk verdeeld; toon de eerste als "bijna vol"
   pas als het waar is.
-- **Namen per ticket** vragen, maar pas verplicht maken tot een week voor
-  het evenement; bij de bestelling volstaat de koper. Dat scheelt afbrekers.
+- **Namen per ticket** pas een week vooraf (besluit 9): bij de bestelling
+  volstaat de koper, een week voor de editie vraagt het portaal de namen
+  met een herinnering. Dat scheelt afbrekers.
 - **Wachtlijst altijd aan**, met automatische uitnodiging in volgorde
   zodra een plaats vrijvalt, geldig 24 uur.
 - **Verkoop vroeg open, lang open.** Podium verkoopt een halfjaar vooruit
@@ -493,14 +520,22 @@ beschikbaarheid), wat Google bij evenementen toont, naast de FAQ.
 - **Annuleringsstaffel van de organisator** op de ticketsoort; tickets
   meestal niet restitueerbaar maar overdraagbaar (naam wijzigen in het
   portaal), arrangementen met staffel; adviseer een annuleringsverzekering.
-- **Pakketreis.** Verblijf plus een andere reisdienst aan een consument
-  voor één prijs is een pakketreis (Boek 7, titel 7A BW): informatie
-  vooraf, garantie tegen insolventie (SGR, GGTO of vergelijkbaar), regels
-  bij wijziging en afgelasting. Wie verkoopt (model A of B) bepaalt wie dit
-  draagt. Een los ticket is geen pakketreis; een ticket met kamer in
-  dezelfde bestelling kan het wel zijn. Vóór de eerste arrangementsverkoop
-  met een jurist of de brancheorganisatie vastleggen, en de
-  consumentenvoorwaarden laten opstellen.
+- **Pakketreis: zo mogelijk vermijden** (besluit 11, nader uit te
+  zoeken). Verblijf plus een andere reisdienst aan een consument voor één
+  prijs, door één verkoper, is een pakketreis (Boek 7, titel 7A BW) met
+  informatieplicht, garantie tegen insolventie en regels bij wijziging.
+  Erwin wil dit juridisch proberen niet als reis aan te vliegen, zodat
+  Bureau Vlieland geen reisorganisator wordt. De route die daar het dichtst
+  bij komt: Bureau Vlieland **bemiddelt**, de kamer wordt verkocht in naam
+  van het hotel en het ticket in naam van de organisator, elk met een eigen
+  prijs op de bestelling, zonder één pakketprijs; de gast sluit twee
+  overeenkomsten in één kassa. Dat is wat een boekingssite doet. Maar ook
+  dan kan het een "gekoppeld reisarrangement" zijn, met een lichtere maar
+  niet lege plicht (vooral bescherming van vooruitbetaald geld). Dit moet
+  een jurist voor fase 2 beoordelen; tot die tijd ontwerpen we zo dat beide
+  uitkomsten passen: prijzen per regel, verkoper per regel op de factuur,
+  en geen woord "arrangement" of "pakket" op de site, wel "ticket en
+  verblijf".
 - **Btw.** Tickets voor een filmvoorstelling en een culinaire tour kennen
   een ander tarief dan logies; de reisbureauregeling geldt alleen voor wat
   wij als reisorganisator verkopen. Btw per ticketsoort en optie in het
@@ -597,7 +632,9 @@ Fase 1:
   telefoon, adres), status, gereserveerd_tot, totaal, voorwaarden_akkoord_at,
   handtekening_naam, portaal_token, bron, factuur_id, organisator_snapshot.
 - `bestelregels`: bestelling_id, soort (ticket, kamer, optie), verwijzing,
-  aantal, prijs_per_stuk, btw_tarief, nachten, omschrijving_snapshot.
+  aantal, prijs_per_stuk, btw_tarief, nachten, omschrijving_snapshot,
+  verkoper (organisator of partner, voor de juridische route van besluit
+  11).
 - `tickets`: bestelling_id, bestelregel_id, naam, qr_code, status,
   gebruikt_at.
 - `betalingen`: factuur_id, bestelling_id, provider (mollie of bank),
@@ -610,8 +647,7 @@ Fase 1:
 
 Fase 2: `allotments` (editie_id of reeks, partner_id, room_type_id,
 aantal, verkocht, prijs_per_nacht, bijdrage_pp, toeslag_eenpersoons,
-verzorging, verlenging_prijs_per_nacht, releasedatum, afspraakvorm,
-status), `allotmentverzoeken` (status en berichten), kamerlijst als view.
+verzorging, verlenging_prijs_per_nacht, releasedatum, status), `allotmentverzoeken` (status en berichten), kamerlijst als view.
 Fase 3: `organisator_gebruikers` (koppeling aan `auth.users`),
 `afrekeningen` en regels, `organisatoren.mollie_*` voor Mollie Connect.
 Fase 4: `wachtlijst`.
@@ -684,9 +720,11 @@ los ticket, met allotments van partners.
 - Hiermee kan het Vuurtorenloopweekend (als het nog haalbaar is) of het
   fotografieweekend verkocht worden, en de Amusetour-opvolger met kamers.
 
-### Fase 3: organisatoren (circa 4 dagen)
+### Fase 3: organisatoren (circa 4 dagen, pas na oplevering voor de eigen evenementen)
 
-Doel: Podium Vlieland zelfstandig op het platform, vóór hun verkoopstart.
+Doel: een externe organisator (Podium Vlieland) zelfstandig op het
+platform. Wordt gepland na fase 1 en 2 en het gesprek met Podium (besluit
+14); staat hier zodat fase 1 en 2 er rekening mee houden.
 
 - Organisatorinlog in het partnerportaal: eigen evenementen, edities,
   ticketsoorten, opties, codes, verkoop, lijsten, afrekening.
@@ -714,63 +752,55 @@ Doel: Podium Vlieland zelfstandig op het platform, vóór hun verkoopstart.
 
 | Wanneer | Wat | Waarom dan |
 |---|---|---|
-| december 2026, januari 2027 | Fase 0 | Besluiten en gesprekken met Podium Vlieland en de boekhouder |
-| januari 2027 | Mollie-account aanvragen en goedkeuren | Loopt parallel aan fase 0, duurt dagen tot weken |
-| februari, maart 2027 | Fase 1 en 2 | Kassa met Mollie en logies klaar vóór de verkoopstart van de Amusetour-opvolger |
-| april, mei 2027 | Eerste verkoop: Amusetour-opvolger (25 september 2027), fotografieweekend najaar 2027 | Eigen evenementen eerst, model A |
-| mei, juni 2027 | Fase 3 | Podium Vlieland inrichten en het seizoen 2027 en 2028 importeren |
-| zomer 2027 | Podium verkoopt via het platform | Hun verkoopstart voor december |
-| september, oktober 2027 | Fase 4 | Scannen bij de eerste eigen editie, wachtlijst voor Podium's uitverkochte festivals |
+| december 2026, januari 2027 | Fase 0: jurist, boekhouder, voorwaarden, Mollie-account aanvragen, allotmentafspraak, Doeksen | Besluiten zijn genomen; dit zijn de afspraken buiten de software |
+| januari, februari 2027 | Fase 1: de kassa met Mollie | Eerste eigen evenement verkopen |
+| februari, maart 2027 | Fase 2: logies en allotments | Ticket met verblijf voor de Amusetour-opvolger en het fotografieweekend |
+| voorjaar 2027 | Eerste verkoop: Amusetour-opvolger (25 september 2027), fotografieweekend najaar 2027 | Model A, eigen evenementen |
+| na oplevering | Gesprek met Podium Vlieland, dan fase 3 | Besluit 14; hun verkoopstart voor het seizoen ligt in de zomer |
+| rond de eerste eigen editie | Fase 4: scannen, wachtlijst, wijzigen en annuleren | Nodig bij de deur en bij uitverkoop |
 
-De Vuurtorenloop van 18 april 2027 valt vóór fase 2 en is als pilot niet
-meer realistisch; het Vuurtorenloopweekend wordt een editie voor 2028.
+De Vuurtorenloop van 18 april 2027 valt vóór fase 2 en is als eerste editie
+niet realistisch; het Vuurtorenloopweekend wordt een editie voor 2028.
 
-## Besluiten gevraagd
+## Besluiten (Erwin, 10 december 2026)
 
-1. **Doel en reikwijdte.** Akkoord dat dit een evenementen- en
-   ticketmodule wordt waarin reizen één van de vormen zijn, en dat Bureau
-   Vlieland daarmee verkoopplatform wordt voor Podium Vlieland en de
-   Amusetour-opvolger?
-2. **Verkoopmodel per organisator.** Model A (Bureau Vlieland verkoopt)
-   voor eigen evenementen, model B (organisator verkoopt, wij de kassa)
-   voor Podium Vlieland, instelbaar per organisator? Welk model wil Podium
-   Vlieland zelf?
-3. **Vergoeding.** Een percentage van de ticketomzet, een bedrag per
-   ticket, of een bedrag per bestelling, en per organisator instelbaar?
-   Geen boekingskosten als aparte regel voor de gast (voorstel).
-4. **Naam en plek op de site.** "Evenementen" als hoofdstuk, met de
-   agendapagina als overzicht? Of een eigen subdomein voor het platform?
-5. **Betaling.** Besloten (Erwin, 10 december): Mollie erbij, in fase 1,
-   als eerste knop naast de factuur met overschrijving. Open blijft 5b:
-   bij model B het eigen Mollie-account van de organisator via Mollie
-   Connect (voorstel) of uitbetaling vanuit ons account; en de grens
-   waarboven overschrijving de standaard is (voorstel € 1.000).
-6. **Prijsmodel arrangementen.** Per persoon op een tweepersoonskamer met
-   toeslag alleen en "kamer delen" zonder toeslag (voorstel), met de
-   bijdrage per hotel in het allotment?
-7. **Allotmentafspraak.** Gewone kamerprijs plus de logiescommissie van 15
-   procent (voorstel), of netto inkoop; releasedatum vier of zes weken?
-   Uitvraag per seizoen voor Podium's hotels?
-8. **Boot.** Alleen de Doeksen-code na betaling (besluit Erwin), met of
-   zonder de vraag "met welke boot komt u?"
-9. **Namen per ticket.** Verplicht bij bestelling of pas een week vooraf?
-10. **Annulering.** Tickets niet restitueerbaar maar overdraagbaar,
-    arrangementen met staffel (bijvoorbeeld tot 42 dagen 30 procent, tot
-    14 dagen 60 procent, daarna 100 procent)? Per organisator instelbaar?
-11. **Pakketreis en garantie.** Bij model A: aansluiten bij een
-    garantiefonds vóór de eerste arrangementsverkoop? Bij model B: ligt
-    dit bij Podium Vlieland en leggen we dat vast in de afspraak?
-12. **Minimum deelnemers.** Alleen bij eigen reizen (fotografieweekend),
-    niet bij tickets voor festivals en tours?
-13. **Kinderen en huisdieren.** Kindertarief als ticketsoort waar het
-    past; huisdieren alleen via het allotment als het hotel het toestaat?
-14. **Podium Vlieland.** Wie voert het gesprek, wanneer, en wat is de
-    overgangsdatum? Welke dingen van BoekingsAssistent moeten er zeker in?
-15. **Amusetour-opvolger.** Is de nieuwe organisatie van Bureau Vlieland
-    (model A) of een aparte stichting (model B)? Naam en datum.
-16. **Volgorde.** Eerst de kassa zonder logies (fase 1) en de
-    Amusetour-opvolger als eerste verkoop, of eerst arrangementen voor
-    het fotografieweekend?
+1. **Doel en reikwijdte.** Besloten: akkoord. Een evenementen- en
+   ticketmodule waarin reizen één van de vormen zijn.
+2. **Verkoopmodel.** Besloten: eerst alleen model A (Bureau Vlieland
+   verkoopt). Voor Podium Vlieland vermoedelijk model B, nog niet bekend;
+   instelbaar per organisator blijft in het model.
+3. **Vergoeding.** Besloten: commissie, net als al het andere; via de
+   bestaande commissiefacturen.
+4. **Naam en plek.** Besloten: voorlopig geen eigen subdomein; hoofdstuk
+   Evenementen op bureauvlieland.nl met de agendapagina als overzicht.
+5. **Betaling.** Besloten: Mollie erbij in fase 1, naast de factuur met
+   overschrijving. Open blijft 5b (Mollie Connect bij model B) tot fase 3.
+6. **Prijsmodel verblijf.** Besloten: per persoon op een tweepersoonskamer
+   met toeslag alleen en "kamer delen" zonder toeslag, bijdrage per hotel in
+   het allotment.
+7. **Allotmentafspraak.** Besloten: gewone commerciële kamerprijs, wij
+   factureren de commissie achteraf zoals nu. Geen netto-inkoop.
+   Releasedatum en uitvraag per seizoen volgen in de afspraak met partners.
+8. **Boot.** Besloten: de Doeksen-code is optioneel per editie; zonder code
+   alleen de verwijzing naar Doeksen.
+9. **Namen per ticket.** Besloten: pas een week vooraf.
+10. **Annulering.** Besloten: tickets niet restitueerbaar maar
+    overdraagbaar, verblijf met staffel (tot 42 dagen 30 procent, tot 14
+    dagen 60 procent, daarna 100 procent), per organisator instelbaar.
+11. **Pakketreis en garantie.** Nader uit te zoeken. Koers: juridisch zo
+    inrichten dat het geen reis is en Bureau Vlieland geen reisorganisator
+    wordt (bemiddeling, prijs en verkoper per regel). Jurist vóór fase 2.
+12. **Minimum deelnemers.** Besloten: altijd invulbaar op een editie, ook 0.
+13. **Kinderen en huisdieren.** Besloten: kindertarief als ticketsoort waar
+    het past; huisdieren alleen via het allotment als het hotel het toestaat.
+14. **Podium Vlieland.** Nog te bepalen; gesprek en planning na oplevering
+    voor de eigen evenementen.
+15. **Amusetour-opvolger.** Nog te bepalen; waarschijnlijk gewoon via Bureau
+    Vlieland (model A).
+16. **Volgorde.** Besloten: model A bouwen; de volgorde binnen model A maakt
+    Erwin niet uit. Voorstel dat we aanhouden: fase 1 de kassa zonder
+    logies, direct gevolgd door fase 2 logies, zodat de Amusetour-opvolger
+    met verblijf verkocht kan worden.
 
 ## Wat dit plan bewust niet doet
 
@@ -787,6 +817,8 @@ meer realistisch; het Vuurtorenloopweekend wordt een editie voor 2028.
 - Geen dynamische prijzen; prijs per ticketsoort, per editie instelbaar.
 - Geen zaalplattegrond met stoelkeuze; plaatsen zijn ongenummerd (Podium
   werkt zo).
+- Geen eigen subdomein en geen organisatorlaag in de eerste twee fasen
+  (besluiten 2 en 4); wel een datamodel dat ze later toelaat.
 - Geen overname van de inschrijving van de Vuurtorenloop in dit plan; dat
   blijft bij inschrijven.nl tot een eigen besluit.
 - Geen nieuwe huisstijl; de organisator krijgt logo en kleur binnen het
