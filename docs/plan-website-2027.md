@@ -444,7 +444,7 @@ Gebouwd volgens de besluiten van Erwin (punt 10 en 11): een staffel voor
 evenementen, geen percentage; de partnerkeuze in het dialoog blijft handmatig
 tot de commissieafspraak met Paal 50 rond is.
 
-- Migratie `20261214100000_doorverwijsvergoeding-per-soort-en-factuur.sql`:
+- Migratie `20261215100000_doorverwijsvergoeding-per-soort-en-factuur.sql`:
   `wedding_referral_fee_schedules.referral_kind` (`wedding` voor alle
   bestaande staffels, of `event`), uniek per soort en ingangsdatum;
   `commission_invoice_lines.wedding_referral_id`; `save_commission_invoice_draft`
