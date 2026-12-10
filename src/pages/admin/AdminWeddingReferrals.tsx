@@ -3,9 +3,10 @@ import { Helmet } from "react-helmet";
 import { Link } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
-import { Download, ExternalLink, Loader2, Plus, ShieldOff } from "lucide-react";
+import { Download, ExternalLink, FileText, Loader2, Plus, ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { invoiceableReferrals, referralInvoicePath } from "@/lib/referralInvoiceLines";
 import { WeddingReferralFeeSchedulesCard } from "@/components/admin/WeddingReferralFeeSchedulesCard";
 import { WeddingReferralSheet } from "@/components/admin/WeddingReferralSheet";
 import { Badge } from "@/components/ui/badge";
@@ -164,7 +165,7 @@ const AdminWeddingReferrals = () => {
             <TabsTrigger value="doorverwijzingen">Doorverwijzingen ({rows.length})</TabsTrigger>
             <TabsTrigger value="seizoen">Per seizoen</TabsTrigger>
             <TabsTrigger value="controle">Controlelijst</TabsTrigger>
-            <TabsTrigger value="staffel">Staffel</TabsTrigger>
+            <TabsTrigger value="staffel">Staffels</TabsTrigger>
           </TabsList>
 
           <TabsContent value="doorverwijzingen" className="mt-4">
@@ -334,7 +335,10 @@ const AdminWeddingReferrals = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Per partner per seizoen</CardTitle>
-                <CardDescription>Seizoen = jaar van de (verwachte) datum van de bruiloft of het evenement. Bedragen excl. btw, alleen van boekingen.</CardDescription>
+                <CardDescription>
+                  Seizoen = jaar van de (verwachte) datum van de bruiloft of het evenement. Bedragen excl. btw, alleen van boekingen. Met "Factureer" zet u alle te
+                  factureren doorverwijzingen van die partner in dat seizoen op één commissiefactuur, één regel per doorverwijzing.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 {samenvatting.length === 0 ? (
@@ -352,10 +356,13 @@ const AdminWeddingReferrals = () => {
                         <TableHead className="text-right">Te factureren</TableHead>
                         <TableHead className="text-right">Gefactureerd</TableHead>
                         <TableHead className="text-right">Betaald</TableHead>
+                        <TableHead className="text-right">Acties</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {samenvatting.map((s) => (
+                      {samenvatting.map((s) => {
+                        const teFactureren = invoiceableReferrals(rows, s.partnerId, new Set(rows.filter((r) => seasonOf(r) === s.season).map((r) => r.id)));
+                        return (
                         <TableRow key={`${s.partnerId}-${s.season}`}>
                           <TableCell className="tabular-nums">{s.season}</TableCell>
                           <TableCell>{s.partnerName}</TableCell>
@@ -366,8 +373,19 @@ const AdminWeddingReferrals = () => {
                           <TableCell className="text-right tabular-nums">{formatEuro(s.toInvoice)}</TableCell>
                           <TableCell className="text-right tabular-nums">{formatEuro(s.invoiced)}</TableCell>
                           <TableCell className="text-right tabular-nums">{formatEuro(s.paid)}</TableCell>
+                          <TableCell className="text-right">
+                            {teFactureren.length > 0 && (
+                              <Button asChild variant="outline" size="sm">
+                                <Link to={referralInvoicePath(teFactureren.map((r) => r.id))}>
+                                  <FileText className="mr-1 h-4 w-4" aria-hidden="true" />
+                                  Factureer {teFactureren.length === 1 ? "1 doorverwijzing" : `${teFactureren.length} doorverwijzingen`}
+                                </Link>
+                              </Button>
+                            )}
+                          </TableCell>
                         </TableRow>
-                      ))}
+                        );
+                      })}
                       <TableRow className="font-medium">
                         <TableCell colSpan={2}>Totaal</TableCell>
                         <TableCell className="text-right tabular-nums">{samenvatting.reduce((a, s) => a + s.referred, 0)}</TableCell>
@@ -377,6 +395,7 @@ const AdminWeddingReferrals = () => {
                         <TableCell className="text-right tabular-nums">{formatEuro(samenvatting.reduce((a, s) => a + s.toInvoice, 0))}</TableCell>
                         <TableCell className="text-right tabular-nums">{formatEuro(samenvatting.reduce((a, s) => a + s.invoiced, 0))}</TableCell>
                         <TableCell className="text-right tabular-nums">{formatEuro(samenvatting.reduce((a, s) => a + s.paid, 0))}</TableCell>
+                        <TableCell />
                       </TableRow>
                     </TableBody>
                   </Table>
@@ -456,7 +475,10 @@ const AdminWeddingReferrals = () => {
           </TabsContent>
 
           <TabsContent value="staffel" className="mt-4">
-            <WeddingReferralFeeSchedulesCard schedules={schedules} inUse={staffelsInGebruik} />
+            <div className="space-y-6">
+              <WeddingReferralFeeSchedulesCard kind="wedding" schedules={schedules} inUse={staffelsInGebruik} />
+              <WeddingReferralFeeSchedulesCard kind="event" schedules={schedules} inUse={staffelsInGebruik} />
+            </div>
           </TabsContent>
         </Tabs>
       </div>

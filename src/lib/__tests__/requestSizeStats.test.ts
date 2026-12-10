@@ -67,3 +67,22 @@ describe("buildSizeStats", () => {
     expect(describeEntryPaths([])).toBe("");
   });
 });
+
+describe("buildSizeStats: doorverwezen", () => {
+  it("telt de aanvragen waar een doorverwijzing aan hangt, per klasse en in het totaal", () => {
+    const rows = buildSizeStats(
+      [req({ id: "a", number_of_people: 30 }), req({ id: "b", number_of_people: 30 }), req({ id: "c", number_of_people: 80 })],
+      "alles",
+      now,
+      new Set(["a", "c"]),
+    );
+    expect(rows.find((r) => r.key === "20_49")?.doorverwezen).toBe(1);
+    expect(rows.find((r) => r.key === "50_99")?.doorverwezen).toBe(1);
+    expect(rows.find((r) => r.key === "totaal")?.doorverwezen).toBe(2);
+  });
+
+  it("zonder ids of zonder doorverwijzingen blijft de kolom nul", () => {
+    const rows = buildSizeStats([req({ number_of_people: 30 })], "alles", now);
+    expect(rows.every((r) => r.doorverwezen === 0)).toBe(true);
+  });
+});

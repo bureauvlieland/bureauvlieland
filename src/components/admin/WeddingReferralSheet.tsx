@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
-import { Link2, Loader2, Mail, Search, ShieldOff, Trash2 } from "lucide-react";
+import { FileText, Link2, Loader2, Mail, Search, ShieldOff, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -23,6 +24,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { isInvoiceable, referralInvoicePath } from "@/lib/referralInvoiceLines";
 import {
   asFeeSchedule,
   referralEmailFor,
@@ -277,12 +279,12 @@ export function WeddingReferralSheet({ open, onOpenChange, referral, partners, s
     () =>
       form.status === "booked"
         ? computeReferralFee(
-            { referred_at: form.referred_at, final_day_guests: getal(form.final_day_guests), is_multi_day: form.is_multi_day },
+            { referral_kind: form.referral_kind, referred_at: form.referred_at, final_day_guests: getal(form.final_day_guests), is_multi_day: form.is_multi_day },
             feeSchedules,
             referral?.status === "booked" ? referral.fee_schedule_id : null,
           )
         : null,
-    [form.status, form.referred_at, form.final_day_guests, form.is_multi_day, feeSchedules, referral],
+    [form.status, form.referral_kind, form.referred_at, form.final_day_guests, form.is_multi_day, feeSchedules, referral],
   );
   const berekend = feeResult?.ok ? feeResult.calculation.total : null;
 
@@ -319,6 +321,7 @@ export function WeddingReferralSheet({ open, onOpenChange, referral, partners, s
 
   const wisselStatus = (next: ReferralStatus) => {
     const huidig = {
+      referral_kind: form.referral_kind,
       status: referral?.status ?? "referred",
       invoice_status: referral?.invoice_status ?? "not_applicable",
       referred_at: form.referred_at,
@@ -851,6 +854,11 @@ export function WeddingReferralSheet({ open, onOpenChange, referral, partners, s
                     <p className="text-xs text-muted-foreground">
                       Staffel van {datumLabel(feeResult.schedule.effective_from)}: trede {describeTier(tiers, tierIndex)} gasten {formatEuro(feeResult.calculation.base)}
                       {feeResult.calculation.surcharge > 0 ? ` + meerdaags ${formatEuro(feeResult.calculation.surcharge)}` : ""}. Excl. btw.
+                      {feeResult.fallback && (
+                        <span className="mt-1 block text-amber-700">
+                          Er is nog geen staffel voor evenementen; dit evenement rekent met de bruiloftsstaffel. Zet een evenementenstaffel in het tabblad Staffels, of pas het bedrag hieronder aan met een opmerking.
+                        </span>
+                      )}
                     </p>
                   ) : (
                     <p className="text-xs text-destructive">{feeResult && feeResult.ok === false ? feeResult.error : ""}</p>
@@ -903,6 +911,19 @@ export function WeddingReferralSheet({ open, onOpenChange, referral, partners, s
                       </SelectContent>
                     </Select>
                   </div>
+                  )}
+                  {referral && isInvoiceable(referral) && form.invoice_status === "to_invoice" && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2">
+                      <p className="text-xs text-muted-foreground">
+                        Maak de factuur voor de partner vanuit deze doorverwijzing. Bij definitief maken komt de factuurstatus hier op gefactureerd, met nummer en datum; betaald volgt de factuur.
+                      </p>
+                      <Button asChild type="button" variant="outline" size="sm">
+                        <Link to={referralInvoicePath([referral.id])} onClick={() => onOpenChange(false)}>
+                          <FileText className="mr-1 h-4 w-4" aria-hidden="true" />
+                          Factuur maken
+                        </Link>
+                      </Button>
+                    </div>
                   )}
                   {form.invoice_status !== "to_invoice" && form.invoice_status !== "not_applicable" && (
                     <div className="grid gap-3 sm:grid-cols-3">

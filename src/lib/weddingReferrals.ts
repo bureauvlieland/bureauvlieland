@@ -9,7 +9,7 @@
  */
 import { addMonths, addYears, endOfMonth, format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
-import { calculateReferralFee, pickFeeSchedule, type FeeCalculation, type FeeScheduleLike } from "@/lib/weddingReferralFee";
+import { calculateReferralFee, feeScheduleKindOf, pickFeeSchedule, type FeeCalculation, type FeeScheduleLike } from "@/lib/weddingReferralFee";
 import { addWorkingDays, claimDeadline, PARTNER_RESPONSE_WORKING_DAYS } from "../../supabase/functions/_shared/weddingReferralDates";
 
 // De termijn voor "al bekend" wordt op één plek uitgerekend (de edge functions gebruiken dezelfde module).
@@ -205,29 +205,60 @@ export function alreadyKnownFeeNote(r: Pick<ReferralLike, "partner_claim_first_c
   return `Al bekend bij partner${sinds}${gemeld}: geen vergoeding`;
 }
 
-export type FeeResult = { ok: true; schedule: FeeScheduleLike; calculation: FeeCalculation } | { ok: false; error: string };
+export type FeeResult =
+  | {
+      ok: true;
+      schedule: FeeScheduleLike;
+      calculation: FeeCalculation;
+      /** Een evenement zonder eigen staffel rekent met de bruiloftsstaffel. */
+      fallback: boolean;
+    }
+  | { ok: false; error: string };
 
 /**
- * De vergoeding volgens de staffel die gold op de datum doorverwezen, voor
- * het definitieve aantal daggasten en meerdaags ja/nee. Met `lockedScheduleId`
- * (de staffel die bij "geboekt" is vastgelegd) blijft die staffel gelden.
+ * De staffel voor een soort doorverwijzing op een datum. Een evenement
+ * zonder evenementenstaffel valt terug op de bruiloftsstaffel (`fallback`),
+ * tot Erwin de evenementenstaffel in Instellingen heeft gezet.
+ */
+export function pickScheduleForKind(
+  schedules: FeeScheduleLike[],
+  kind: ReferralKind,
+  onDate: string,
+): { schedule: FeeScheduleLike; fallback: boolean } | null {
+  const eigen = pickFeeSchedule(schedules, onDate, kind);
+  if (eigen) return { schedule: eigen, fallback: false };
+  if (kind === "event") {
+    const bruiloft = pickFeeSchedule(schedules, onDate, "wedding");
+    if (bruiloft) return { schedule: bruiloft, fallback: true };
+  }
+  return null;
+}
+
+/**
+ * De vergoeding volgens de staffel van de soort die gold op de datum
+ * doorverwezen, voor het definitieve aantal daggasten en meerdaags ja/nee.
+ * Met `lockedScheduleId` (de staffel die bij "geboekt" is vastgelegd) blijft
+ * die staffel gelden.
  */
 export function computeReferralFee(
-  r: Pick<ReferralLike, "referred_at" | "final_day_guests" | "is_multi_day">,
+  r: Pick<ReferralLike, "referred_at" | "final_day_guests" | "is_multi_day"> & { referral_kind?: string | null },
   schedules: FeeScheduleLike[],
   lockedScheduleId?: string | null,
 ): FeeResult {
+  const kind = referralKindOf(r);
   // Een al vastgelegde boeking blijft aan haar eigen staffel hangen.
-  const schedule = (lockedScheduleId && schedules.find((s) => s.id === lockedScheduleId)) || pickFeeSchedule(schedules, r.referred_at);
-  if (!schedule) {
+  const vastgelegd = lockedScheduleId ? schedules.find((s) => s.id === lockedScheduleId) : undefined;
+  const gekozen = vastgelegd ? { schedule: vastgelegd, fallback: kind === "event" && feeScheduleKindOf(vastgelegd) === "wedding" } : pickScheduleForKind(schedules, kind, r.referred_at);
+  if (!gekozen) {
     return { ok: false, error: `Er is geen staffel met een ingangsdatum op of vóór ${format(parseISO(r.referred_at), "d MMM yyyy", { locale: nl })}.` };
   }
+  const { schedule, fallback } = gekozen;
   if (r.final_day_guests === null || r.final_day_guests === undefined) {
     return { ok: false, error: "Vul het definitieve aantal daggasten in." };
   }
   const calculation = calculateReferralFee({ dayGuests: r.final_day_guests, multiDay: r.is_multi_day }, schedule);
   if (!calculation) return { ok: false, error: "De staffel heeft geen trede voor dit aantal gasten." };
-  return { ok: true, schedule, calculation };
+  return { ok: true, schedule, calculation, fallback };
 }
 
 /** Handmatig overschrijven mag, maar alleen met een opmerking. */
@@ -279,7 +310,7 @@ export function applyStatusChange(
     | "partner_claim"
     | "partner_claim_first_contact_at"
     | "partner_claim_reported_at"
-  >,
+  > & { referral_kind?: string | null },
   next: ReferralStatus,
   schedules: FeeScheduleLike[],
 ): StatusChangeResult {

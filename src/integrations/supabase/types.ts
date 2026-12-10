@@ -1527,6 +1527,7 @@ export type Database = {
           item_type: string
           purchase_invoice_id: string | null
           quote_id: string | null
+          wedding_referral_id: string | null
           reference_number: string | null
           sort_order: number
         }
@@ -1546,6 +1547,7 @@ export type Database = {
           item_type: string
           purchase_invoice_id?: string | null
           quote_id?: string | null
+          wedding_referral_id?: string | null
           reference_number?: string | null
           sort_order?: number
         }
@@ -1565,6 +1567,7 @@ export type Database = {
           item_type?: string
           purchase_invoice_id?: string | null
           quote_id?: string | null
+          wedding_referral_id?: string | null
           reference_number?: string | null
           sort_order?: number
         }
@@ -1581,6 +1584,13 @@ export type Database = {
             columns: ["purchase_invoice_id"]
             isOneToOne: false
             referencedRelation: "partner_purchase_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commission_invoice_lines_wedding_referral_id_fkey"
+            columns: ["wedding_referral_id"]
+            isOneToOne: false
+            referencedRelation: "wedding_referrals"
             referencedColumns: ["id"]
           },
         ]
@@ -4981,6 +4991,7 @@ export type Database = {
           id: string
           multi_day_surcharge: number
           note: string
+          referral_kind: string
           tiers: Json
           updated_at: string
         }
@@ -4990,6 +5001,7 @@ export type Database = {
           id?: string
           multi_day_surcharge?: number
           note?: string
+          referral_kind?: string
           tiers: Json
           updated_at?: string
         }
@@ -4999,6 +5011,7 @@ export type Database = {
           id?: string
           multi_day_surcharge?: number
           note?: string
+          referral_kind?: string
           tiers?: Json
           updated_at?: string
         }

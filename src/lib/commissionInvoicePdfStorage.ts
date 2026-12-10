@@ -37,7 +37,7 @@ export async function renderAndStoreCommissionInvoicePdf(
       supabase
         .from("commission_invoice_lines")
         .select(
-          "description, reference_number, event_date, invoiced_amount_excl_vat, commission_percentage, commission_amount",
+          "item_type, description, reference_number, event_date, invoiced_amount_excl_vat, commission_percentage, commission_amount",
         )
         .eq("invoice_id", invoiceId)
         .order("sort_order"),
@@ -67,6 +67,7 @@ export async function renderAndStoreCommissionInvoicePdf(
     notes: invoice.notes,
     vatRate: Number(invoice.vat_rate) || undefined,
     lines: (lines ?? []).map((l) => ({
+      itemType: l.item_type,
       description: l.description ?? "",
       reference: l.reference_number,
       eventDate: l.event_date,

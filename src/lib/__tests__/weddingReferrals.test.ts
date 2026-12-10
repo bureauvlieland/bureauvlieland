@@ -349,3 +349,39 @@ describe("aanhef bruidspaar", () => {
     expect(couplePrenames("&")).toBe("");
   });
 });
+
+describe("staffel per soort doorverwijzing", () => {
+  const evenementenStaffel = { id: "s-event", referral_kind: "event", effective_from: "2026-01-01", tiers: [{ max_guests: null, fee: 200 }], multi_day_surcharge: 50 };
+
+  it("een bruiloft rekent met de bruiloftsstaffel, ook als er een evenementenstaffel is", () => {
+    const r = doorverwijzing({ final_day_guests: 20, is_multi_day: false });
+    const uitkomst = computeReferralFee(r, [...staffels, evenementenStaffel]);
+    expect(uitkomst.ok && uitkomst.schedule.id).toBe("s-2026");
+    expect(uitkomst.ok && uitkomst.fallback).toBe(false);
+  });
+
+  it("een evenement rekent met de evenementenstaffel zodra die er is", () => {
+    const r = doorverwijzing({ referral_kind: "event", final_day_guests: 120, is_multi_day: true });
+    const uitkomst = computeReferralFee(r, [...staffels, evenementenStaffel]);
+    expect(uitkomst.ok && uitkomst.schedule.id).toBe("s-event");
+    expect(uitkomst.ok && uitkomst.calculation.total).toBe(250);
+    expect(uitkomst.ok && uitkomst.fallback).toBe(false);
+  });
+
+  it("zonder evenementenstaffel valt een evenement terug op de bruiloftsstaffel, met de melding fallback", () => {
+    const r = doorverwijzing({ referral_kind: "event", final_day_guests: 20, is_multi_day: false });
+    const uitkomst = computeReferralFee(r, staffels);
+    expect(uitkomst.ok && uitkomst.schedule.id).toBe("s-2026");
+    expect(uitkomst.ok && uitkomst.calculation.total).toBe(350);
+    expect(uitkomst.ok && uitkomst.fallback).toBe(true);
+    const geboekt = applyStatusChange(r, "booked", staffels);
+    expect(geboekt.ok && geboekt.patch.fee_schedule_id).toBe("s-2026");
+  });
+
+  it("een evenement dat eerder aan de bruiloftsstaffel is vastgelegd, blijft daaraan hangen", () => {
+    const r = doorverwijzing({ referral_kind: "event", final_day_guests: 20, is_multi_day: false });
+    const uitkomst = computeReferralFee(r, [...staffels, evenementenStaffel], "s-2026");
+    expect(uitkomst.ok && uitkomst.schedule.id).toBe("s-2026");
+    expect(uitkomst.ok && uitkomst.fallback).toBe(true);
+  });
+});

@@ -3,7 +3,9 @@
 Status: fase 1 en fase 2 gebouwd op 28 september 2026 (akkoord Erwin, met
 de voorgestelde keuzes bij de beslispunten). "Island Events" is in de admin
 de partner WestCord Strandhotel Seeduyn (`strandhotel-seeduyn`). Fase 3
-(factuur maken) is plan; advies: pas na het eerste seizoen bekijken.
+(factuur maken) is gebouwd op 10 december 2026 als fase 3 van
+`docs/plan-website-2027.md`, samen met een staffel per soort doorverwijzing
+(bruiloft of evenement).
 
 Aanleiding: Bureau Vlieland voert geen bruiloften meer uit. Binnenkomende
 bruiloftsaanvragen gaan naar partners (voorlopig Island Events en Paal 50).

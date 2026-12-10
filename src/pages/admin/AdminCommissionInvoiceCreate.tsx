@@ -55,6 +55,7 @@ import {
 } from "@/lib/commissionInvoiceTotals";
 import { checkPartnerInvoiceDetails } from "@/lib/commissionInvoiceStatus";
 import { renderAndStoreCommissionInvoicePdf } from "@/lib/commissionInvoicePdfStorage";
+import { REFERRAL_LINE_ITEM_TYPE, invoiceableReferrals, referralInvoiceLine } from "@/lib/referralInvoiceLines";
 import {
   DRAFT_PDF_LABEL,
   buildCommissionInvoicePdf,
@@ -75,7 +76,7 @@ interface InvoicePartner {
   address_city: string | null;
 }
 
-type LineItemType = "activity" | "accommodation" | "purchase_invoice";
+type LineItemType = "activity" | "accommodation" | "purchase_invoice" | typeof REFERRAL_LINE_ITEM_TYPE;
 
 interface EditableLine {
   /** program_request_items.id, accommodation_quotes.id of partner_purchase_invoices.id. */
@@ -93,6 +94,8 @@ interface EditableLine {
   basis: CommissionBasis | null;
   /** Gevuld bij losse inkoopfacturen zonder gekoppeld programma-onderdeel. */
   purchaseInvoiceId: string | null;
+  /** Gevuld bij een doorverwijsvergoeding (fase 3 doorverwijzingen). */
+  weddingReferralId?: string | null;
 }
 
 const PARTNER_SELECT =
@@ -102,6 +105,7 @@ const TYPE_LABELS: Record<LineItemType, string> = {
   activity: "Activiteit",
   accommodation: "Logies",
   purchase_invoice: "Losse inkoopfactuur",
+  wedding_referral: "Doorverwijsvergoeding",
 };
 
 /** Regel zoals save_commission_invoice_draft hem verwacht. */
@@ -109,6 +113,7 @@ const lineToPayload = (l: EditableLine) => ({
   item_id: l.itemType === "activity" ? l.sourceId : null,
   quote_id: l.itemType === "accommodation" ? l.sourceId : null,
   purchase_invoice_id: l.purchaseInvoiceId,
+  wedding_referral_id: l.weddingReferralId ?? null,
   commission_basis: l.basis,
   item_type: l.itemType,
   block_name: l.blockName,
@@ -137,9 +142,12 @@ export default function AdminCommissionInvoiceCreate() {
   const invoiceIdsParam = searchParams.get("invoiceIds") || "";
   const basisParam = searchParams.get("basis") || "";
   const amountsParam = searchParams.get("amounts") || "";
+  /** Vanuit Doorverwijzingen: de doorverwijsvergoedingen die op deze factuur komen. */
+  const referralIdsParam = searchParams.get("referralIds") || "";
   const itemIds = useMemo(() => itemIdsParam.split(",").filter(Boolean), [itemIdsParam]);
   const quoteIds = useMemo(() => quoteIdsParam.split(",").filter(Boolean), [quoteIdsParam]);
   const invoiceIds = useMemo(() => invoiceIdsParam.split(",").filter(Boolean), [invoiceIdsParam]);
+  const referralIds = useMemo(() => referralIdsParam.split(",").filter(Boolean), [referralIdsParam]);
   /** Map van bron-id → gekozen commissiegrondslag (uit de werklijst). */
   const basisById = useMemo(() => parseBasisParam(basisParam), [basisParam]);
   /** Map van bron-id → grondslagbedrag zoals de werklijst het berekende (controle). */
@@ -178,6 +186,10 @@ export default function AdminCommissionInvoiceCreate() {
       fetchDraft(invoiceIdParam);
       return;
     }
+    if (referralIds.length > 0) {
+      fetchFromReferrals();
+      return;
+    }
     if (itemIds.length === 0 && quoteIds.length === 0 && invoiceIds.length === 0) {
       toast.error("Geen items geselecteerd");
       navigate("/admin/commissies");
@@ -195,6 +207,71 @@ export default function AdminCommissionInvoiceCreate() {
       .maybeSingle();
     if (error) throw error;
     return (data as InvoicePartner | null) ?? null;
+  };
+
+  /**
+   * Nieuwe factuur vanuit Doorverwijzingen: één regel per geboekte, nog te
+   * factureren doorverwijzing (basis = vergoeding, 100 procent).
+   */
+  const fetchFromReferrals = async () => {
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("wedding_referrals")
+        .select("id, partner_id, referral_kind, couple_names, status, invoice_status, fee_amount, final_wedding_date, expected_wedding_date, expected_wedding_precision, referred_at")
+        .in("id", referralIds);
+      if (error) throw error;
+      const rows = data ?? [];
+      const partnerIds = new Set(rows.map((r) => r.partner_id));
+      if (partnerIds.size > 1) {
+        toast.error("De gekozen doorverwijzingen horen bij meerdere partners");
+        navigate("/admin/bruiloften");
+        return;
+      }
+      const partnerId = partnerIds.values().next().value as string | undefined;
+      const teFactureren = partnerId ? invoiceableReferrals(rows, partnerId) : [];
+      if (!partnerId || teFactureren.length === 0) {
+        toast.error("Geen te factureren doorverwijzing gevonden (geboekt, te factureren, met vergoeding)");
+        navigate("/admin/bruiloften");
+        return;
+      }
+      if (teFactureren.length < rows.length) {
+        toast.warning(`${rows.length - teFactureren.length} doorverwijzing(en) overgeslagen: niet geboekt, al gefactureerd of zonder vergoeding.`);
+      }
+      const partnerData = await loadPartner(partnerId);
+      if (!partnerData) {
+        toast.error("Partner niet gevonden");
+        navigate("/admin/bruiloften");
+        return;
+      }
+      setPartner(partnerData);
+      setLines(
+        teFactureren.map((r) => {
+          const regel = referralInvoiceLine(r);
+          return {
+            sourceId: r.id,
+            itemType: REFERRAL_LINE_ITEM_TYPE,
+            blockName: regel.block_name,
+            partnerInvoiceNumber: null,
+            description: regel.description,
+            baseAmountExclVat: regel.invoiced_amount_excl_vat,
+            commissionPct: regel.commission_percentage,
+            customerLabel: regel.customer_label,
+            eventDate: regel.event_date,
+            reference: null,
+            basis: null,
+            purchaseInvoiceId: null,
+            weddingReferralId: r.id,
+          };
+        }),
+      );
+    } catch (err) {
+      reportError(err, { where: "AdminCommissionInvoiceCreate: Error loading referrals" });
+      toast.error("Fout bij laden doorverwijzingen");
+      navigate("/admin/bruiloften");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   /** Nieuwe factuur: de regels komen uit de selectie in de werklijst. */
@@ -312,7 +389,7 @@ export default function AdminCommissionInvoiceCreate() {
       setPartner(partnerData);
       setLines(
         (lineRows ?? []).map((r) => ({
-          sourceId: r.item_id ?? r.quote_id ?? r.purchase_invoice_id ?? r.id,
+          sourceId: r.item_id ?? r.quote_id ?? r.purchase_invoice_id ?? r.wedding_referral_id ?? r.id,
           itemType: (r.item_type as LineItemType) || "activity",
           blockName: r.block_name,
           partnerInvoiceNumber: null,
@@ -324,6 +401,7 @@ export default function AdminCommissionInvoiceCreate() {
           reference: r.reference_number,
           basis: r.commission_basis === "sales" || r.commission_basis === "purchase" ? r.commission_basis : null,
           purchaseInvoiceId: r.purchase_invoice_id,
+          weddingReferralId: r.wedding_referral_id,
         })),
       );
       setInvoiceDate(parseISO(invoice.invoice_date));

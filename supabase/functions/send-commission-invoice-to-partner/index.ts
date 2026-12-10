@@ -39,6 +39,31 @@ interface RequestBody {
 
 const formatCurrency = (amount: number) => formatCurrencyNL(Number(amount));
 
+/** Regels die een doorverwijsvergoeding factureren (fase 3 doorverwijzingen). */
+const REFERRAL_LINE_ITEM_TYPE = "wedding_referral";
+
+/**
+ * Bewoording van onderwerp en tekst: een factuur met alleen
+ * doorverwijsvergoedingen heet geen commissiefactuur.
+ */
+export function invoiceWording(lineItemTypes: string[], invoiceNumber: string): { kind: "doorverwijsvergoeding" | "commissie"; subject: string; heading: string; intro: string } {
+  const alleenDoorverwijzingen = lineItemTypes.length > 0 && lineItemTypes.every((t) => t === REFERRAL_LINE_ITEM_TYPE);
+  if (alleenDoorverwijzingen) {
+    return {
+      kind: "doorverwijsvergoeding",
+      subject: `Factuur doorverwijsvergoeding ${invoiceNumber} – Bureau Vlieland`,
+      heading: `Factuur doorverwijsvergoeding ${invoiceNumber}`,
+      intro: `In de bijlage vind je factuur <strong>${escapeHtml(invoiceNumber)}</strong> van Bureau Vlieland voor de doorverwijsvergoeding volgens onze afspraak.`,
+    };
+  }
+  return {
+    kind: "commissie",
+    subject: `Commissiefactuur ${invoiceNumber} – Bureau Vlieland`,
+    heading: `Commissiefactuur ${invoiceNumber}`,
+    intro: `In de bijlage vind je commissiefactuur <strong>${escapeHtml(invoiceNumber)}</strong> van Bureau Vlieland.`,
+  };
+}
+
 const escapeHtml = (str: string) =>
   str
     .replace(/&/g, "&amp;")
@@ -124,6 +149,16 @@ export async function handler(req: Request): Promise<Response> {
       );
     }
 
+    // Soort factuur: alleen doorverwijsvergoedingen, of (ook) commissie.
+    const { data: lineRows } = await supabase
+      .from("commission_invoice_lines")
+      .select("item_type")
+      .eq("invoice_id", invoice.id);
+    const wording = invoiceWording(
+      ((lineRows ?? []) as Array<{ item_type: string | null }>).map((l) => l.item_type ?? ""),
+      String(invoice.invoice_number),
+    );
+
     // Fetch partner for fallback email
     const { data: partner } = await supabase
       .from("partners")
@@ -184,18 +219,18 @@ export async function handler(req: Request): Promise<Response> {
     const subjectPrefix = getSubjectPrefix(origin);
     const finalSubject = body.customSubject?.trim()
       ? `${subjectPrefix}${body.customSubject.trim()}`
-      : `${subjectPrefix}Commissiefactuur ${invoice.invoice_number} – Bureau Vlieland`;
+      : `${subjectPrefix}${wording.subject}`;
 
     const greeting = `Hoi ${escapeHtml(recipientName)},`;
     const messageBody = body.customMessage?.trim()
       ? escapeHtml(body.customMessage).replace(/\n/g, "<br/>")
-      : `In de bijlage vind je commissiefactuur <strong>${escapeHtml(invoice.invoice_number)}</strong> van Bureau Vlieland.<br/><br/>` +
+      : `${wording.intro}<br/><br/>` +
         `Wil je het bedrag van <strong>${formatCurrency(Number(invoice.amount_incl_vat))}</strong> ` +
         `binnen de op de factuur vermelde betaaltermijn overmaken, onder vermelding van het factuurnummer?`;
 
     // Huisstijl (logo, voettekst met KvK en IBAN) via wrapEmailHtml; geen eigen voettekst.
     const html = await wrapEmailHtml(`
-      <h2 style="color:#0F4C5C;margin:0 0 16px;">Commissiefactuur ${escapeHtml(invoice.invoice_number)}</h2>
+      <h2 style="color:#0F4C5C;margin:0 0 16px;">${escapeHtml(wording.heading)}</h2>
       <p>${greeting}</p>
       <p>${messageBody}</p>
 
@@ -230,7 +265,7 @@ export async function handler(req: Request): Promise<Response> {
       Attachments: [
         {
           ContentType: "application/pdf",
-          Filename: body.pdfFilename || `Commissiefactuur-${invoice.invoice_number}.pdf`,
+          Filename: body.pdfFilename || `${wording.kind === "doorverwijsvergoeding" ? "Factuur-doorverwijsvergoeding" : "Commissiefactuur"}-${invoice.invoice_number}.pdf`,
           Base64Content: pdfBase64,
         },
       ],

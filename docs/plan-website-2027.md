@@ -495,6 +495,49 @@ de doorverwijzingenpagina heeft de filters per soort en partner al. De
 hoofd-KPI van het geparkeerde plan blijft: aanvragen van 50 of meer met
 overnachting per kwartaal, en wat daarvan doorgaat.
 
+### Fase 3: gebouwd (10 december)
+
+Gebouwd volgens de besluiten van Erwin (punt 10 en 11): een staffel voor
+evenementen, geen percentage; de partnerkeuze in het dialoog blijft handmatig
+tot de commissieafspraak met Paal 50 rond is.
+
+- Migratie `20261215100000_doorverwijsvergoeding-per-soort-en-factuur.sql`:
+  `wedding_referral_fee_schedules.referral_kind` (`wedding` voor alle
+  bestaande staffels, of `event`), uniek per soort en ingangsdatum;
+  `commission_invoice_lines.wedding_referral_id`; `save_commission_invoice_draft`
+  neemt een doorverwijzing als bron (alleen geboekt, met vergoeding, bij
+  dezelfde partner, niet al betaald; dubbel factureren geblokkeerd) en
+  `sync_commission_sources_from_invoice` zet de doorverwijzing op
+  gefactureerd (met nummer en datum) bij definitief, op betaald bij betaald
+  en terug op te factureren bij crediteren. De kolommen `fee_mode`,
+  `percentage` en `booked_amount` uit het plan zijn niet gebouwd.
+- `pickFeeSchedule` kiest op soort en datum; `computeReferralFee` valt voor
+  een evenement zonder evenementenstaffel terug op de bruiloftsstaffel en
+  meldt dat (`fallback`) in het scherm. Een eerder vastgelegde staffel
+  blijft gelden.
+- Admin, tabblad Staffels: twee kaarten, "Staffel bruiloften" en "Staffel
+  evenementen". De evenementenstaffel start leeg; Erwin vult de bedragen.
+- Knop "Factuur maken" op een geboekte doorverwijzing met factuurstatus "te
+  factureren", en per partner per seizoen "Factureer n doorverwijzingen"
+  (alle te factureren doorverwijzingen van die partner in dat seizoen op één
+  factuur). Beide openen "Commissiefactuur maken" met
+  `?referralIds=`; één regel per doorverwijzing (basis = vergoeding, 100
+  procent, "Doorverwijsvergoeding bruiloft <namen>, <datum>" of
+  "Doorverwijsvergoeding evenement <klant>, <datum>";
+  `src/lib/referralInvoiceLines.ts`, getest). Daarna de bestaande
+  levenscyclus: concept, definitief, versturen, betaald, crediteren.
+- PDF: een doorverwijsregel toont een vast bedrag in plaats van bedrag ×
+  percentage; een factuur met alleen doorverwijsvergoedingen heet in de
+  categorie en de voetnoot "Doorverwijsvergoeding". De partnermail
+  (`send-commission-invoice-to-partner`) zegt dan "Factuur
+  doorverwijsvergoeding" in onderwerp, kop, tekst en bestandsnaam
+  (Deno-test).
+- Meten: de kaart "Aanvragen per groepsgrootte" heeft de kolom
+  "Doorverwezen" (aanvragen met een doorverwijzing als bron).
+- De handmatige velden factuurnummer, datum en status blijven als terugval.
+- Open: versie 2 van de partnerafspraak (evenementen) na de afspraak met
+  Paal 50; de evenementenstaffel invullen (Erwin).
+
 ### Fase 4: opruimen (halve dag)
 
 Roadmap bijwerken (dit plan, het geparkeerde plan als afgerond of
