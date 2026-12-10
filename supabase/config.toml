@@ -213,3 +213,6 @@ verify_jwt = false
 
 [functions.send-bureau-daily-digest]
 verify_jwt = false
+
+[functions.send-agreement-reminders]
+verify_jwt = false

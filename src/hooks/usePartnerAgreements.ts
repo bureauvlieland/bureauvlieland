@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { AGREEMENT_PUBLISHED_EMAIL_TYPE, agreementMailSummaries, type AgreementMailLogLike } from "@/lib/partnerAgreements";
+import { AGREEMENT_PUBLISHED_EMAIL_TYPE, AGREEMENT_REMINDER_EMAIL_TYPE, agreementMailSummaries, type AgreementMailLogLike } from "@/lib/partnerAgreements";
 
 /**
  * Partnerafspraken met akkoord in het portaal
@@ -110,8 +110,8 @@ export function usePartnerAgreementMailSummaries() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("email_log")
-        .select("status, related_partner_id, sent_at, metadata")
-        .eq("email_type", AGREEMENT_PUBLISHED_EMAIL_TYPE);
+        .select("email_type, status, related_partner_id, sent_at, metadata")
+        .in("email_type", [AGREEMENT_PUBLISHED_EMAIL_TYPE, AGREEMENT_REMINDER_EMAIL_TYPE]);
       if (error) throw error;
       return agreementMailSummaries((data ?? []) as AgreementMailLogLike[]);
     },
