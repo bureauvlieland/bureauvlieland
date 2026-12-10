@@ -1,6 +1,10 @@
 # Plan: thematische reizen voor losse gasten
 
-Status: concept, 10 december 2026. Nog geen besluiten, nog niets gebouwd.
+Status: concept, 10 december 2026, dezelfde dag aangevuld na de eerste
+reactie van Erwin: betalen blijft via factuur zoals nu (geen
+betaalprovider), de pagina's moeten wervend zijn, en de sites van Podium
+Vlieland, VVV Vlieland, Amusetour, Vuurtorenloop en de Waddenvereniging zijn
+alsnog gelezen. Nog geen verdere besluiten, nog niets gebouwd.
 Vraag van Erwin: via Bureau Vlieland thematische reizen aanbieden waarop
 losse gasten kunnen inschrijven (verzorging, logies, workshops, vrije tijd
 en activiteiten), samengesteld uit de bouwstenen of op maat, met
@@ -30,10 +34,18 @@ al en blijft het fundament.
 
 Het voorstel: één model met vier verschijningsvormen (eigen reis, aanhaken
 bij een extern evenement, deelname plus verblijf, en privé of op maat), in
-vier bouwfasen van samen circa 14 bouwdagen, met een pilot op één editie in
-het voorjaar van 2027. Fase 1 kan zonder betaalprovider en zonder nieuw
-partnerscherm draaien, zodat de eerste editie verkocht kan worden terwijl
-we leren wat de rest moet kunnen.
+drie bouwfasen van samen circa 11 bouwdagen, met een pilot op één editie in
+het voorjaar van 2027. Betalen gaat via de bestaande factuur en
+betaalpagina; fase 1 kan zonder nieuw partnerscherm draaien, zodat de eerste
+editie verkocht kan worden terwijl we leren wat de rest moet kunnen.
+
+Wat de buitenwereld ons leert: Podium Vlieland verkoopt zijn
+filmarrangementen al met zeven hotels via een boekingspartner en raakt
+regelmatig uitverkocht; de Amusetour verkoopt bewust geen combinatietickets
+en verwijst voor overnachten naar losse hotels, terwijl overnachten
+verplicht is; de Vuurtorenloop verwijst voor logies naar de VVV en losse
+hotels. Rond de Amusetour en de Vuurtorenloop ligt het arrangement dus
+open, bij de filmweekenden is het al bezet en gaat het om samenwerken.
 
 ## Wat er nu is (inventaris 10 december 2026)
 
@@ -90,31 +102,58 @@ we leren wat de rest moet kunnen.
   arrangementen": één opdrachtgever voor een groep deelnemers,
   reisbureauregeling voor de btw, betaling per bank.
 
-### De voorbeelden van buiten
+### De voorbeelden van buiten (gelezen op 10 december 2026)
 
-- **Filmweekenden Vlieland** (Podium Vlieland): meerdere thema's per jaar
-  met zes films in drie dagen, start op vrijdag met de eerste film om
-  19.30 uur, als weekend en als midweek. In 2025 was "Het Spannende
-  Noorden" (Scandinavische thrillers en drama's) zes weekenden en vier
-  midweken van 3 oktober tot 9 november. "Naar de Wildernis" (natuurfilms)
-  staat voor 26 tot 28 februari 2027 met een midweek van 3 tot 5 maart,
-  samen met de Waddenvereniging, met een rondleiding en proeverij bij
-  Brouwerij Fortuna tussen de films. Eerdere thema's: Leve de Liefde (met
-  Zin Magazine), Aan het Hof, het Gay and Lesbian Filmfestival en het
-  Nederlands Kampeerfilmfestival op Stortemelk. Tickets gaan online via
-  Podium Vlieland; sommige pakketten geven korting op de retour met Rederij
-  Doeksen. De kern voor ons: de inhoud en de datums zijn van een ander,
-  het verblijf en wat eromheen zit niet. De eigen sites van Podium Vlieland
-  en VVV Vlieland waren vanuit deze werkomgeving niet op te halen; de
-  details hierboven komen uit zoekresultaten en moeten voor de pilot bij
-  Podium Vlieland zelf worden nagevraagd.
-- **Vuurtorenloop Vlieland**, zondag 18 april 2027: 21,1 km, 10 km en 5 km
-  plus een jeugdloop, start en finish bij Sportcentrum Flidunen, elke loper
-  een medaille, broodjes na afloop. Inschrijving loopt via vuurtorenloop.nl.
-  Bureau Vlieland is medeorganisator.
-- **Amusetour Vlieland**, een zaterdag eind september: culinaire wandeling
-  langs deelnemende restaurants, kaarten via amusetour.nl. Bureau Vlieland
-  is medeorganisator.
+- **Filmweekenden van Podium Vlieland.** Het hele jaar door filmfestivals
+  met een thema, als weekend en als midweek, in Zaal 1 met twee parallelle
+  programma's (A en B) zodat gasten films met het eiland kunnen afwisselen.
+  Het seizoen 2026 en 2027: IDFA op Vlieland (december, uitverkocht),
+  Lekkere Feelgood (december en januari, uitverkocht), Door Dik en Dun
+  (januari, uitverkocht), Leve de Liefde (februari, laatste plaatsen), het
+  Regenboog Filmweekend (februari, bij Fortuna, laatste plaatsen) en Naar de
+  Wildernis (26 tot 28 februari en midweek 3 tot 5 maart 2027, met de
+  Waddenvereniging en Roots Magazine, met een gratis wadexcursie en een
+  rondleiding met proeverij bij Brouwerij Fortuna). Het **filmarrangement**
+  bestaat al: zeven hotels (Het Vlielandhotel, Hotelletje de Veerman,
+  Badhotel Bruin, Hotel De Wadden, Hotel Zeezicht, Donia Huys, De Kluut),
+  comfortabele kamer, uitgebreid ontbijt, fiets en de beste plaatsen bij de
+  films, vanaf € 254 per persoon op basis van een tweepersoonskamer,
+  toeslag eenpersoonskamer € 59, verlengen kan op aanvraag, 30 procent
+  korting op de retour bij Rederij Doeksen via een code na betaling. De
+  boeking loopt via op-Vlieland.nl en BoekingsAssistent met € 15
+  boekingskosten per boeking. Voor wie elders op het eiland verblijft zijn
+  er losse passe-partouts via festivals@podiumvlieland.nl. Kortom: dit is
+  precies het product dat wij bedoelen, en het bestaat al met een andere
+  boekingspartner. Aanhaken betekent hier een gesprek: wij als tweede
+  verkoopkanaal, als partner voor het programma rond de films (eten,
+  excursie, workshop), of als organisator van een eigen themaweekend dat
+  hun zaal gebruikt.
+- **Amusetour Vlieland**, zaterdag 25 september 2027, van 12 tot 17 uur:
+  acht amuses met acht bijpassende wijnen op acht locaties (in 2026 De
+  Wadden, Trattoria Oliva, Gestrand, Zeezicht, Bravoure, Island Pub, Zuiver
+  en een verrassingslocatie), € 79,50 per persoon, gemiddeld een 9,5. De
+  site zegt letterlijk dat overnachten noodzakelijk is omdat de laatste boot
+  om 16.50 uur vertrekt, biedt dit jaar **geen combinatietickets** en noemt
+  drie voorkeurshotels met losse prijzen (Zeezicht € 287 voor twee nachten,
+  De Veerman € 435 voor drie nachten, Badhotel Bruin € 363 voor twee
+  nachten, elk met minimumverblijf). Hier ligt het arrangement dus open: de
+  gast moet toch blijven slapen en moet dat nu zelf bij elkaar zoeken.
+- **Vuurtorenloop Vlieland**, zondag 18 april 2027 (Stichting Decuria
+  Events, Sikkelduin 11, hetzelfde adres als Bureau Vlieland): 21,1 km
+  (start 12.15 uur), 10 km (13.00 uur), 5 km (12.50 uur) en een jeugdloop,
+  start en finish bij Sportcentrum Flidunen, startnummer ophalen vanaf
+  10.00 uur. Inschrijven sinds 17 oktober 2026 via SV Friesland en
+  inschrijven.nl met iDEAL; groepsinschrijvingen via hetzelfde formulier.
+  De site heeft al een pagina **Overnachten** (verwijst naar de VVV en
+  zeven losse logiesverstrekkers) en een pagina **Weekend Vlieland** met een
+  opbouw vrijdag aankomen, zaterdag het eiland verkennen, zondag lopen, met
+  de tip dat logiesverstrekkers de extra zondagnacht vaak voordelig
+  aanbieden. De site is wervend geschreven ("Mooi zwaar!", "Zwaar in je
+  benen. Mooi in je hoofd.", deelnemersquotes, aftelklok). Een arrangement
+  met verblijf is er niet; de Overnachten-pagina is de logische plek voor
+  een knop naar onze editie.
+- **VVV Vlieland** presenteert de filmweekenden als "Eén eiland, drie dagen,
+  zes films" en verwijst voor het arrangement naar Podium Vlieland.
 - **Fotografieweekend**: nog niet bestaand; het ijkvoorbeeld van een reis
   die wij zelf helemaal maken.
 
@@ -222,12 +261,14 @@ reispagina krijgt daarom twee knoppen: "Inschrijven" op een open editie en
 2. Inschrijven in drie stappen: wie en met hoeveel, kamer en opties,
    gegevens en akkoord. Een plek wordt bij het verzenden voorlopig
    vastgehouden.
-3. Direct een bevestiging van de inschrijving met de betaalinstructie: in
-   fase 1 een deelfactuur met de bestaande betaalpagina met QR-code
-   (aanbetaling, bijvoorbeeld 30 procent; rest zes weken voor vertrek, of
-   alles in één keer als de editie binnen zes weken valt), in fase 3 iDEAL
-   via een betaalprovider. Een plek is definitief na betaling; onbetaalde
-   inschrijvingen vervallen na vijf dagen met een herinnering na drie.
+3. Direct een bevestiging van de inschrijving met de factuur, zoals nu
+   bij projecten: een deelfactuur met de bestaande betaalpagina met IBAN,
+   kenmerk en QR-code (aanbetaling, bijvoorbeeld 30 procent; rest zes weken
+   voor vertrek, of alles in één keer als de editie binnen zes weken valt).
+   De bankkoppeling herkent de betaling. Een plek is definitief na
+   betaling; onbetaalde inschrijvingen vervallen na vijf dagen met een
+   herinnering na drie. Besluit Erwin 10 december: betalen blijft via
+   factuur, er komt geen betaalprovider.
 4. Zodra het minimum is gehaald: de mail "uw reis gaat door" en de editie
    wordt gegarandeerd. Haalt een editie het minimum niet op de besluitdatum,
    dan beslis jij: toch doorgaan, of annuleren met volledige terugbetaling.
@@ -257,8 +298,9 @@ reispagina krijgt daarom twee knoppen: "Inschrijven" op een open editie en
   nu), met prijsopbouw en marge.
 - Editie aanmaken: datums, minimum, maximum, besluitdatum, allotments
   uitvragen. Het project ontstaat vanzelf.
-- Werkbank: inschrijvingen komen binnen als taak (fase 1) of worden
-  automatisch bevestigd bij betaling (fase 3); "minimum gehaald",
+- Werkbank: inschrijvingen komen binnen als taak (fase 1) en worden vanaf
+  fase 2 automatisch bevestigd zodra de bankkoppeling de betaling herkent;
+  "minimum gehaald",
   "releasedatum nadert", "editie vol" en "onbetaald na vijf dagen" worden
   taken, geen losse mails.
 - Deelnemerslijst per editie met kamerindeling, dieet, boot en fiets,
@@ -267,6 +309,170 @@ reispagina krijgt daarom twee knoppen: "Inschrijven" op een open editie en
   "doorbelasten aan de klant" hier niets doet, omdat de gasten al vooraf
   per inschrijving zijn gefactureerd. Het project toont de totale
   verkoop uit inschrijvingen naast de inkoop.
+
+## De reispagina: wervend, maar eerlijk
+
+De reispagina is een verkooppagina, geen informatiepagina. Zij staat op
+het landingssjabloon van september, maar met een eigen opbouw die
+van verlangen naar vertrouwen naar handelen loopt. Alles wat hieronder
+staat is inhoud die per reis in de admin wordt ingevuld; het sjabloon is
+één keer bouwwerk.
+
+1. **Kop met belofte.** Grote foto of korte video, het thema in één zin
+   met gevoel ("Drie dagen licht, wind en geduld. Fotograferen op
+   Vlieland.") en direct onder de kop de feiten: datums van de eerstvolgende
+   editie, aantal dagen en nachten, prijs per persoon, "nog 6 plaatsen".
+   Eén knop: "Inschrijven". De Vuurtorenloop doet dit goed met "Mooi
+   zwaar!" en de aftelklok; wij schrijven in de u-vorm en zonder
+   uitroeptekens, maar met dezelfde directheid.
+2. **Het verhaal.** Drie korte alinea's: waarom dit thema op dit eiland,
+   wat de gast meemaakt, voor wie het is (en voor wie niet). De
+   voorbeeldprogramma's hebben hiervoor al de velden hook, story,
+   highlights, forWhom, vibe en practical; die structuur nemen we over.
+3. **Het dagprogramma als tijdlijn.** Per dag een kop ("Vrijdag:
+   aankomen en het licht leren kennen"), de onderdelen met tijd en een zin,
+   vrije tijd als eigen regel met suggesties, en per onderdeel een foto van
+   de bouwsteen. Dit is de klantportaaltijdlijn in een publieke vorm, dus
+   dezelfde componenten.
+4. **De begeleider.** Portret, naam, drie zinnen over wie het is en waarom
+   deze persoon. Bij een reis is de begeleider het gezicht; dat is de
+   uitzondering op "geen namen op de site".
+5. **Wat is inbegrepen en wat niet.** Twee lijsten naast elkaar, zonder
+   kleine lettertjes: logies met verzorging, maaltijden, de workshops, de
+   boot als die erin zit, de fiets. Niet inbegrepen: reis naar Harlingen,
+   overige maaltijden, verzekering.
+6. **Logies.** Foto's en ligging van de accommodatie(s) uit de allotments,
+   met kamertype en de eenpersoonstoeslag. De keuzekaart van de
+   logieskeuze bestaat al; hier wordt zij een presentatie, geen keuze.
+7. **De edities.** Een blok per editie: datums, prijs, status in gewone
+   woorden ("open", "gegarandeerd", "laatste plaatsen", "vol, zet u op de
+   wachtlijst"), met de knop. Bij één editie staat dit blok direct onder de
+   kop; bij meer edities ook als tabel.
+8. **Wat gasten zeggen.** Beoordelingen uit de referentiemachine na de
+   eerste editie; tot die tijd de algemene beoordelingen van Bureau
+   Vlieland. Geen verzonnen quotes.
+9. **Praktisch en veelgestelde vragen.** Aankomst en vertrek met de boot,
+   bagage, fiets, wat mee te nemen (voor fotografie: welke apparatuur), het
+   minimum aantal deelnemers en wat er gebeurt als dat niet gehaald wordt,
+   annuleren, alleen reizen, dieet, toegankelijkheid. FAQ-JSON-LD zoals op
+   de andere pagina's.
+10. **Twee uitgangen.** Onderaan "Inschrijven" en "Deze reis op een eigen
+    datum met uw eigen groep", plus de verwante reizen.
+
+Vaste regels voor de teksten: u-vorm, geen gedachtestreepjes, geen
+superlatieven zonder feit ("de mooiste bioscoop van Nederland" zegt Podium
+Vlieland; wij schrijven wat de gast ziet en doet), elke claim toetsbaar,
+schaarste alleen als zij waar is (het aantal plaatsen komt uit de
+database), en één prijs per persoon zonder "vanaf" als de prijs vaststaat.
+Op mobiel blijft een smalle balk met datum, prijs en de knop in beeld.
+
+Voor de zoekmachines krijgt elke editie gestructureerde data als Event met
+een Offer (datum, prijs, beschikbaarheid), naast het Product dat de
+voorbeeldprogramma's al hebben. Dat is wat Google bij evenementen toont.
+
+## Adviezen uit de praktijk
+
+Wat reisorganisaties en evenementenverkopers doen die hier van toepassing
+zijn, en waar dit plan ze een plek geeft.
+
+**Verkoop**
+
+- **Garantie zichtbaar maken.** "Gegarandeerd vertrek" is het sterkste
+  verkoopargument bij reizen met een minimum: zodra het minimum is gehaald
+  stijgt de verkoop, omdat twijfelaars dan instappen. Toon het, en stel het
+  minimum niet hoger dan nodig; liever een klein minimum met een
+  bescheiden docentfee dan een hoog minimum dat zelden gehaald wordt.
+- **Begin de verkoop vroeg en laat hem lang open.** Podium Vlieland
+  verkoopt een halfjaar vooruit en raakt uitverkocht; de Vuurtorenloop
+  opent zes maanden voor de loop. Voor een pilot in april 2027 moeten we
+  dus in januari live zijn of de pilot verschuiven (besluit 13).
+- **Vroegboek in plaats van korting.** Geen lagere prijs voor vroege
+  boekers (dat ondermijnt de vaste prijs), wel een voordeel in natura:
+  eerste keus kamer, een extra workshop, een boek. Past bij de regel geen
+  tarieven op de site die er nu niet staan.
+- **Wachtlijst altijd aan.** Een volle editie met een wachtlijst is de
+  beste reden om een tweede editie te plannen; de wachtlijst is dan de
+  eerste mailing.
+- **Verlengen verkopen.** Podium Vlieland en de Vuurtorenloop wijzen beide
+  op eerder komen of langer blijven. Een extra nacht uit het allotment als
+  optie bij de inschrijving is de makkelijkste extra omzet; partners
+  verkopen de zondagnacht graag.
+- **De boot als onderdeel van de belofte.** Podium regelt 30 procent
+  korting bij Rederij Doeksen met een code na betaling. Wij hebben de boot
+  al als ticketonderdeel; voor reizen is "de boot zit erin" een
+  argument dat de concurrentie niet heeft. Ga het gesprek met Doeksen aan
+  over een groepstarief voor edities.
+- **Herhaling inbouwen.** Een reis met edities is een jaarlijkse afspraak:
+  dezelfde week, dezelfde naam. Gasten van dit jaar krijgen eerst het
+  bericht voor volgend jaar, met voorrang op de inschrijving.
+- **Samen verkopen met de inhoud.** Bij aanhaken is het kanaal van de
+  partner (nieuwsbrief van Podium Vlieland, deelnemersmail van de
+  Vuurtorenloop, de Overnachten-pagina van vuurtorenloop.nl) meer waard
+  dan onze eigen site. Zet de knop daar.
+
+**Prijs en voorwaarden**
+
+- **Prijs per persoon op een tweepersoonskamer met toeslag voor alleen**
+  is de marktstandaard (Podium: € 254 en € 59). Alleenreizenden zijn bij
+  themaweekenden een grote groep; biedt "kamer delen met een andere
+  deelnemer" aan als optie zonder toeslag, met een vraag over voorkeur.
+- **Aanbetaling en restant** met vaste momenten (bij inschrijving en zes
+  weken voor vertrek) en de annuleringsstaffel die daarop aansluit; adviseer
+  een annuleringsverzekering in de bevestiging. Bij inschrijving binnen zes
+  weken alles in één keer.
+- **Boekingskosten niet apart.** Podium rekent € 15 per boeking; wij
+  verwerken onze kosten in de marge. Eén prijs, geen verrassingen aan het
+  eind, dat past bij "één factuur".
+- **Pakketreisregels serieus nemen** (zie het hoofdstuk hierboven): de
+  informatie vooraf (het standaardinformatieformulier), de garantie en de
+  rechten bij wijziging. Een jurist een halve dag laten meekijken is
+  goedkoper dan één geschil.
+
+**Capaciteit en partners**
+
+- **Allotment klein beginnen, met optie.** Vraag partners om een klein vast
+  blok (bijvoorbeeld zes kamers) plus een optie op meer tot de
+  releasedatum. Partners zeggen daar sneller ja op dan op een groot blok,
+  en bij succes groeit het.
+- **Releasedatum en besluitdatum op dezelfde dag**, vier tot zes weken voor
+  aankomst. Op die dag weet je of de editie doorgaat, welke kamers terug
+  gaan en wat de definitieve kamerlijst is.
+- **Eén kamerlijst, één keer.** Partners willen op de releasedatum één
+  lijst met namen, kamers, aankomst en vertrek, dieet, en daarna alleen
+  wijzigingen. Dat is de export in fase 1 en het portaalscherm in fase 2.
+- **Docentverhouding.** Bij workshops bepaalt de begeleider de echte
+  capaciteit (fotografie: acht tot twaalf per docent). Zet dat op de
+  bouwsteen als `max_people`, dan rekent de capaciteit van de editie het
+  mee.
+- **Plan B voor het weer.** Elke buitenreis heeft een binnenalternatief
+  per dag (een zaal, een nabespreking, een museum). Zet het in het
+  draaiboek, niet op de site.
+
+**Gastreis en communicatie**
+
+- **Vaste berichtenreeks per inschrijving:** bevestiging met factuur,
+  betaald, "uw reis gaat door", praktische informatie drie weken vooraf
+  (boot, bagage, wat mee te nemen, deelnemerslijst met voornamen),
+  herinnering de dag voor vertrek, welkom na afloop met de beoordeling en
+  de foto's. De bestaande notificatie-inventaris en de dagelijkse
+  samenvatting voorkomen dat dit losse mails worden.
+- **Groepsgevoel vóór de reis.** De deelnemersweergave en de
+  WhatsApp-broadcast bestaan al; een korte voorstelronde per mail of een
+  groepsapp vanaf twee weken vooraf verhoogt de opkomst en de sfeer.
+- **Foto's en recht.** Vraag bij inschrijving toestemming voor foto's van
+  de reis op de site; bij een fotografieweekend ook de afspraak over het
+  tonen van werk van deelnemers.
+- **Dieet en bijzonderheden** gaan naar partners via de kamerlijst en de
+  praktische info, zoals nu bij groepen.
+- **Beoordelingen oogsten** met de bestaande beoordelingspagina drie dagen
+  na afloop; de reispagina toont ze bij de volgende editie.
+
+**Meten**
+
+- Per editie: bezoekers van de reispagina, gestarte en afgeronde
+  inschrijvingen, tijd tot betaling, bezetting tegen minimum en maximum,
+  wachtlijst, annuleringen, omzet en marge tegen de begroting bij minimum
+  en maximum. Eén overzicht in de admin, geen apart dashboard.
 
 ## Beoordeling tegen de koers van december
 
@@ -323,8 +529,9 @@ bewust te kiezen:
    geen inschrijving boven het maximum, wel een wachtlijst.
 3. Prijs per persoon, inclusief btw, op basis van een tweepersoonskamer;
    één toeslag voor alleen. Geen prijsopbouw op de site.
-4. Eerst verkopen met wat er is (bankbetaling met QR, handmatige
-   toezegging van allotments), daarna automatiseren wat vaak voorkomt.
+4. Eerst verkopen met wat er is (factuur met betaalpagina en QR,
+   handmatige toezegging van allotments), daarna automatiseren wat vaak
+   voorkomt. Geen betaalprovider (besluit Erwin, 10 december).
 5. Partners zien niets nieuws totdat het hun werk scheelt (allotmentscherm
    in fase 2, kamerlijst in fase 2).
 6. Geen partnernamen op de reispagina behalve de begeleider als die het
@@ -364,8 +571,6 @@ Fase 1:
 
 Fase 2 voegt toe: `reis_wachtlijst`, een status- en berichtentabel voor het
 allotmentverzoek, en de kamerlijst als view voor het partnerportaal.
-Fase 3 voegt toe: `betalingen` (provider, bedrag, status, verwijzing) aan
-een factuur.
 
 Logica die los van schermen getest wordt (`src/lib/reizen/`): capaciteit
 van een editie, prijsopbouw per persoon, betaalschema per inschrijving,
@@ -401,6 +606,8 @@ een allotment.
 - Deelnemerslijst per editie in de admin, met export.
 - Agendapagina: edities rond Vuurtorenloop en Amusetour uit de database
   in plaats van de vaste tekst, met "Inschrijven" waar een editie open is.
+- Reispagina op het wervende sjabloon hieronder, met minimaal zes goede
+  foto's en een begeleidersportret per reis als inhoudelijke voorwaarde.
 - Meten: inschrijvingen, betaalde inschrijvingen, bezetting per editie,
   tijd tot betaling.
 
@@ -409,6 +616,8 @@ een allotment.
 - Partnerportaal: allotmentverzoek ontvangen, toezeggen of aanpassen,
   verkochte kamers zien, kamerlijst met namen op de releasedatum.
   Herinnering als het verzoek na zeven dagen open staat.
+- Automatische bevestiging zodra de bankkoppeling de betaling van de
+  deelfactuur herkent; geen taak meer per inschrijving.
 - Automatische statussen en taken: minimum gehaald ("uw reis gaat door"),
   besluitdatum zonder minimum (taak voor jou), releasedatum
   (kamers vrijgeven, partner informeren), vol en wachtlijst, onbetaald na
@@ -418,16 +627,7 @@ een allotment.
 - Opties met voorraad: extra nacht uit het allotment, boot en fiets als
   bestaande ticketonderdelen.
 
-### Fase 3: online betalen (circa 3 dagen plus contract)
-
-- Betaalprovider (voorstel Mollie: iDEAL, geen vaste kosten, Nederlandse
-  partij) aan de deelfactuur; betaalde inschrijving wordt direct bevestigd
-  zonder taak. De bankbetaling blijft als alternatief.
-- Terugbetalen bij annulering door ons vanuit de admin.
-- Alleen bouwen als fase 1 en 2 laten zien dat de handmatige bevestiging
-  echt tijd kost; bij een handvol edities per jaar is dat niet zeker.
-
-### Fase 4: aanhaken en op maat (circa 2 dagen)
+### Fase 3: aanhaken en op maat (circa 2 dagen)
 
 - Reis als sjabloon naar `/programma-op-maat?reis=` voor een privé-editie.
 - Externe deelname koppelen: een onderdeel "inschrijving via de organisatie
@@ -451,8 +651,11 @@ januari, besluitdatum en release rond 20 maart. Daarna het fotografieweekend
 als eerste eigen reis in het najaar van 2027, en een filmweekend in het
 seizoen 2027 en 2028 als het gesprek met Podium Vlieland dat toelaat.
 
-De Amusetour van september 2027 is de tweede editie van hetzelfde type
-en vraagt dan geen nieuw bouwwerk.
+De Amusetour van 25 september 2027 is de tweede editie van hetzelfde type
+en vraagt dan geen nieuw bouwwerk. Zij is ook een goede kandidaat voor de
+eerste editie als januari te krap blijkt (besluit 13): overnachten is daar
+verplicht, de organisatie biedt zelf geen combinatie, en de verkoop kan in
+het voorjaar open.
 
 ## Besluiten gevraagd
 
@@ -467,9 +670,10 @@ en vraagt dan geen nieuw bouwwerk.
    procent (voorstel), of netto inkoop met eigen verkoopprijs? Welke
    releasedatum is voor partners aanvaardbaar: vier, zes of acht weken voor
    aankomst?
-5. **Betaling in fase 1.** Aanbetaling van 30 procent via de bestaande
-   betaalpagina en de rest zes weken voor vertrek (voorstel), of alles in
-   één keer bij inschrijving?
+5. **Betaling.** Besloten (Erwin, 10 december): via factuur zoals nu,
+   geen betaalprovider. Open blijft het schema: aanbetaling van 30 procent
+   bij inschrijving en de rest zes weken voor vertrek (voorstel), of alles
+   in één keer?
 6. **Minimum en besluitdatum.** Per reis instelbaar (voorstel), met als
    regel dat de besluitdatum nooit na de releasedatum ligt?
 7. **Deelname aan het evenement.** Startbewijs en tourkaart in de reisprijs
@@ -487,11 +691,20 @@ en vraagt dan geen nieuw bouwwerk.
 11. **Annuleringsstaffel voor gasten.** Bijvoorbeeld tot 42 dagen 30
     procent, tot 14 dagen 60 procent, daarna 100 procent, met het advies
     een annuleringsverzekering te nemen?
-12. **Fase 3.** Betaalprovider meteen inplannen, of pas na een seizoen
-    beoordelen?
+12. **Rol bij de filmweekenden.** Podium Vlieland verkoopt zijn arrangement
+    al via op-Vlieland.nl en BoekingsAssistent. Willen wij tweede
+    verkoopkanaal zijn, het programma rond de films leveren, of een eigen
+    themaweekend in hun zaal organiseren? Dit bepaalt het gesprek met hen.
+13. **Startpunt van de verkoop.** De Vuurtorenloop verkoopt startbewijzen
+    al sinds 17 oktober. Een arrangement dat half januari opengaat komt
+    laat; kunnen we voor de pilot in januari live zijn, of kiezen we de
+    Amusetour van 25 september 2027 als eerste editie en de Vuurtorenloop
+    van 2028 als tweede?
 
 ## Wat dit plan bewust niet doet
 
+- Geen betaalprovider; betalen gaat via factuur en de bestaande
+  betaalpagina (besluit Erwin, 10 december).
 - Geen kanaal naast de eigen site (geen verkoop via MAP, geen
   boekingsplatform van derden); MAP blijft het kanaal voor losse
   activiteiten van aanbieders.
