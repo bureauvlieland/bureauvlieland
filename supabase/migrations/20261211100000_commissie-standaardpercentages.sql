@@ -50,6 +50,11 @@ COMMENT ON COLUMN public.partners.accommodation_commission_percentage IS
   'Eigen commissiepercentage over de kamerprijs. Leeg = standaard uit app_settings.commission_defaults op de boekingsdatum.';
 
 -- Partners op de oude code-standaard (10) volgen vanaf nu de instelling.
+-- De beschermtrigger protect_partner_self_update_fields ziet een migratie
+-- (auth.uid() leeg) niet als admin en weigert dan elke wijziging van een
+-- commissieveld; de triggers staan daarom even uit, zoals in
+-- 20260721122254.
+SET LOCAL session_replication_role = replica;
 UPDATE public.partners
    SET commission_percentage = NULL
  WHERE commission_percentage = 10;
@@ -57,6 +62,7 @@ UPDATE public.partners
 UPDATE public.partners
    SET accommodation_commission_percentage = NULL
  WHERE accommodation_commission_percentage = 10;
+SET LOCAL session_replication_role = origin;
 
 -- Partners op de oude kolomstandaard (15) laten nakijken: is dat een echte
 -- afspraak, of alleen het kolomstandaard dat nooit is aangepast?
