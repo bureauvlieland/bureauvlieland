@@ -1279,6 +1279,7 @@ export type Database = {
           amount_excl_vat: number
           amount_incl_vat: number | null
           bank_line_id: string | null
+          bestelling_id: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -1295,6 +1296,7 @@ export type Database = {
           vat_amount: number
         }
         Insert: {
+          bestelling_id?: string | null
           amount_excl_vat: number
           amount_incl_vat?: number | null
           bank_line_id?: string | null
@@ -1314,6 +1316,7 @@ export type Database = {
           vat_amount: number
         }
         Update: {
+          bestelling_id?: string | null
           amount_excl_vat?: number
           amount_incl_vat?: number | null
           bank_line_id?: string | null
@@ -3277,6 +3280,7 @@ export type Database = {
       }
       program_participants: {
         Row: {
+          bestelling_id: string | null
           created_at: string
           id: string
           name: string | null
@@ -3287,6 +3291,7 @@ export type Database = {
           whatsapp_opt_in: boolean
         }
         Insert: {
+          bestelling_id?: string | null
           created_at?: string
           id?: string
           name?: string | null
@@ -3297,6 +3302,7 @@ export type Database = {
           whatsapp_opt_in?: boolean
         }
         Update: {
+          bestelling_id?: string | null
           created_at?: string
           id?: string
           name?: string | null
@@ -5228,6 +5234,848 @@ export type Database = {
         }
         Relationships: []
       }
+      organisatoren: {
+        Row: {
+          actief: boolean
+          afzender_naam: string | null
+          antwoord_email: string | null
+          commissie_percentage: number
+          created_at: string
+          id: string
+          kleur: string | null
+          logo_url: string | null
+          naam: string
+          partner_id: string | null
+          slug: string
+          telefoon: string | null
+          updated_at: string
+          verkoopmodel: string
+          voorwaarden_tekst: string | null
+          voorwaarden_url: string | null
+          website: string | null
+        }
+        Insert: {
+          actief?: boolean
+          afzender_naam?: string | null
+          antwoord_email?: string | null
+          commissie_percentage?: number
+          created_at?: string
+          id?: string
+          kleur?: string | null
+          logo_url?: string | null
+          naam: string
+          partner_id?: string | null
+          slug: string
+          telefoon?: string | null
+          updated_at?: string
+          verkoopmodel?: string
+          voorwaarden_tekst?: string | null
+          voorwaarden_url?: string | null
+          website?: string | null
+        }
+        Update: {
+          actief?: boolean
+          afzender_naam?: string | null
+          antwoord_email?: string | null
+          commissie_percentage?: number
+          created_at?: string
+          id?: string
+          kleur?: string | null
+          logo_url?: string | null
+          naam?: string
+          partner_id?: string | null
+          slug?: string
+          telefoon?: string | null
+          updated_at?: string
+          verkoopmodel?: string
+          voorwaarden_tekst?: string | null
+          voorwaarden_url?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organisatoren_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evenementen: {
+        Row: {
+          afbeelding_url: string | null
+          afbeeldingen: Json
+          begeleider: Json | null
+          created_at: string
+          faq: Json
+          id: string
+          inbegrepen: Json
+          korte_tekst: string | null
+          niet_inbegrepen: Json
+          organisator_id: string
+          slug: string
+          soort: string
+          sort_order: number
+          status: string
+          thema: string | null
+          titel: string
+          updated_at: string
+          verhaal: Json
+        }
+        Insert: {
+          afbeelding_url?: string | null
+          afbeeldingen?: Json
+          begeleider?: Json | null
+          created_at?: string
+          faq?: Json
+          id?: string
+          inbegrepen?: Json
+          korte_tekst?: string | null
+          niet_inbegrepen?: Json
+          organisator_id: string
+          slug: string
+          soort?: string
+          sort_order?: number
+          status?: string
+          thema?: string | null
+          titel: string
+          updated_at?: string
+          verhaal?: Json
+        }
+        Update: {
+          afbeelding_url?: string | null
+          afbeeldingen?: Json
+          begeleider?: Json | null
+          created_at?: string
+          faq?: Json
+          id?: string
+          inbegrepen?: Json
+          korte_tekst?: string | null
+          niet_inbegrepen?: Json
+          organisator_id?: string
+          slug?: string
+          soort?: string
+          sort_order?: number
+          status?: string
+          thema?: string | null
+          titel?: string
+          updated_at?: string
+          verhaal?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evenementen_organisator_id_fkey"
+            columns: ["organisator_id"]
+            isOneToOne: false
+            referencedRelation: "organisatoren"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      edities: {
+        Row: {
+          begin_datum: string
+          besluitdatum: string | null
+          created_at: string
+          doeksen_code: string | null
+          doeksen_codes: string[]
+          doeksen_tekst: string | null
+          eind_datum: string
+          evenement_id: string
+          id: string
+          min_deelnemers: number
+          naam: string | null
+          programma_zichtbaar_vanaf: string | null
+          project_id: string | null
+          schema: Json
+          status: string
+          updated_at: string
+          verkoop_open: string | null
+          verkoop_sluit: string | null
+          vraag_boot: boolean
+        }
+        Insert: {
+          begin_datum: string
+          besluitdatum?: string | null
+          created_at?: string
+          doeksen_code?: string | null
+          doeksen_codes?: string[]
+          doeksen_tekst?: string | null
+          eind_datum: string
+          evenement_id: string
+          id?: string
+          min_deelnemers?: number
+          naam?: string | null
+          programma_zichtbaar_vanaf?: string | null
+          project_id?: string | null
+          schema?: Json
+          status?: string
+          updated_at?: string
+          verkoop_open?: string | null
+          verkoop_sluit?: string | null
+          vraag_boot?: boolean
+        }
+        Update: {
+          begin_datum?: string
+          besluitdatum?: string | null
+          created_at?: string
+          doeksen_code?: string | null
+          doeksen_codes?: string[]
+          doeksen_tekst?: string | null
+          eind_datum?: string
+          evenement_id?: string
+          id?: string
+          min_deelnemers?: number
+          naam?: string | null
+          programma_zichtbaar_vanaf?: string | null
+          project_id?: string | null
+          schema?: Json
+          status?: string
+          updated_at?: string
+          verkoop_open?: string | null
+          verkoop_sluit?: string | null
+          vraag_boot?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edities_evenement_id_fkey"
+            columns: ["evenement_id"]
+            isOneToOne: false
+            referencedRelation: "evenementen"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "edities_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "program_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      capaciteitspools: {
+        Row: {
+          buffer: number
+          created_at: string
+          editie_id: string
+          id: string
+          maximum: number
+          naam: string
+          sort_order: number
+        }
+        Insert: {
+          buffer?: number
+          created_at?: string
+          editie_id: string
+          id?: string
+          maximum: number
+          naam: string
+          sort_order?: number
+        }
+        Update: {
+          buffer?: number
+          created_at?: string
+          editie_id?: string
+          id?: string
+          maximum?: number
+          naam?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capaciteitspools_editie_id_fkey"
+            columns: ["editie_id"]
+            isOneToOne: false
+            referencedRelation: "edities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticketsoorten: {
+        Row: {
+          aankomst_standaard: string | null
+          actief: boolean
+          annuleringsregels: Json
+          bevat_logies: boolean
+          btw_tarief: number
+          created_at: string
+          editie_id: string
+          id: string
+          max_per_bestelling: number
+          maximum: number | null
+          min_per_bestelling: number
+          naam: string
+          nachten: number | null
+          omschrijving: string | null
+          pool_id: string | null
+          prijs: number
+          sort_order: number
+          updated_at: string
+          verkoop_open: string | null
+          verkoop_sluit: string | null
+          vertrek_standaard: string | null
+          zichtbaarheid: string
+        }
+        Insert: {
+          aankomst_standaard?: string | null
+          actief?: boolean
+          annuleringsregels?: Json
+          bevat_logies?: boolean
+          btw_tarief?: number
+          created_at?: string
+          editie_id: string
+          id?: string
+          max_per_bestelling?: number
+          maximum?: number | null
+          min_per_bestelling?: number
+          naam: string
+          nachten?: number | null
+          omschrijving?: string | null
+          pool_id?: string | null
+          prijs?: number
+          sort_order?: number
+          updated_at?: string
+          verkoop_open?: string | null
+          verkoop_sluit?: string | null
+          vertrek_standaard?: string | null
+          zichtbaarheid?: string
+        }
+        Update: {
+          aankomst_standaard?: string | null
+          actief?: boolean
+          annuleringsregels?: Json
+          bevat_logies?: boolean
+          btw_tarief?: number
+          created_at?: string
+          editie_id?: string
+          id?: string
+          max_per_bestelling?: number
+          maximum?: number | null
+          min_per_bestelling?: number
+          naam?: string
+          nachten?: number | null
+          omschrijving?: string | null
+          pool_id?: string | null
+          prijs?: number
+          sort_order?: number
+          updated_at?: string
+          verkoop_open?: string | null
+          verkoop_sluit?: string | null
+          vertrek_standaard?: string | null
+          zichtbaarheid?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticketsoorten_editie_id_fkey"
+            columns: ["editie_id"]
+            isOneToOne: false
+            referencedRelation: "edities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticketsoorten_pool_id_fkey"
+            columns: ["pool_id"]
+            isOneToOne: false
+            referencedRelation: "capaciteitspools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opties: {
+        Row: {
+          actief: boolean
+          alleen_met_code: boolean
+          block_id: string | null
+          btw_tarief: number
+          created_at: string
+          dag: string | null
+          editie_id: string
+          id: string
+          naam: string
+          omschrijving: string | null
+          per: string
+          pool_id: string | null
+          prijs: number
+          sort_order: number
+          tijd: string | null
+          updated_at: string
+        }
+        Insert: {
+          actief?: boolean
+          alleen_met_code?: boolean
+          block_id?: string | null
+          btw_tarief?: number
+          created_at?: string
+          dag?: string | null
+          editie_id: string
+          id?: string
+          naam: string
+          omschrijving?: string | null
+          per?: string
+          pool_id?: string | null
+          prijs?: number
+          sort_order?: number
+          tijd?: string | null
+          updated_at?: string
+        }
+        Update: {
+          actief?: boolean
+          alleen_met_code?: boolean
+          block_id?: string | null
+          btw_tarief?: number
+          created_at?: string
+          dag?: string | null
+          editie_id?: string
+          id?: string
+          naam?: string
+          omschrijving?: string | null
+          per?: string
+          pool_id?: string | null
+          prijs?: number
+          sort_order?: number
+          tijd?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opties_editie_id_fkey"
+            columns: ["editie_id"]
+            isOneToOne: false
+            referencedRelation: "edities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opties_pool_id_fkey"
+            columns: ["pool_id"]
+            isOneToOne: false
+            referencedRelation: "capaciteitspools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opties_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "building_blocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kortingscodes: {
+        Row: {
+          actief: boolean
+          code: string
+          created_at: string
+          editie_id: string | null
+          evenement_id: string
+          gebruikt: number
+          geldig_tot: string | null
+          geldig_van: string | null
+          geldig_voor: Json
+          id: string
+          max_gebruik: number | null
+          soort: string
+          waarde: number | null
+        }
+        Insert: {
+          actief?: boolean
+          code: string
+          created_at?: string
+          editie_id?: string | null
+          evenement_id: string
+          gebruikt?: number
+          geldig_tot?: string | null
+          geldig_van?: string | null
+          geldig_voor?: Json
+          id?: string
+          max_gebruik?: number | null
+          soort: string
+          waarde?: number | null
+        }
+        Update: {
+          actief?: boolean
+          code?: string
+          created_at?: string
+          editie_id?: string | null
+          evenement_id?: string
+          gebruikt?: number
+          geldig_tot?: string | null
+          geldig_van?: string | null
+          geldig_voor?: Json
+          id?: string
+          max_gebruik?: number | null
+          soort?: string
+          waarde?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kortingscodes_evenement_id_fkey"
+            columns: ["evenement_id"]
+            isOneToOne: false
+            referencedRelation: "evenementen"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kortingscodes_editie_id_fkey"
+            columns: ["editie_id"]
+            isOneToOne: false
+            referencedRelation: "edities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bestelnummer_reeksen: {
+        Row: {
+          jaar_maand: string
+          last_seq: number
+        }
+        Insert: {
+          jaar_maand: string
+          last_seq?: number
+        }
+        Update: {
+          jaar_maand?: string
+          last_seq?: number
+        }
+        Relationships: []
+      }
+      bestellingen: {
+        Row: {
+          aantal_personen: number
+          annuleringsreden: string | null
+          betaald_at: string | null
+          betaaltermijn_tot: string | null
+          boot_antwoord: string | null
+          bron: string
+          created_at: string
+          dieet: string | null
+          doeksen_code: string | null
+          editie_id: string
+          factuur_id: string | null
+          geannuleerd_at: string | null
+          gereserveerd_tot: string | null
+          handtekening_naam: string | null
+          herinnerd_op: string | null
+          id: string
+          ip: string | null
+          koper_adres: Json | null
+          koper_email: string
+          koper_naam: string
+          koper_telefoon: string | null
+          korting: number
+          kortingscode_id: string | null
+          namen_gevraagd_at: string | null
+          nummer: string | null
+          opmerkingen: string | null
+          organisator_snapshot: Json | null
+          portaal_token: string
+          status: string
+          tickets_verzonden_at: string | null
+          totaal: number
+          updated_at: string
+          user_agent: string | null
+          voorwaarden_akkoord_at: string | null
+        }
+        Insert: {
+          aantal_personen?: number
+          annuleringsreden?: string | null
+          betaald_at?: string | null
+          betaaltermijn_tot?: string | null
+          boot_antwoord?: string | null
+          bron?: string
+          created_at?: string
+          dieet?: string | null
+          doeksen_code?: string | null
+          editie_id: string
+          factuur_id?: string | null
+          geannuleerd_at?: string | null
+          gereserveerd_tot?: string | null
+          handtekening_naam?: string | null
+          herinnerd_op?: string | null
+          id?: string
+          ip?: string | null
+          koper_adres?: Json | null
+          koper_email: string
+          koper_naam: string
+          koper_telefoon?: string | null
+          korting?: number
+          kortingscode_id?: string | null
+          namen_gevraagd_at?: string | null
+          nummer?: string | null
+          opmerkingen?: string | null
+          organisator_snapshot?: Json | null
+          portaal_token?: string
+          status?: string
+          tickets_verzonden_at?: string | null
+          totaal?: number
+          updated_at?: string
+          user_agent?: string | null
+          voorwaarden_akkoord_at?: string | null
+        }
+        Update: {
+          aantal_personen?: number
+          annuleringsreden?: string | null
+          betaald_at?: string | null
+          betaaltermijn_tot?: string | null
+          boot_antwoord?: string | null
+          bron?: string
+          created_at?: string
+          dieet?: string | null
+          doeksen_code?: string | null
+          editie_id?: string
+          factuur_id?: string | null
+          geannuleerd_at?: string | null
+          gereserveerd_tot?: string | null
+          handtekening_naam?: string | null
+          herinnerd_op?: string | null
+          id?: string
+          ip?: string | null
+          koper_adres?: Json | null
+          koper_email?: string
+          koper_naam?: string
+          koper_telefoon?: string | null
+          korting?: number
+          kortingscode_id?: string | null
+          namen_gevraagd_at?: string | null
+          nummer?: string | null
+          opmerkingen?: string | null
+          organisator_snapshot?: Json | null
+          portaal_token?: string
+          status?: string
+          tickets_verzonden_at?: string | null
+          totaal?: number
+          updated_at?: string
+          user_agent?: string | null
+          voorwaarden_akkoord_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bestellingen_editie_id_fkey"
+            columns: ["editie_id"]
+            isOneToOne: false
+            referencedRelation: "edities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bestellingen_kortingscode_id_fkey"
+            columns: ["kortingscode_id"]
+            isOneToOne: false
+            referencedRelation: "kortingscodes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bestellingen_factuur_id_fkey"
+            columns: ["factuur_id"]
+            isOneToOne: false
+            referencedRelation: "bureau_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bestelregels: {
+        Row: {
+          aantal: number
+          bedrag: number
+          bestelling_id: string
+          btw_tarief: number
+          id: string
+          nachten: number | null
+          omschrijving: string
+          optie_id: string | null
+          pool_id: string | null
+          prijs_per_stuk: number
+          soort: string
+          sort_order: number
+          ticketsoort_id: string | null
+          verkoper: string
+        }
+        Insert: {
+          aantal?: number
+          bedrag?: number
+          bestelling_id: string
+          btw_tarief?: number
+          id?: string
+          nachten?: number | null
+          omschrijving: string
+          optie_id?: string | null
+          pool_id?: string | null
+          prijs_per_stuk?: number
+          soort: string
+          sort_order?: number
+          ticketsoort_id?: string | null
+          verkoper?: string
+        }
+        Update: {
+          aantal?: number
+          bedrag?: number
+          bestelling_id?: string
+          btw_tarief?: number
+          id?: string
+          nachten?: number | null
+          omschrijving?: string
+          optie_id?: string | null
+          pool_id?: string | null
+          prijs_per_stuk?: number
+          soort?: string
+          sort_order?: number
+          ticketsoort_id?: string | null
+          verkoper?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bestelregels_bestelling_id_fkey"
+            columns: ["bestelling_id"]
+            isOneToOne: false
+            referencedRelation: "bestellingen"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bestelregels_ticketsoort_id_fkey"
+            columns: ["ticketsoort_id"]
+            isOneToOne: false
+            referencedRelation: "ticketsoorten"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bestelregels_optie_id_fkey"
+            columns: ["optie_id"]
+            isOneToOne: false
+            referencedRelation: "opties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bestelregels_pool_id_fkey"
+            columns: ["pool_id"]
+            isOneToOne: false
+            referencedRelation: "capaciteitspools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tickets: {
+        Row: {
+          bestelling_id: string
+          bestelregel_id: string | null
+          code: string
+          created_at: string
+          gebruikt_at: string | null
+          id: string
+          naam: string | null
+          status: string
+          ticketsoort_id: string | null
+        }
+        Insert: {
+          bestelling_id: string
+          bestelregel_id?: string | null
+          code?: string
+          created_at?: string
+          gebruikt_at?: string | null
+          id?: string
+          naam?: string | null
+          status?: string
+          ticketsoort_id?: string | null
+        }
+        Update: {
+          bestelling_id?: string
+          bestelregel_id?: string | null
+          code?: string
+          created_at?: string
+          gebruikt_at?: string | null
+          id?: string
+          naam?: string | null
+          status?: string
+          ticketsoort_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_bestelling_id_fkey"
+            columns: ["bestelling_id"]
+            isOneToOne: false
+            referencedRelation: "bestellingen"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_bestelregel_id_fkey"
+            columns: ["bestelregel_id"]
+            isOneToOne: false
+            referencedRelation: "bestelregels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_ticketsoort_id_fkey"
+            columns: ["ticketsoort_id"]
+            isOneToOne: false
+            referencedRelation: "ticketsoorten"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      betalingen: {
+        Row: {
+          aangemaakt_at: string
+          bedrag: number
+          bestelling_id: string
+          betaald_at: string | null
+          checkout_url: string | null
+          factuur_id: string | null
+          id: string
+          laatste_webhook_at: string | null
+          methode: string | null
+          provider: string
+          provider_id: string | null
+          ruwe_status: Json | null
+          status: string
+          terugbetaald_bedrag: number
+        }
+        Insert: {
+          aangemaakt_at?: string
+          bedrag: number
+          bestelling_id: string
+          betaald_at?: string | null
+          checkout_url?: string | null
+          factuur_id?: string | null
+          id?: string
+          laatste_webhook_at?: string | null
+          methode?: string | null
+          provider: string
+          provider_id?: string | null
+          ruwe_status?: Json | null
+          status?: string
+          terugbetaald_bedrag?: number
+        }
+        Update: {
+          aangemaakt_at?: string
+          bedrag?: number
+          bestelling_id?: string
+          betaald_at?: string | null
+          checkout_url?: string | null
+          factuur_id?: string | null
+          id?: string
+          laatste_webhook_at?: string | null
+          methode?: string | null
+          provider?: string
+          provider_id?: string | null
+          ruwe_status?: Json | null
+          status?: string
+          terugbetaald_bedrag?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "betalingen_factuur_id_fkey"
+            columns: ["factuur_id"]
+            isOneToOne: false
+            referencedRelation: "bureau_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "betalingen_bestelling_id_fkey"
+            columns: ["bestelling_id"]
+            isOneToOne: false
+            referencedRelation: "bestellingen"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       published_reference_cases: {
@@ -5449,8 +6297,109 @@ export type Database = {
         }
         Relationships: []
       }
+      evenementen_publiek: {
+        Row: {
+          afbeelding_url: string | null
+          afbeeldingen: Json
+          begeleider: Json | null
+          faq: Json
+          id: string
+          inbegrepen: Json
+          korte_tekst: string | null
+          niet_inbegrepen: Json
+          organisator_kleur: string | null
+          organisator_logo_url: string | null
+          organisator_naam: string
+          organisator_slug: string
+          slug: string
+          soort: string
+          sort_order: number
+          thema: string | null
+          titel: string
+          updated_at: string
+          verhaal: Json
+        }
+        Relationships: []
+      }
+      edities_publiek: {
+        Row: {
+          begin_datum: string
+          besluitdatum: string | null
+          eind_datum: string
+          evenement_id: string
+          id: string
+          min_deelnemers: number
+          naam: string | null
+          programma_zichtbaar_vanaf: string | null
+          schema: Json
+          status: string
+          updated_at: string
+          verkoop_open: string | null
+          verkoop_sluit: string | null
+          vraag_boot: boolean
+        }
+        Relationships: []
+      }
+      ticketsoorten_publiek: {
+        Row: {
+          bevat_logies: boolean
+          btw_tarief: number
+          editie_id: string
+          id: string
+          max_per_bestelling: number
+          maximum: number | null
+          min_per_bestelling: number
+          naam: string
+          nachten: number | null
+          omschrijving: string | null
+          pool_id: string | null
+          prijs: number
+          sort_order: number
+          verkoop_open: string | null
+          verkoop_sluit: string | null
+        }
+        Relationships: []
+      }
+      capaciteitspools_publiek: {
+        Row: {
+          buffer: number
+          editie_id: string
+          id: string
+          maximum: number
+          naam: string
+        }
+        Relationships: []
+      }
+      opties_publiek: {
+        Row: {
+          btw_tarief: number
+          dag: string | null
+          editie_id: string
+          id: string
+          naam: string
+          omschrijving: string | null
+          per: string
+          pool_id: string | null
+          prijs: number
+          sort_order: number
+          tijd: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      editie_verkoopstand: {
+        Args: { p_editie_id: string }
+        Returns: { soort: string; ref_id: string; verkocht: number; gereserveerd: number }[]
+      }
+      maak_editie_project: {
+        Args: { p_editie_id: string }
+        Returns: string
+      }
+      maak_bestelfactuur: {
+        Args: { p_bestelling_id: string }
+        Returns: { id: string; invoice_number: string }[]
+      }
       apply_proforma_changes: {
         Args: { p_request_id: string; p_changes: Json }
         Returns: Json

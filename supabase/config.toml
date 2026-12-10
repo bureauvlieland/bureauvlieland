@@ -216,3 +216,22 @@ verify_jwt = false
 
 [functions.send-agreement-reminders]
 verify_jwt = false
+
+# Evenementen en tickets (docs/plan-thematische-reizen.md, fase 1). De kassa
+# en de bestelpagina zijn publiek: het portaal-token of de code is het
+# toegangsbewijs. Mollie kan geen JWT meesturen naar de webhook.
+[functions.kortingscode-controleren]
+verify_jwt = false
+
+[functions.bestelling-plaatsen]
+verify_jwt = false
+
+[functions.bestelling-portaal]
+verify_jwt = false
+
+[functions.mollie-webhook]
+verify_jwt = false
+
+[functions.bestellingen-controle]
+# Cron met anon key als Bearer-token, of een admin.
+verify_jwt = true

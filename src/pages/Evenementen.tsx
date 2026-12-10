@@ -13,6 +13,7 @@ import { Paragraphs } from "@/components/landing/sections";
 import { sectionCounter } from "@/components/landing/sectionCounter";
 import vuurtorenloopImage from "@/assets/vuurtorenloop.jpg";
 import amuseTourImage from "@/assets/amuse-tour.jpg";
+import { EvenementenUitDatabase } from "@/components/evenementen/EvenementenUitDatabase";
 
 const URL = "https://bureauvlieland.nl/evenementen";
 
@@ -141,6 +142,7 @@ const Evenementen = () => {
           cta={{ label: "Vertel ons uw wensen", to: "/programma-op-maat" }}
           secondary={{ label: "Zakelijk evenement organiseren", to: "/zakelijk-evenement-vlieland" }}
         />
+        <EvenementenUitDatabase next={next} />
         {EVENTS.map((event, i) => {
           const { number, tone } = next();
           return <EventSection key={event.title} event={event} number={number} tone={tone} flip={i % 2 === 1} />;

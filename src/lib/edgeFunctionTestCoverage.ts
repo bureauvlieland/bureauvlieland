@@ -74,6 +74,8 @@ const TESTED: Record<string, "deno" | "e2e"> = {
   "send-program-request": "deno",
   "send-wedding-referral": "deno",
   "wedding-referral-claim": "deno",
+  "bestelling-plaatsen": "deno",
+  "bestelling-portaal": "deno",
   "notify-headcount-change-bulk": "deno",
   "confirm-accommodation-headcount": "deno",
   "inbound-email": "deno",
@@ -251,6 +253,13 @@ const REGISTRY: Row[] = [
   { name: "set-commission-exempt", category: "invoicing", critical: true },
   { name: "temp-invoice-pdf-audit", category: "internal", critical: false },
   { name: "whatsapp-diagnostics", category: "internal", critical: false },
+  // Evenementen en tickets (fase 1): kassa, Mollie, portaal, beheer.
+  { name: "kortingscode-controleren", category: "utility", critical: false },
+  { name: "bestelling-plaatsen", category: "workflow", critical: true },
+  { name: "mollie-webhook", category: "webhook", critical: true },
+  { name: "bestellingen-controle", category: "workflow", critical: true },
+  { name: "bestelling-portaal", category: "customer_email", critical: false },
+  { name: "bestelling-beheren", category: "invoicing", critical: true },
 ];
 
 /**

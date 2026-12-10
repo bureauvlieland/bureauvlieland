@@ -41,6 +41,9 @@ const ActiviteitenVlieland = lazy(() => import("./pages/ActiviteitenVlieland"));
 const Partners = lazy(() => import("./pages/Partners"));
 const Programmas = lazy(() => import("./pages/Programmas"));
 const Evenementen = lazy(() => import("./pages/Evenementen"));
+const Evenement = lazy(() => import("./pages/Evenement"));
+const EvenementKassa = lazy(() => import("./pages/EvenementKassa"));
+const MijnBestelling = lazy(() => import("./pages/MijnBestelling"));
 const LandingRoute = lazy(() => import("./components/landing/LandingRoute"));
 const ProgrammaSamenstellen = lazy(() => import("./pages/ProgrammaSamenstellen"));
 const SnelAanvragen = lazy(() => import("./pages/SnelAanvragen"));
@@ -107,6 +110,8 @@ const AdminAccommodationDetail = lazy(() => import("./pages/admin/AdminAccommoda
 const AdminPartnerProfiles = lazy(() => import("./pages/admin/AdminPartnerProfiles"));
 const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
 const AdminReferenties = lazy(() => import("./pages/admin/AdminReferenties"));
+const AdminEvenementen = lazy(() => import("./pages/admin/AdminEvenementen"));
+const AdminEvenementDetail = lazy(() => import("./pages/admin/AdminEvenementDetail"));
 const AdminWeddingReferrals = lazy(() => import("./pages/admin/AdminWeddingReferrals"));
 const AdminPartnerAgreements = lazy(() => import("./pages/admin/AdminPartnerAgreements"));
 const AdminProjects = lazy(() => import("./pages/admin/AdminProjects"));
@@ -191,6 +196,9 @@ const App = () => {
             <Route path="/catering-aanvragen" element={<CateringAanvragen />} />
             <Route path="/over-ons" element={<OverOns />} />
             <Route path="/evenementen" element={<Evenementen />} />
+            <Route path="/evenementen/:slug" element={<Evenement />} />
+            <Route path="/evenementen/:slug/bestellen" element={<EvenementKassa />} />
+            <Route path="/mijn-bestelling/:token" element={<MijnBestelling />} />
             <Route path="/contact" element={<Contact />} />
             {/* Het offerteformulier is opgegaan in het ene aanvraagformulier (plan klantreis en ondertekening, fase 2). */}
             <Route path="/offerte" element={<Navigate to="/programma-op-maat" replace />} />
@@ -316,6 +324,8 @@ const App = () => {
             <Route path="/admin/partnerprofielen" element={<AdminPartnerProfiles />} />
             <Route path="/admin/beoordelingen" element={<AdminReviews />} />
             <Route path="/admin/referenties" element={<AdminReferenties />} />
+            <Route path="/admin/evenementen" element={<AdminEvenementen />} />
+            <Route path="/admin/evenementen/:id" element={<AdminEvenementDetail />} />
             <Route path="/admin/bruiloften" element={<AdminWeddingReferrals />} />
             <Route path="/admin/partnerafspraken" element={<AdminPartnerAgreements />} />
             <Route path="/admin/logiesprofielen" element={<Navigate to="/admin/partnerprofielen" replace />} />
