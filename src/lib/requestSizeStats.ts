@@ -8,6 +8,8 @@ import { isValid, parseISO, startOfYear } from "date-fns";
  * Supabase, zodat het te testen is.
  */
 export interface SizeStatsRequest {
+  /** Nodig om doorverwezen aanvragen te herkennen (wedding_referrals.request_id); mag ontbreken. */
+  id?: string;
   number_of_people: number | null;
   status: string;
   created_at: string;
@@ -42,6 +44,8 @@ export interface SizeStatsRow {
   geannuleerd: number;
   metLogies: number;
   meerdaags: number;
+  /** Naar een partner doorverwezen (een doorverwijzing met deze aanvraag als bron). */
+  doorverwezen: number;
   /** Instappagina's met aantal, meest voorkomende eerst; "" is "onbekend". */
   instappaginas: Array<{ path: string; count: number }>;
 }
@@ -83,11 +87,15 @@ const emptyRow = (key: SizeStatsRow["key"], label: string): SizeStatsRow => ({
   geannuleerd: 0,
   metLogies: 0,
   meerdaags: 0,
+  doorverwezen: 0,
   instappaginas: [],
 });
 
-/** Verwijderde aanvragen tellen niet mee; de periode gaat op de aanmaakdatum. */
-export const buildSizeStats = (requests: SizeStatsRequest[], period: StatsPeriod, now: Date): SizeStatsRow[] => {
+/**
+ * Verwijderde aanvragen tellen niet mee; de periode gaat op de aanmaakdatum.
+ * `referredRequestIds` zijn de aanvragen waar een doorverwijzing aan hangt.
+ */
+export const buildSizeStats = (requests: SizeStatsRequest[], period: StatsPeriod, now: Date, referredRequestIds: Set<string> = new Set()): SizeStatsRow[] => {
   const since = periodStart(period, now);
   const rows = new Map<SizeStatsRow["key"], SizeStatsRow>();
   for (const b of SIZE_BUCKETS) rows.set(b.key, emptyRow(b.key, b.label));
@@ -106,6 +114,7 @@ export const buildSizeStats = (requests: SizeStatsRequest[], period: StatsPeriod
       if (r.terms_accepted_at) row.getekend += 1;
       if (r.linked_accommodation_id) row.metLogies += 1;
       if (isMultiDay(r.selected_dates)) row.meerdaags += 1;
+      if (r.id && referredRequestIds.has(r.id)) row.doorverwezen += 1;
       const map = paths.get(row.key) ?? new Map<string, number>();
       const path = entryPath(r.attribution);
       map.set(path, (map.get(path) ?? 0) + 1);

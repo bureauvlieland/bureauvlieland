@@ -52,7 +52,11 @@ export function useWeddingFeeSchedules() {
   return useQuery({
     queryKey: WEDDING_FEE_SCHEDULES_KEY,
     queryFn: async () => {
-      const { data, error } = await supabase.from("wedding_referral_fee_schedules").select("*").order("effective_from", { ascending: false });
+      const { data, error } = await supabase
+        .from("wedding_referral_fee_schedules")
+        .select("*")
+        .order("referral_kind")
+        .order("effective_from", { ascending: false });
       if (error) throw error;
       return (data ?? []) as FeeScheduleRow[];
     },
@@ -61,6 +65,7 @@ export function useWeddingFeeSchedules() {
 
 export const asFeeSchedule = (s: FeeScheduleRow): FeeScheduleLike => ({
   id: s.id,
+  referral_kind: s.referral_kind,
   effective_from: s.effective_from,
   tiers: s.tiers,
   multi_day_surcharge: Number(s.multi_day_surcharge),

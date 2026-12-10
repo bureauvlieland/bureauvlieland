@@ -16,8 +16,11 @@ import {
   calculateCommissionInvoiceTotals,
   commissionAmountForLine,
 } from "@/lib/commissionInvoiceTotals";
+import { REFERRAL_LINE_ITEM_TYPE, isReferralOnlyInvoice } from "@/lib/referralInvoiceLines";
 
 export interface CommissionPdfLine {
+  /** Soort regel; "wedding_referral" toont een vast bedrag in plaats van bedrag × percentage. */
+  itemType?: string | null;
   description: string;
   reference: string | null;
   eventDate: string | null;
@@ -127,10 +130,12 @@ export async function buildCommissionInvoicePdf(input: CommissionPdfInput): Prom
     description: l.description,
     subDescription: l.reference ? `Ref: ${l.reference}` : undefined,
     qty: "1",
-    unitPrice: `${formatCurrencyNL(l.baseAmountExclVat)} × ${l.commissionPct}%`,
+    // Een doorverwijsvergoeding is een vast bedrag, geen percentage van een grondslag.
+    unitPrice: l.itemType === REFERRAL_LINE_ITEM_TYPE ? formatCurrencyNL(l.baseAmountExclVat) : `${formatCurrencyNL(l.baseAmountExclVat)} × ${l.commissionPct}%`,
     amount: formatCurrencyNL(commissionPdfLineAmount(l)),
   }));
-  const categories: InvoiceCategory[] = [{ label: "Commissie", rows }];
+  const alleenDoorverwijzingen = isReferralOnlyInvoice(input.lines);
+  const categories: InvoiceCategory[] = [{ label: alleenDoorverwijzingen ? "Doorverwijsvergoeding" : "Commissie", rows }];
 
   return renderInvoicePdf({
     bureau: input.bureau,
@@ -158,6 +163,6 @@ export async function buildCommissionInvoicePdf(input: CommissionPdfInput): Prom
     },
     notes:
       input.notes ||
-      `Commissie conform partneraanbod. Voldoening binnen ${input.paymentTermDays} dagen op ${input.bureau.iban || "ons IBAN"}.`,
+      `${alleenDoorverwijzingen ? "Doorverwijsvergoeding conform partnerafspraak" : "Commissie conform partneraanbod"}. Voldoening binnen ${input.paymentTermDays} dagen op ${input.bureau.iban || "ons IBAN"}.`,
   });
 }

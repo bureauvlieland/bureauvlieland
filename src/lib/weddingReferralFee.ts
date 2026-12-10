@@ -1,11 +1,12 @@
 /**
- * Staffel voor de doorverwijsvergoeding van bruiloften
- * (docs/plan-bruiloftsdoorverwijzingen.md).
+ * Staffel voor de doorverwijsvergoeding van bruiloften en evenementen
+ * (docs/plan-bruiloftsdoorverwijzingen.md, docs/plan-website-2027.md fase 3).
  *
- * Een staffel heeft een ingangsdatum en treden op aantal daggasten. Welke
- * staffel geldt, bepaalt de datum doorverwezen: een latere staffel raakt een
- * eerdere doorverwijzing niet. De uitkomst wordt bij "geboekt" op de
- * doorverwijzing vastgelegd; hier wordt alleen gerekend.
+ * Een staffel geldt voor één soort doorverwijzing (bruiloft of evenement),
+ * heeft een ingangsdatum en treden op aantal daggasten. Welke staffel geldt,
+ * bepaalt de datum doorverwezen: een latere staffel raakt een eerdere
+ * doorverwijzing niet. De uitkomst wordt bij "geboekt" op de doorverwijzing
+ * vastgelegd; hier wordt alleen gerekend.
  */
 
 export interface FeeTier {
@@ -15,8 +16,13 @@ export interface FeeTier {
   fee: number;
 }
 
+/** Soort doorverwijzing waar een staffel voor geldt. */
+export type FeeScheduleKind = "wedding" | "event";
+
 export interface FeeScheduleLike {
   id: string;
+  /** "wedding" of "event"; ontbreekt hij (oude rijen), dan bruiloft. */
+  referral_kind?: string | null;
   /** ISO-datum (yyyy-MM-dd). */
   effective_from: string;
   tiers: unknown;
@@ -78,13 +84,22 @@ export function validateTiers(tiers: FeeTier[]): string[] {
   return problems;
 }
 
+/** Bruiloft tenzij de staffel uitdrukkelijk voor evenementen is. */
+export const feeScheduleKindOf = (s: { referral_kind?: string | null }): FeeScheduleKind => (s.referral_kind === "event" ? "event" : "wedding");
+
 /**
  * De staffel die geldt op een datum: de laatste met een ingangsdatum op of
- * vóór die dag. Null als er op die dag nog geen staffel bestond.
+ * vóór die dag. Met `kind` tellen alleen de staffels van die soort mee. Null
+ * als er op die dag nog geen staffel bestond.
  */
-export function pickFeeSchedule<T extends { effective_from: string }>(schedules: T[], onDate: string): T | null {
+export function pickFeeSchedule<T extends { effective_from: string; referral_kind?: string | null }>(
+  schedules: T[],
+  onDate: string,
+  kind?: FeeScheduleKind,
+): T | null {
   let best: T | null = null;
   for (const s of schedules) {
+    if (kind && feeScheduleKindOf(s) !== kind) continue;
     if (s.effective_from > onDate) continue;
     if (!best || s.effective_from > best.effective_from) best = s;
   }

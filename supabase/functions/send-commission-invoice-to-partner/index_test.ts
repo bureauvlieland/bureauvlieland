@@ -1,5 +1,5 @@
 import { assertEquals, assertStringIncludes } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { handler } from "./index.ts";
+import { handler, invoiceWording } from "./index.ts";
 
 Deno.env.set("SUPABASE_URL", "http://test-supabase.local");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-key");
@@ -26,6 +26,8 @@ interface FetchOptions {
   status?: string;
   /** Opgeslagen PDF-pad; null = geen PDF in de opslag. */
   pdfPath?: string | null;
+  /** item_type van de factuurregels (standaard één activiteit). */
+  lineItemTypes?: string[];
 }
 
 function makeFetch(options: FetchOptions = {}) {
@@ -59,6 +61,12 @@ function makeFetch(options: FetchOptions = {}) {
             pdf_path: pdfPath,
           },
         ]),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    if (url.includes("/rest/v1/commission_invoice_lines?") && method === "GET") {
+      return new Response(
+        JSON.stringify((options.lineItemTypes ?? ["activity"]).map((item_type) => ({ item_type }))),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
     }
@@ -322,4 +330,31 @@ Deno.test({
   } finally {
     globalThis.fetch = original;
   }
+});
+
+Deno.test({
+  name: "send-commission-invoice-to-partner: een factuur met alleen doorverwijsvergoedingen heet geen commissiefactuur",
+  ...testOptions,
+}, async () => {
+  const original = globalThis.fetch;
+  const { fetchFn, logs } = makeLoggingFetch({ lineItemTypes: ["wedding_referral", "wedding_referral"] });
+  globalThis.fetch = fetchFn;
+  try {
+    const res = await handler(createRequest({ commissionInvoiceId: "inv-1", pdfBase64: "BASE64" }, { auth: "token" }));
+    assertEquals(res.status, 200);
+    const mailjet = logs.find((l) => l.url === "https://api.mailjet.com/v3.1/send");
+    const message = (mailjet?.body as { Messages: Array<{ Subject: string; HTMLPart: string; Attachments: Array<{ Filename: string }> }> }).Messages[0];
+    assertStringIncludes(message.Subject, "Factuur doorverwijsvergoeding BVC-2607-0001");
+    assertStringIncludes(message.HTMLPart, "voor de doorverwijsvergoeding volgens onze afspraak");
+    assertEquals(message.HTMLPart.includes("commissiefactuur"), false);
+    assertEquals(message.Attachments[0].Filename, "Factuur-doorverwijsvergoeding-BVC-2607-0001.pdf");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+Deno.test("invoiceWording: gemengde regels blijven een commissiefactuur", () => {
+  assertEquals(invoiceWording(["wedding_referral", "activity"], "BVC-1").kind, "commissie");
+  assertEquals(invoiceWording([], "BVC-1").kind, "commissie");
+  assertEquals(invoiceWording(["wedding_referral"], "BVC-1").subject, "Factuur doorverwijsvergoeding BVC-1 – Bureau Vlieland");
 });

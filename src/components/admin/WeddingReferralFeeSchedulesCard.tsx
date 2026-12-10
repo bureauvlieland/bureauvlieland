@@ -9,20 +9,39 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDeleteWeddingFeeSchedule, useSaveWeddingFeeSchedule, type FeeScheduleRow } from "@/hooks/useWeddingReferrals";
-import { DEFAULT_FEE_TIERS, describeTier, normalizeTiers, validateTiers, type FeeTier } from "@/lib/weddingReferralFee";
-import { formatEuro, toIsoDate } from "@/lib/weddingReferrals";
+import { DEFAULT_FEE_TIERS, describeTier, feeScheduleKindOf, normalizeTiers, validateTiers, type FeeTier } from "@/lib/weddingReferralFee";
+import { formatEuro, toIsoDate, type ReferralKind } from "@/lib/weddingReferrals";
 
 /**
- * Beheer van de staffel voor de doorverwijsvergoeding. Een staffel is na het
- * opslaan niet meer te wijzigen: een tariefwijziging is een nieuwe staffel
- * met een latere ingangsdatum, zodat eerdere doorverwijzingen hun bedrag
- * houden. Verwijderen kan alleen zolang er geen doorverwijzing aan hangt.
+ * Beheer van de staffel voor de doorverwijsvergoeding, per soort
+ * doorverwijzing (bruiloft of evenement). Een staffel is na het opslaan niet
+ * meer te wijzigen: een tariefwijziging is een nieuwe staffel met een latere
+ * ingangsdatum, zodat eerdere doorverwijzingen hun bedrag houden. Verwijderen
+ * kan alleen zolang er geen doorverwijzing aan hangt.
  */
 interface Props {
+  /** De soort waarvoor deze kaart de staffels toont en aanmaakt. */
+  kind: ReferralKind;
+  /** Alle staffels; de kaart filtert zelf op soort. */
   schedules: FeeScheduleRow[];
   /** Ids van staffels waar al een doorverwijzing aan hangt. */
   inUse: Set<string>;
 }
+
+const TEKST: Record<ReferralKind, { titel: string; uitleg: string; leeg: string; meerdaags: string }> = {
+  wedding: {
+    titel: "Staffel bruiloften",
+    uitleg: "Bedragen excl. btw, op aantal daggasten, plus een toeslag voor een meerdaagse bruiloft.",
+    leeg: "Nog geen staffel. Zonder staffel kan een bruiloft niet op \"geboekt\".",
+    meerdaags: "meerdaagse bruiloft",
+  },
+  event: {
+    titel: "Staffel evenementen",
+    uitleg: "Bedragen excl. btw, op aantal gasten, plus een toeslag voor een meerdaags evenement.",
+    leeg: "Nog geen staffel voor evenementen. Tot die er is, rekent een geboekt evenement met de bruiloftsstaffel, met een melding in het scherm.",
+    meerdaags: "meerdaags evenement",
+  },
+};
 
 interface NieuweStaffel {
   effective_from: string;
@@ -33,11 +52,14 @@ interface NieuweStaffel {
 
 const vanTiers = (tiers: FeeTier[]) => tiers.map((t) => ({ max_guests: t.max_guests === null ? "" : String(t.max_guests), fee: String(t.fee) }));
 
-export function WeddingReferralFeeSchedulesCard({ schedules, inUse }: Props) {
+export function WeddingReferralFeeSchedulesCard({ kind, schedules: alle, inUse }: Props) {
   const save = useSaveWeddingFeeSchedule();
   const verwijder = useDeleteWeddingFeeSchedule();
   const [open, setOpen] = useState(false);
-  const laatste = schedules[0];
+  const tekst = TEKST[kind];
+  const schedules = alle.filter((s) => feeScheduleKindOf(s) === kind).sort((a, b) => b.effective_from.localeCompare(a.effective_from));
+  // Een nieuwe evenementenstaffel start vanuit de laatste bruiloftsstaffel als er nog geen eigen staffel is.
+  const laatste = schedules[0] ?? (kind === "event" ? alle.filter((s) => feeScheduleKindOf(s) === "wedding").sort((a, b) => b.effective_from.localeCompare(a.effective_from))[0] : undefined);
   const [nieuw, setNieuw] = useState<NieuweStaffel>(() => ({
     effective_from: toIsoDate(new Date()),
     tiers: vanTiers(laatste ? normalizeTiers(laatste.tiers) : DEFAULT_FEE_TIERS),
@@ -65,7 +87,7 @@ export function WeddingReferralFeeSchedulesCard({ schedules, inUse }: Props) {
     const problemen = validateTiers(tiers);
     if (nieuw.tiers.some((t) => t.fee.trim() === "" || !Number.isFinite(Number(t.fee.replace(",", "."))))) problemen.unshift("Elke trede heeft een bedrag nodig.");
     if (!nieuw.effective_from) problemen.unshift("Kies een ingangsdatum.");
-    if (schedules.some((s) => s.effective_from === nieuw.effective_from)) problemen.unshift("Er is al een staffel met deze ingangsdatum.");
+    if (schedules.some((s) => s.effective_from === nieuw.effective_from)) problemen.unshift("Er is al een staffel van deze soort met deze ingangsdatum.");
     const toeslag = Number(nieuw.multi_day_surcharge.replace(",", "."));
     if (!Number.isFinite(toeslag) || toeslag < 0) problemen.push("De toeslag voor meerdaags moet een bedrag zijn (0 mag).");
     if (problemen.length) {
@@ -73,7 +95,7 @@ export function WeddingReferralFeeSchedulesCard({ schedules, inUse }: Props) {
       return;
     }
     save.mutate(
-      { effective_from: nieuw.effective_from, tiers: tiers as unknown as FeeScheduleRow["tiers"], multi_day_surcharge: toeslag, note: nieuw.note.trim() },
+      { referral_kind: kind, effective_from: nieuw.effective_from, tiers: tiers as unknown as FeeScheduleRow["tiers"], multi_day_surcharge: toeslag, note: nieuw.note.trim() },
       { onSuccess: () => setOpen(false) },
     );
   };
@@ -82,10 +104,10 @@ export function WeddingReferralFeeSchedulesCard({ schedules, inUse }: Props) {
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 space-y-0">
         <div className="space-y-1.5">
-          <CardTitle className="text-base">Staffel doorverwijsvergoeding</CardTitle>
+          <CardTitle className="text-base">{tekst.titel}</CardTitle>
           <CardDescription>
-            Bedragen excl. btw, op aantal daggasten, plus een toeslag voor een meerdaagse bruiloft. Welke staffel geldt, bepaalt de datum doorverwezen. Een
-            wijziging is een nieuwe staffel met een latere ingangsdatum; eerder vastgelegde vergoedingen veranderen niet.
+            {tekst.uitleg} Welke staffel geldt, bepaalt de datum doorverwezen. Een wijziging is een nieuwe staffel met een latere ingangsdatum; eerder
+            vastgelegde vergoedingen veranderen niet.
           </CardDescription>
         </div>
         {!open && (
@@ -100,12 +122,12 @@ export function WeddingReferralFeeSchedulesCard({ schedules, inUse }: Props) {
           <div className="space-y-4 rounded-md border p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="staffel-ingang">Ingangsdatum</Label>
-                <Input id="staffel-ingang" type="date" value={nieuw.effective_from} onChange={(e) => setNieuw((n) => ({ ...n, effective_from: e.target.value }))} />
+                <Label htmlFor={`staffel-ingang-${kind}`}>Ingangsdatum</Label>
+                <Input id={`staffel-ingang-${kind}`} type="date" value={nieuw.effective_from} onChange={(e) => setNieuw((n) => ({ ...n, effective_from: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="staffel-toeslag">Toeslag meerdaags (excl. btw)</Label>
-                <Input id="staffel-toeslag" type="number" step="0.01" min={0} value={nieuw.multi_day_surcharge} onChange={(e) => setNieuw((n) => ({ ...n, multi_day_surcharge: e.target.value }))} />
+                <Label htmlFor={`staffel-toeslag-${kind}`}>Toeslag {tekst.meerdaags} (excl. btw)</Label>
+                <Input id={`staffel-toeslag-${kind}`} type="number" step="0.01" min={0} value={nieuw.multi_day_surcharge} onChange={(e) => setNieuw((n) => ({ ...n, multi_day_surcharge: e.target.value }))} />
               </div>
             </div>
             <div className="space-y-2">
@@ -132,8 +154,8 @@ export function WeddingReferralFeeSchedulesCard({ schedules, inUse }: Props) {
               </Button>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="staffel-toelichting">Toelichting</Label>
-              <Input id="staffel-toelichting" value={nieuw.note} onChange={(e) => setNieuw((n) => ({ ...n, note: e.target.value }))} placeholder="Bijv. afspraak met partners najaar 2027" />
+              <Label htmlFor={`staffel-toelichting-${kind}`}>Toelichting</Label>
+              <Input id={`staffel-toelichting-${kind}`} value={nieuw.note} onChange={(e) => setNieuw((n) => ({ ...n, note: e.target.value }))} placeholder="Bijv. afspraak met partners najaar 2027" />
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setOpen(false)} disabled={save.isPending}>
@@ -147,7 +169,7 @@ export function WeddingReferralFeeSchedulesCard({ schedules, inUse }: Props) {
         )}
 
         {schedules.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">Nog geen staffel. Zonder staffel kan een doorverwijzing niet op "geboekt".</p>
+          <p className="py-4 text-center text-sm text-muted-foreground">{tekst.leeg}</p>
         ) : (
           <Table>
             <TableHeader>

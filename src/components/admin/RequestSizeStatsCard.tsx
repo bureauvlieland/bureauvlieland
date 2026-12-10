@@ -16,20 +16,30 @@ import { buildSizeStats, describeEntryPaths, PERIODS, type StatsPeriod } from "@
 export const RequestSizeStatsCard = () => {
   const [period, setPeriod] = useState<StatsPeriod>("dit_jaar");
 
-  const { data: requests = [], isLoading } = useQuery({
+  const { data: requests, isLoading } = useQuery({
     queryKey: ["admin-request-size-stats"],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("program_requests")
-        .select("number_of_people, status, created_at, selected_dates, attribution, linked_accommodation_id, terms_accepted_at")
-        .neq("status", "deleted");
+      const [{ data, error }, { data: doorverwijzingen, error: referralError }] = await Promise.all([
+        supabase
+          .from("program_requests")
+          .select("id, number_of_people, status, created_at, selected_dates, attribution, linked_accommodation_id, terms_accepted_at")
+          .neq("status", "deleted"),
+        supabase.from("wedding_referrals").select("request_id").not("request_id", "is", null),
+      ]);
       if (error) throw error;
-      return data ?? [];
+      if (referralError) throw referralError;
+      return {
+        requests: data ?? [],
+        referredRequestIds: new Set((doorverwijzingen ?? []).map((d) => d.request_id).filter((id): id is string => Boolean(id))),
+      };
     },
   });
 
-  const rows = useMemo(() => buildSizeStats(requests, period, new Date()), [requests, period]);
+  const rows = useMemo(
+    () => buildSizeStats(requests?.requests ?? [], period, new Date(), requests?.referredRequestIds),
+    [requests, period],
+  );
 
   return (
     <Card>
@@ -37,7 +47,7 @@ export const RequestSizeStatsCard = () => {
         <div className="min-w-0 flex-1 space-y-1.5">
           <CardTitle className="text-base">Aanvragen per groepsgrootte</CardTitle>
           <CardDescription>
-            Wat het seizoen brengt, per klasse: aanvragen, lopend, getekend, geannuleerd, met logies, meerdaags en de instappagina's.
+            Wat het seizoen brengt, per klasse: aanvragen, lopend, getekend, geannuleerd, met logies, meerdaags, doorverwezen naar een partner en de instappagina's.
           </CardDescription>
         </div>
         <Select value={period} onValueChange={(v) => setPeriod(v as StatsPeriod)}>
@@ -69,6 +79,7 @@ export const RequestSizeStatsCard = () => {
                 <TableHead className="text-right">Geannuleerd</TableHead>
                 <TableHead className="text-right">Met logies</TableHead>
                 <TableHead className="text-right">Meerdaags</TableHead>
+                <TableHead className="text-right">Doorverwezen</TableHead>
                 <TableHead>Instappagina's</TableHead>
               </TableRow>
             </TableHeader>
@@ -82,6 +93,7 @@ export const RequestSizeStatsCard = () => {
                   <TableCell className="text-right tabular-nums">{r.geannuleerd}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.metLogies}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.meerdaags}</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.doorverwezen}</TableCell>
                   <TableCell className="text-xs text-muted-foreground">{describeEntryPaths(r.instappaginas) || "–"}</TableCell>
                 </TableRow>
               ))}
@@ -89,7 +101,7 @@ export const RequestSizeStatsCard = () => {
           </Table>
         )}
         <p className="mt-2 text-xs text-muted-foreground">
-          Op aanmaakdatum, zonder verwijderde aanvragen. De instappagina gaat pas sinds 19 september 2026 mee; daarvoor staat hij op "onbekend".
+          Op aanmaakdatum, zonder verwijderde aanvragen. Doorverwezen telt de aanvragen waar een doorverwijzing aan hangt (Operationeel, Doorverwijzingen). De instappagina gaat pas sinds 19 september 2026 mee; daarvoor staat hij op "onbekend".
         </p>
       </CardContent>
     </Card>
