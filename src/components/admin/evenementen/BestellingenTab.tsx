@@ -37,7 +37,7 @@ export function BestellingenTab({ evenementId, slug }: { evenementId: string; sl
     let l = data ?? [];
     if (filter !== "alle") l = l.filter((b) => b.status === filter);
     const q = zoek.trim().toLowerCase();
-    if (q) l = l.filter((b) => b.nummer.toLowerCase().includes(q) || b.koper_naam.toLowerCase().includes(q) || b.koper_email.toLowerCase().includes(q));
+    if (q) l = l.filter((b) => (b.nummer ?? "").toLowerCase().includes(q) || b.koper_naam.toLowerCase().includes(q) || b.koper_email.toLowerCase().includes(q));
     return l;
   }, [data, filter, zoek]);
 

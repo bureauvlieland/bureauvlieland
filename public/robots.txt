@@ -3,6 +3,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /partner/
 Disallow: /mijn-programma/
+Disallow: /mijn-bestelling/
 Disallow: /mijn-logies/
 Disallow: /programma/
 Disallow: /binnenkort
@@ -14,6 +15,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /partner/
 Disallow: /mijn-programma/
+Disallow: /mijn-bestelling/
 Disallow: /mijn-logies/
 Disallow: /programma/
 Disallow: /binnenkort
@@ -31,6 +33,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /partner/
 Disallow: /mijn-programma/
+Disallow: /mijn-bestelling/
 Disallow: /mijn-logies/
 Disallow: /programma/
 Disallow: /binnenkort

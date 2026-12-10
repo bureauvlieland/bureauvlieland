@@ -18,6 +18,7 @@ const PRIVATE_PATHS = [
   "/admin/",
   "/partner/",
   "/mijn-programma/",
+  "/mijn-bestelling/",
   "/mijn-logies/",
   "/programma/",
 ];
@@ -53,6 +54,7 @@ const NOINDEX_PAGES = [
   "src/pages/AccommodationQuotes.tsx",
   "src/components/partner-portal/PartnerPage.tsx",
   "src/pages/CustomerProgram.tsx",
+  "src/pages/MijnBestelling.tsx",
 ];
 
 describe("Helmet noindex — token/portal pages", () => {

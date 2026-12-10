@@ -215,9 +215,9 @@ export async function verwerkBetaald(
 
   // 5. Factuur (tevens betaalbewijs) en meteen op betaald.
   let factuurnummer: string | null = null;
-  const { data: factuur, error: eFactuur } = await db.rpc("registreer_bestelfactuur", { p_bestelling_id: b.id });
+  const { data: factuur, error: eFactuur } = await db.rpc("maak_bestelfactuur", { p_bestelling_id: b.id });
   if (eFactuur) {
-    console.error("[bestelling] factuur registreren mislukt:", eFactuur.message ?? eFactuur);
+    console.error("[bestelling] factuur maken mislukt:", eFactuur.message ?? eFactuur);
   } else {
     const rij = Array.isArray(factuur) ? factuur[0] : factuur;
     if (rij?.id) {

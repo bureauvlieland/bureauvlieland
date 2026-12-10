@@ -544,7 +544,7 @@ create trigger trg_bestellingen_headcount after insert or update of status, aant
 
 -- 10. Factuur bij een bestelling (service role, zonder admin) --------------------------------
 
-create or replace function public.registreer_bestelfactuur(p_bestelling_id uuid)
+create or replace function public.maak_bestelfactuur(p_bestelling_id uuid)
 returns table (id uuid, invoice_number text)
 language plpgsql
 security definer
@@ -598,8 +598,8 @@ begin
   return query select v_id, v_number;
 end;
 $$;
-revoke all on function public.registreer_bestelfactuur(uuid) from public, anon;
-grant execute on function public.registreer_bestelfactuur(uuid) to authenticated, service_role;
+revoke all on function public.maak_bestelfactuur(uuid) from public, anon;
+grant execute on function public.maak_bestelfactuur(uuid) to authenticated, service_role;
 
 -- 11. Uurlijkse controle: herinneren en laten vervallen -------------------------------------------
 

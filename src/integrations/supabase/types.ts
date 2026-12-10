@@ -6396,7 +6396,7 @@ export type Database = {
         Args: { p_editie_id: string }
         Returns: string
       }
-      registreer_bestelfactuur: {
+      maak_bestelfactuur: {
         Args: { p_bestelling_id: string }
         Returns: { id: string; invoice_number: string }[]
       }

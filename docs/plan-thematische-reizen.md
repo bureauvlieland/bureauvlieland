@@ -748,12 +748,75 @@ platform. Wordt gepland na fase 1 en 2 en het gesprek met Podium (besluit
   creditfactuur).
 - Privé-editie via `/programma-op-maat?evenement=`; thema's als filter.
 
+### Fase 1: gebouwd (10 december 2026, "Start Fase1")
+
+Wat er staat, en waar het van het plan afwijkt.
+
+- **Migratie** `20261216100000_evenementen-tickets-fase1.sql`: organisatoren
+  (Bureau Vlieland als eerste), evenementen, edities, capaciteitspools,
+  ticketsoorten, opties, kortingscodes, bestellingen (BE-JJMM-NNNN),
+  bestelregels, tickets, betalingen; publieke views (`evenementen_publiek`,
+  `edities_publiek`, `ticketsoorten_publiek`, `capaciteitspools_publiek`,
+  `opties_publiek`), de verkoopstand `editie_verkoopstand`, `maak_editie_project`
+  (de editie als project), `maak_bestelfactuur` (factuur uit een bestelling),
+  de trigger die het aantal personen van het project bijhoudt en de cron
+  `bestellingen-controle-hourly`.
+- **Logica** in `src/lib/evenementen/` en de Deno-kopie
+  `supabase/functions/_shared/evenementen.ts`: capaciteit met buffer, codes,
+  prijs met btw per tarief, betaaltermijn, editiestatus, Mollie-overgangen,
+  boottekst, inhoud van de pagina (verhaal, lijsten, FAQ, dagprogramma als
+  tekst). Wie het ene wijzigt, wijzigt het andere; beide hebben tests.
+- **Edge functions**: `kortingscode-controleren`, `bestelling-plaatsen`,
+  `mollie-webhook`, `bestellingen-controle`, `bestelling-portaal`,
+  `bestelling-beheren`; gedeeld in `_shared`: `mollie.ts`, `bestelling.ts`
+  (laden, `verwerkBetaald`, mails), `mollie-verwerking.ts`, `admin-auth.ts`.
+- **Beheer** onder Content → Evenementen: evenementen met pagina-inhoud,
+  edities (bewerken, kopiëren met pools, tickets en extra's, project maken),
+  pools met verkoopstand, ticketsoorten, extra's, codes, bestellingen met
+  betaling gezien, herinneren, annuleren, terugbetalen, en de
+  deelnemerslijst als csv.
+- **Site**: het overzicht leest de evenementen in de verkoop uit de database
+  (de statische agenda blijft eronder), `/evenementen/<slug>` op het wervende
+  sjabloon met Event-JSON-LD, de kassa `/evenementen/<slug>/bestellen` in
+  drie stappen, de bestelpagina `/mijn-bestelling/<token>` (noindex, in
+  robots.txt) met tickets met QR, namen, overmaken met EPC-QR en de knop
+  "Direct betalen". Sitemap neemt de evenementen mee.
+
+Afwijkingen van het plan, bewust:
+
+- **De factuur ontstaat pas bij betaling**, niet bij de bestelling. Zo
+  staan er geen facturen van vervallen bestellingen in de boekhouding en
+  hoeft er geen creditnota voor een niet-betaalde kaart. Bij overschrijving
+  is het kenmerk daarom het bestelnummer, niet een factuurnummer; de
+  bestelpagina toont IBAN, bedrag en EPC-QR. Het bureau zet een gevonden
+  overschrijving op betaald met "Betaling ontvangen" bij de bestelling; de
+  bankkoppeling herkent bestelnummers nog niet (fase 4).
+- **E-tickets zonder PDF**: de bevestigingsmail noemt de ticketcodes en
+  linkt naar de bestelpagina, waar de QR-codes staan en geprint kunnen
+  worden. Deno heeft geen PDF-renderer in huis; een PDF-bijlage kan in fase 4
+  alsnog, als de deur erom vraagt.
+- **Geen Werkbank-taken** voor uitzonderingen; de bestellingenlijst in het
+  beheer is het overzicht. Taken komen als er een echte uitzondering blijkt.
+- **Capaciteit zonder databaseslot**: de controle en het wegschrijven zijn
+  twee stappen; twee gasten die in dezelfde seconde de laatste plaats
+  bestellen kunnen er beiden door. De buffer vangt dat op; een harde
+  vergrendeling komt als de aantallen dat vragen.
+- **Deno is niet installeerbaar in de bouwomgeving** (host geblokkeerd); de
+  Deno-tests zijn hier gedraaid met een kleine shim onder bun en lopen in
+  CI echt onder Deno.
+
+Nog te doen voor de eerste verkoop (fase 0 en inrichting): Mollie-account
+en `MOLLIE_API_KEY` als secret (een `test_`-sleutel op previews), de
+voorwaardentekst van Bureau Vlieland voor tickets, het eerste evenement met
+editie, pool en ticketsoorten in het beheer, en een proefbestelling met de
+testsleutel.
+
 ## Planning tegen de kalender
 
 | Wanneer | Wat | Waarom dan |
 |---|---|---|
 | december 2026, januari 2027 | Fase 0: jurist, boekhouder, voorwaarden, Mollie-account aanvragen, allotmentafspraak, Doeksen | Besluiten zijn genomen; dit zijn de afspraken buiten de software |
-| januari, februari 2027 | Fase 1: de kassa met Mollie | Eerste eigen evenement verkopen |
+| gebouwd 10 december 2026 | Fase 1: de kassa met Mollie | Eerste eigen evenement verkopen; inrichting en proefbestelling in januari |
 | februari, maart 2027 | Fase 2: logies en allotments | Ticket met verblijf voor de Amusetour-opvolger en het fotografieweekend |
 | voorjaar 2027 | Eerste verkoop: Amusetour-opvolger (25 september 2027), fotografieweekend najaar 2027 | Model A, eigen evenementen |
 | na oplevering | Gesprek met Podium Vlieland, dan fase 3 | Besluit 14; hun verkoopstart voor het seizoen ligt in de zomer |

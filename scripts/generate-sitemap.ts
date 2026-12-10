@@ -177,6 +177,20 @@ async function fetchReferenceCaseSlugs(): Promise<Array<{ slug: string; updated_
   }
 }
 
+/** Evenementen met eigen kaartverkoop (view `evenementen_publiek`); nul is normaal. */
+async function fetchEvenementSlugs(): Promise<Array<{ slug: string; updated_at: string }>> {
+  try {
+    const rows = await fetchRows<{ slug: string; updated_at: string | null }>(
+      "evenementen_publiek?select=slug,updated_at",
+      "evenementen_publiek",
+    );
+    return rows.filter((r) => r.slug).map((r) => ({ slug: r.slug, updated_at: r.updated_at?.slice(0, 10) ?? today }));
+  } catch (err) {
+    console.warn("[sitemap] evenementen overgeslagen:", err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
 /**
  * De dynamische bronnen leveren normaal tientallen pagina's. Leveren ze er
  * nul, dan is er iets mis met de bron, niet met de website — en overschrijven
@@ -187,7 +201,7 @@ export function isSuspiciouslyEmpty(blockCount: number, templateCount: number): 
 }
 
 async function main() {
-  const [blocks, templates, references] = await Promise.all([fetchBuildingBlockSlugs(), fetchTemplateSlugs(), fetchReferenceCaseSlugs()]);
+  const [blocks, templates, references, evenementen] = await Promise.all([fetchBuildingBlockSlugs(), fetchTemplateSlugs(), fetchReferenceCaseSlugs(), fetchEvenementSlugs()]);
 
   if (isSuspiciouslyEmpty(blocks.length, templates.length)) {
     throw new Error(
@@ -215,10 +229,17 @@ async function main() {
     priority: "0.6",
   }));
 
-  const all = [...staticEntries, ...blockEntries, ...templateEntries, ...referenceEntries];
+  const evenementEntries: SitemapEntry[] = evenementen.map((e) => ({
+    path: `/evenementen/${e.slug}`,
+    lastmod: e.updated_at,
+    changefreq: "weekly",
+    priority: "0.7",
+  }));
+
+  const all = [...staticEntries, ...blockEntries, ...templateEntries, ...referenceEntries, ...evenementEntries];
   const xml = buildSitemap(all);
   writeFileSync(resolve("public/sitemap.xml"), xml);
-  console.log(`sitemap.xml written (${all.length} entries: ${staticEntries.length} static + ${blockEntries.length} blocks + ${templateEntries.length} templates + ${referenceEntries.length} references)`);
+  console.log(`sitemap.xml written (${all.length} entries: ${staticEntries.length} static + ${blockEntries.length} blocks + ${templateEntries.length} templates + ${referenceEntries.length} references + ${evenementEntries.length} evenementen)`);
 }
 
 const isDirectRun =

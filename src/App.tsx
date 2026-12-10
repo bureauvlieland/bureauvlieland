@@ -41,6 +41,9 @@ const ActiviteitenVlieland = lazy(() => import("./pages/ActiviteitenVlieland"));
 const Partners = lazy(() => import("./pages/Partners"));
 const Programmas = lazy(() => import("./pages/Programmas"));
 const Evenementen = lazy(() => import("./pages/Evenementen"));
+const Evenement = lazy(() => import("./pages/Evenement"));
+const EvenementKassa = lazy(() => import("./pages/EvenementKassa"));
+const MijnBestelling = lazy(() => import("./pages/MijnBestelling"));
 const LandingRoute = lazy(() => import("./components/landing/LandingRoute"));
 const ProgrammaSamenstellen = lazy(() => import("./pages/ProgrammaSamenstellen"));
 const SnelAanvragen = lazy(() => import("./pages/SnelAanvragen"));
@@ -193,6 +196,9 @@ const App = () => {
             <Route path="/catering-aanvragen" element={<CateringAanvragen />} />
             <Route path="/over-ons" element={<OverOns />} />
             <Route path="/evenementen" element={<Evenementen />} />
+            <Route path="/evenementen/:slug" element={<Evenement />} />
+            <Route path="/evenementen/:slug/bestellen" element={<EvenementKassa />} />
+            <Route path="/mijn-bestelling/:token" element={<MijnBestelling />} />
             <Route path="/contact" element={<Contact />} />
             {/* Het offerteformulier is opgegaan in het ene aanvraagformulier (plan klantreis en ondertekening, fase 2). */}
             <Route path="/offerte" element={<Navigate to="/programma-op-maat" replace />} />
