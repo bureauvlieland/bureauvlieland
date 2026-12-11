@@ -5,11 +5,12 @@
  */
 import { btwUitIncl, rondCenten } from "./geld";
 import { codeGeldtVoorOptie, codeGeldtVoorTicketsoort } from "./kortingscode";
-import type { Bestelberekening, Bestelregel, Bestelwens, Kortingscode, Optie, Ticketsoort } from "./types";
+import { berekenVerblijf } from "./logies";
+import type { Allotment, Bestelberekening, Bestelregel, Bestelwens, Kortingscode, Optie, Ticketsoort } from "./types";
 
 export function berekenBestelling(
   wens: Bestelwens,
-  catalogus: { ticketsoorten: Ticketsoort[]; opties: Optie[] },
+  catalogus: { ticketsoorten: Ticketsoort[]; opties: Optie[]; allotments?: Allotment[] },
   code: Kortingscode | null,
 ): Bestelberekening {
   const regels: Bestelregel[] = [];
@@ -30,6 +31,13 @@ export function berekenBestelling(
       bedrag: rondCenten(soort.prijs * t.aantal),
       verkoper: "organisator",
     });
+  }
+
+  // Verblijf: kamerregels in naam van de partner, na de tickets en vóór de extra's.
+  if (wens.verblijf && aantalPersonen > 0) {
+    const allotment = (catalogus.allotments ?? []).find((a) => a.id === wens.verblijf!.allotmentId);
+    if (!allotment) throw new Error(`Onbekend allotment ${wens.verblijf.allotmentId}`);
+    regels.push(...berekenVerblijf(wens.verblijf, allotment, aantalPersonen));
   }
 
   for (const o of wens.opties) {

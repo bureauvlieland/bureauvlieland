@@ -57,6 +57,7 @@ export function bouwPortaalView(
     evenement: ev ? { titel: ev.titel, slug: ev.slug, organisator: ev.organisatoren?.naam ?? null, voorwaardenUrl: ev.organisatoren?.voorwaarden_url ?? null } : null,
     editie: editie ? { naam: editie.naam, beginDatum: editie.begin_datum, eindDatum: editie.eind_datum, datumTekst: datumTekst(b) } : null,
     regels: b.regels.map((r) => ({ soort: r.soort, omschrijving: r.omschrijving, aantal: r.aantal, prijsPerStuk: Number(r.prijs_per_stuk), bedrag: Number(r.bedrag) })),
+    verblijf: b.regels.filter((r) => r.soort === "kamer").map((r) => ({ omschrijving: r.omschrijving, personen: r.aantal, aankomst: r.aankomst ?? null, vertrek: r.vertrek ?? null })),
     tickets: b.status === "betaald"
       ? b.tickets.map((t) => ({ id: t.id, code: t.code, naam: t.naam, status: t.status, omschrijving: b.regels.find((r) => r.id === t.bestelregel_id)?.omschrijving ?? "Ticket" }))
       : [],

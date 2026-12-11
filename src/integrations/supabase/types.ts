@@ -5238,6 +5238,7 @@ export type Database = {
         Row: {
           actief: boolean
           afzender_naam: string | null
+          annuleringsstaffel: Json
           antwoord_email: string | null
           commissie_percentage: number
           created_at: string
@@ -5257,6 +5258,7 @@ export type Database = {
         Insert: {
           actief?: boolean
           afzender_naam?: string | null
+          annuleringsstaffel?: Json
           antwoord_email?: string | null
           commissie_percentage?: number
           created_at?: string
@@ -5276,6 +5278,7 @@ export type Database = {
         Update: {
           actief?: boolean
           afzender_naam?: string | null
+          annuleringsstaffel?: Json
           antwoord_email?: string | null
           commissie_percentage?: number
           created_at?: string
@@ -5376,6 +5379,7 @@ export type Database = {
       edities: {
         Row: {
           begin_datum: string
+          besluit_gemeld_at: string | null
           besluitdatum: string | null
           created_at: string
           doeksen_code: string | null
@@ -5397,6 +5401,7 @@ export type Database = {
         }
         Insert: {
           begin_datum: string
+          besluit_gemeld_at?: string | null
           besluitdatum?: string | null
           created_at?: string
           doeksen_code?: string | null
@@ -5418,6 +5423,7 @@ export type Database = {
         }
         Update: {
           begin_datum?: string
+          besluit_gemeld_at?: string | null
           besluitdatum?: string | null
           created_at?: string
           doeksen_code?: string | null
@@ -5872,13 +5878,196 @@ export type Database = {
           },
         ]
       }
+      allotmentverzoeken: {
+        Row: {
+          beantwoord_at: string | null
+          bericht: string | null
+          berichten: Json
+          created_at: string
+          evenement_id: string
+          herinnerd_op: string | null
+          id: string
+          partner_id: string
+          releasedatum: string | null
+          status: string
+          titel: string
+          updated_at: string
+          verzonden_at: string | null
+        }
+        Insert: {
+          beantwoord_at?: string | null
+          bericht?: string | null
+          berichten?: Json
+          created_at?: string
+          evenement_id: string
+          herinnerd_op?: string | null
+          id?: string
+          partner_id: string
+          releasedatum?: string | null
+          status?: string
+          titel: string
+          updated_at?: string
+          verzonden_at?: string | null
+        }
+        Update: {
+          beantwoord_at?: string | null
+          bericht?: string | null
+          berichten?: Json
+          created_at?: string
+          evenement_id?: string
+          herinnerd_op?: string | null
+          id?: string
+          partner_id?: string
+          releasedatum?: string | null
+          status?: string
+          titel?: string
+          updated_at?: string
+          verzonden_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "allotmentverzoeken_evenement_id_fkey"
+            columns: ["evenement_id"]
+            isOneToOne: false
+            referencedRelation: "evenementen"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "allotmentverzoeken_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      allotments: {
+        Row: {
+          aankomst: string
+          aantal: number
+          aantal_gevraagd: number
+          beantwoord_at: string | null
+          bericht_partner: string | null
+          bijdrage_pp: number
+          btw_tarief: number
+          created_at: string
+          editie_id: string
+          id: string
+          kamerlijst_verzonden_at: string | null
+          kamertype: string
+          max_bezetting: number
+          max_extra_nachten: number
+          partner_id: string
+          prijs_per_nacht: number | null
+          releasedatum: string | null
+          room_type_id: string | null
+          status: string
+          toeslag_eenpersoons: number
+          updated_at: string
+          verlenging_prijs_per_nacht: number | null
+          vertrek: string
+          verzoek_id: string | null
+          verzorging: string
+          vrijgegeven_at: string | null
+        }
+        Insert: {
+          aankomst: string
+          aantal?: number
+          aantal_gevraagd?: number
+          beantwoord_at?: string | null
+          bericht_partner?: string | null
+          bijdrage_pp?: number
+          btw_tarief?: number
+          created_at?: string
+          editie_id: string
+          id?: string
+          kamerlijst_verzonden_at?: string | null
+          kamertype: string
+          max_bezetting?: number
+          max_extra_nachten?: number
+          partner_id: string
+          prijs_per_nacht?: number | null
+          releasedatum?: string | null
+          room_type_id?: string | null
+          status?: string
+          toeslag_eenpersoons?: number
+          updated_at?: string
+          verlenging_prijs_per_nacht?: number | null
+          vertrek: string
+          verzoek_id?: string | null
+          verzorging?: string
+          vrijgegeven_at?: string | null
+        }
+        Update: {
+          aankomst?: string
+          aantal?: number
+          aantal_gevraagd?: number
+          beantwoord_at?: string | null
+          bericht_partner?: string | null
+          bijdrage_pp?: number
+          btw_tarief?: number
+          created_at?: string
+          editie_id?: string
+          id?: string
+          kamerlijst_verzonden_at?: string | null
+          kamertype?: string
+          max_bezetting?: number
+          max_extra_nachten?: number
+          partner_id?: string
+          prijs_per_nacht?: number | null
+          releasedatum?: string | null
+          room_type_id?: string | null
+          status?: string
+          toeslag_eenpersoons?: number
+          updated_at?: string
+          verlenging_prijs_per_nacht?: number | null
+          vertrek?: string
+          verzoek_id?: string | null
+          verzorging?: string
+          vrijgegeven_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "allotments_editie_id_fkey"
+            columns: ["editie_id"]
+            isOneToOne: false
+            referencedRelation: "edities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "allotments_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "allotments_room_type_id_fkey"
+            columns: ["room_type_id"]
+            isOneToOne: false
+            referencedRelation: "partner_room_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "allotments_verzoek_id_fkey"
+            columns: ["verzoek_id"]
+            isOneToOne: false
+            referencedRelation: "allotmentverzoeken"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bestelregels: {
         Row: {
+          aankomst: string | null
           aantal: number
+          allotment_id: string | null
           bedrag: number
           bestelling_id: string
+          bezetting: string | null
           btw_tarief: number
           id: string
+          kamers: number
           nachten: number | null
           omschrijving: string
           optie_id: string | null
@@ -5888,13 +6077,18 @@ export type Database = {
           sort_order: number
           ticketsoort_id: string | null
           verkoper: string
+          vertrek: string | null
         }
         Insert: {
+          aankomst?: string | null
           aantal?: number
+          allotment_id?: string | null
           bedrag?: number
           bestelling_id: string
+          bezetting?: string | null
           btw_tarief?: number
           id?: string
+          kamers?: number
           nachten?: number | null
           omschrijving: string
           optie_id?: string | null
@@ -5904,13 +6098,18 @@ export type Database = {
           sort_order?: number
           ticketsoort_id?: string | null
           verkoper?: string
+          vertrek?: string | null
         }
         Update: {
+          aankomst?: string | null
           aantal?: number
+          allotment_id?: string | null
           bedrag?: number
           bestelling_id?: string
+          bezetting?: string | null
           btw_tarief?: number
           id?: string
+          kamers?: number
           nachten?: number | null
           omschrijving?: string
           optie_id?: string | null
@@ -5920,6 +6119,7 @@ export type Database = {
           sort_order?: number
           ticketsoort_id?: string | null
           verkoper?: string
+          vertrek?: string | null
         }
         Relationships: [
           {
@@ -6360,6 +6560,33 @@ export type Database = {
         }
         Relationships: []
       }
+      allotments_publiek: {
+        Row: {
+          aankomst: string
+          aantal: number
+          bijdrage_pp: number
+          btw_tarief: number
+          editie_id: string
+          id: string
+          kamertype: string
+          kamertype_afbeeldingen: Json | null
+          kamertype_faciliteiten: string[] | null
+          kamertype_omschrijving: string | null
+          max_bezetting: number
+          max_extra_nachten: number
+          partner_afbeelding_url: string | null
+          partner_id: string
+          partner_ligging: string | null
+          partner_naam: string
+          partner_plaats: string | null
+          releasedatum: string | null
+          toeslag_eenpersoons: number
+          verlenging_prijs_per_nacht: number | null
+          vertrek: string
+          verzorging: string
+        }
+        Relationships: []
+      }
       capaciteitspools_publiek: {
         Row: {
           buffer: number
@@ -6388,6 +6615,14 @@ export type Database = {
       }
     }
     Functions: {
+      allotment_kamerlijst: {
+        Args: { p_allotment_id: string }
+        Returns: {
+          bestelling_id: string; nummer: string; status: string; koper_naam: string; koper_email: string; koper_telefoon: string | null
+          personen: number; bezetting: string | null; kamers: number; aankomst: string | null; vertrek: string | null; nachten: number | null
+          omschrijving: string; dieet: string | null; opmerkingen: string | null; namen: string | null
+        }[]
+      }
       editie_verkoopstand: {
         Args: { p_editie_id: string }
         Returns: { soort: string; ref_id: string; verkocht: number; gereserveerd: number }[]

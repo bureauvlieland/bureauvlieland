@@ -1,6 +1,13 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  annuleringskosten,
   berekenBestelling,
+  berekenVerblijf,
+  prijsPerPersoon,
+  STANDAARD_STAFFEL,
+  type Allotment,
+  verblijfVerkoopbaar,
+  verdeelBezetting,
   controleerCode,
   kiesDoeksenCode,
   kortingscodeUitRij,
@@ -79,4 +86,37 @@ Deno.test("standenUitRijen: pools apart, soorten en opties als totaal bezet", ()
   ]);
   assertEquals(s.pools.get("p1"), { poolId: "p1", verkocht: 10, gereserveerd: 2 });
   assertEquals(s.soorten.get("t1"), 5);
+});
+
+const hotel: Allotment = {
+  id: "a1", partnerId: "p1", partnerNaam: "Hotel Zeezicht", kamertype: "Comfort", maxBezetting: 2, aantal: 10,
+  bijdragePp: 60, toeslagEenpersoons: 30, verlengingPrijsPerNacht: 55, maxExtraNachten: 2, btwTarief: 9,
+  verzorging: "logies_ontbijt", aankomst: "2027-10-01", vertrek: "2027-10-03", releasedatum: "2027-08-20",
+};
+
+Deno.test("verblijf: bezetting, prijs per persoon en kamerregels in naam van de partner", () => {
+  assertEquals(verdeelBezetting(3, 0, 0), { ok: false, reden: "oneven" });
+  assertEquals(prijsPerPersoon(hotel, "een", 1), 265);
+  const regels = berekenVerblijf({ allotmentId: "a1", een: 1, delen: 0, extraNachtenVoor: 0, extraNachtenNa: 0 }, hotel, 3);
+  assertEquals(regels.map((r) => [r.bezetting, r.aantal, r.kamers, r.bedrag, r.verkoper]), [["twee", 2, 1, 240, "partner"], ["een", 1, 1, 180, "partner"]]);
+  const b = berekenBestelling({ tickets: [{ ticketsoortId: "t1", aantal: 3 }], opties: [], verblijf: { allotmentId: "a1", een: 1, delen: 0, extraNachtenVoor: 0, extraNachtenNa: 0 } }, { ticketsoorten: [soort], opties: [], allotments: [hotel] }, null);
+  assertEquals(b.totaal, 762 + 420);
+});
+
+Deno.test("verblijf: vrije kamers en releasedatum", () => {
+  const stand = { allotmentId: "a1", verkocht: 9, gereserveerd: 0 };
+  assertEquals(verblijfVerkoopbaar(hotel, { extraNachtenVoor: 0, extraNachtenNa: 0 }, 1, { vandaag: "2027-05-01", stand }), { ok: true, vrij: 1 });
+  assertEquals(verblijfVerkoopbaar(hotel, { extraNachtenVoor: 0, extraNachtenNa: 0 }, 2, { vandaag: "2027-05-01", stand }), { ok: false, reden: "te_veel" });
+  assertEquals(verblijfVerkoopbaar(hotel, { extraNachtenVoor: 0, extraNachtenNa: 0 }, 1, { vandaag: "2027-08-21", stand }), { ok: false, reden: "release_voorbij" });
+});
+
+Deno.test("annuleringskosten: tickets volledig, verblijf naar de staffel", () => {
+  const k = annuleringskosten(
+    [{ soort: "ticket", omschrijving: "Weekend", bedrag: 254 }, { soort: "kamer", omschrijving: "Hotel", bedrag: 240, aankomst: "2027-10-01" }],
+    new Date("2027-09-01T12:00:00Z"),
+    STANDAARD_STAFFEL,
+  );
+  assertEquals(k.perRegel[1].percentage, 60);
+  assertEquals(k.kosten, 254 + 144);
+  assertEquals(k.terug, 96);
 });

@@ -30,6 +30,13 @@ export interface BestelregelRij {
   bedrag: number | string;
   verkoper: Verkoper;
   sort_order: number;
+  // Fase 2, alleen bij soort 'kamer'.
+  allotment_id?: string | null;
+  bezetting?: string | null;
+  kamers?: number | null;
+  nachten?: number | null;
+  aankomst?: string | null;
+  vertrek?: string | null;
 }
 
 export interface TicketRij {
@@ -99,7 +106,7 @@ export async function laadBestelling(db: Db, waar: { id?: string; token?: string
   if (error) throw error;
   if (!data) return null;
   const [{ data: regels, error: e1 }, { data: tickets, error: e2 }] = await Promise.all([
-    db.from("bestelregels").select("id, soort, ticketsoort_id, optie_id, pool_id, omschrijving, aantal, prijs_per_stuk, btw_tarief, bedrag, verkoper, sort_order").eq("bestelling_id", data.id).order("sort_order"),
+    db.from("bestelregels").select("id, soort, ticketsoort_id, optie_id, pool_id, omschrijving, aantal, prijs_per_stuk, btw_tarief, bedrag, verkoper, sort_order, allotment_id, bezetting, kamers, nachten, aankomst, vertrek").eq("bestelling_id", data.id).order("sort_order"),
     db.from("tickets").select("id, bestelregel_id, ticketsoort_id, naam, code, status").eq("bestelling_id", data.id).order("created_at"),
   ]);
   if (e1) throw e1;
@@ -193,11 +200,12 @@ export async function verwerkBetaald(
   if (!gezet?.length) return { alBetaald: true, ticketsAangemaakt: 0, factuurnummer: null };
 
   // 3. Tickets: één per persoon per ticketregel; bestaande tickets blijven.
+  //    Kamerregels krijgen geen ticket: de kamer hangt aan de bestelling.
   let ticketsAangemaakt = 0;
   if (b.tickets.length === 0) {
     const nieuw: Array<{ bestelling_id: string; bestelregel_id: string; ticketsoort_id: string | null }> = [];
     for (const r of b.regels) {
-      if (r.soort !== "ticket" && r.soort !== "kamer") continue;
+      if (r.soort !== "ticket") continue;
       for (let i = 0; i < r.aantal; i++) nieuw.push({ bestelling_id: b.id, bestelregel_id: r.id, ticketsoort_id: r.ticketsoort_id });
     }
     if (nieuw.length) {
@@ -293,6 +301,18 @@ function ticketsBlok(b: Bestelling): string {
   return `<h3>Uw tickets</h3><ul style="list-style:none;padding:0">${items}</ul><p>De tickets met QR-code staan ook op uw bestelpagina. Daar kunt u de namen van de deelnemers invullen.</p>`;
 }
 
+const datumLang = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+/** De kamerbevestiging (fase 2): per kamerregel het hotel, de datums en wie er slaapt. */
+export function verblijfBlok(b: Bestelling): string {
+  const kamers = b.regels.filter((r) => r.soort === "kamer");
+  if (!kamers.length) return "";
+  const items = kamers
+    .map((r) => `<li style="margin:4px 0"><strong>${sanitizeHtml(r.omschrijving)}</strong> voor ${r.aantal} ${r.aantal === 1 ? "persoon" : "personen"}${r.aankomst && r.vertrek ? `<br>Aankomst ${sanitizeHtml(datumLang(r.aankomst))}, vertrek ${sanitizeHtml(datumLang(r.vertrek))}` : ""}</li>`)
+    .join("");
+  return `<h3>Uw verblijf</h3><ul style="list-style:none;padding:0">${items}</ul><p>Het hotel krijgt uw naam en uw dieetwensen van ons; u hoeft zelf niets te boeken. Deze bevestiging is uw boekingsbewijs voor het verblijf. Het verblijf koopt u van het hotel; Bureau Vlieland bemiddelt. Voor het verblijf geldt de annuleringsstaffel van de organisator.</p>`;
+}
+
 function bootBlok(b: Bestelling): string {
   if (!b.edities) return "";
   const boot = bootTekst({ doeksenCode: b.edities.doeksen_code, doeksenTekst: b.edities.doeksen_tekst }, b.doeksen_code);
@@ -332,7 +352,7 @@ export function bouwBestelmail(
     case "bevestiging":
       return {
         subject: `Uw tickets voor ${titel} (${b.nummer})`,
-        html: `${aanhef}<p>Uw betaling is ontvangen. Hieronder staan uw tickets; neem ze mee op uw telefoon of print ze.</p>${kop}${ticketsBlok(b)}${regelsTabel(b)}${extra.factuurnummer ? `<p>Factuurnummer: ${sanitizeHtml(extra.factuurnummer)}. De factuur staat op uw bestelpagina.</p>` : ""}${bootBlok(b)}${slot}`,
+        html: `${aanhef}<p>Uw betaling is ontvangen. Hieronder staan uw tickets; neem ze mee op uw telefoon of print ze.</p>${kop}${ticketsBlok(b)}${verblijfBlok(b)}${regelsTabel(b)}${extra.factuurnummer ? `<p>Factuurnummer: ${sanitizeHtml(extra.factuurnummer)}. De factuur staat op uw bestelpagina.</p>` : ""}${bootBlok(b)}${slot}`,
       };
     case "herinnering": {
       const o = extra.bank ? overschrijving(b, extra.bank) : null;

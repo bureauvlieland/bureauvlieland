@@ -65,3 +65,36 @@ Deno.test("controleerBestelling: onbekende code stopt de bestelling", () => {
   const c = controleerBestelling(v.invoer, catalogus, standenUitRijen([]), nu);
   assertEquals(c, { ok: false, fout: "Deze code kennen wij niet." });
 });
+
+const a1 = "33333333-3333-4333-8333-333333333333";
+const hotel = {
+  id: a1, partnerId: "p1", partnerNaam: "Hotel Zeezicht", kamertype: "Comfort", maxBezetting: 2, aantal: 3,
+  bijdragePp: 60, toeslagEenpersoons: 30, verlengingPrijsPerNacht: null, maxExtraNachten: 1, btwTarief: 9,
+  verzorging: "logies_ontbijt" as const, aankomst: "2027-10-01", vertrek: "2027-10-03", releasedatum: "2027-08-20",
+};
+const arrangement = { ...catalogus, ticketsoorten: [{ ...catalogus.ticketsoorten[0], bevatLogies: true, nachten: 2 }], allotments: [hotel] };
+
+Deno.test("verblijf: een arrangement zonder kamer stopt, met kamer rekent het verblijf mee", () => {
+  const zonder = valideerInvoer(geldig);
+  if (!zonder.ok) throw new Error(zonder.fout);
+  assertEquals(controleerBestelling(zonder.invoer, arrangement, standenUitRijen([]), nu), { ok: false, fout: "Kies een hotel voor uw verblijf." });
+
+  const met = valideerInvoer({ ...geldig, verblijf: { allotmentId: a1, een: 0, delen: 0, extraNachtenVoor: 0, extraNachtenNa: 0 } });
+  if (!met.ok) throw new Error(met.fout);
+  const c = controleerBestelling(met.invoer, arrangement, standenUitRijen([]), nu);
+  if (!c.ok) throw new Error(c.fout);
+  assertEquals(c.berekening.totaal, 508 + 240);
+  assertEquals(c.berekening.regels[1].kamers, 1);
+});
+
+Deno.test("verblijf: kamerkeuze moet kloppen en het hotel moet plek hebben", () => {
+  const oneven = valideerInvoer({ ...geldig, tickets: [{ ticketsoortId: t1, aantal: 3 }], verblijf: { allotmentId: a1, een: 0, delen: 0 } });
+  if (!oneven.ok) throw new Error(oneven.fout);
+  assertEquals(controleerBestelling(oneven.invoer, arrangement, standenUitRijen([]), nu).ok, false);
+
+  const vol = valideerInvoer({ ...geldig, verblijf: { allotmentId: a1, een: 0, delen: 0 } });
+  if (!vol.ok) throw new Error(vol.fout);
+  assertEquals(controleerBestelling(vol.invoer, arrangement, standenUitRijen([{ soort: "allotment", ref_id: a1, verkocht: 3, gereserveerd: 0 }]), nu), { ok: false, fout: "Hotel Zeezicht: Dit hotel is voor deze editie vol." });
+
+  assertEquals(valideerInvoer({ ...geldig, verblijf: { allotmentId: "x" } }), { ok: false, fout: "De kamerkeuze is niet volledig." });
+});

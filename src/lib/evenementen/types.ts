@@ -90,14 +90,61 @@ export interface GekozenOptie {
   aantal: number;
 }
 
+export type Verzorging = "logies" | "logies_ontbijt" | "halfpension";
+
+/** twee: twee personen op een tweepersoonskamer; een: alleen met toeslag; delen: alleen, kamer delen met een andere gast. */
+export type Bezetting = "twee" | "een" | "delen";
+
+/** Kamers van één kamertype van één hotel voor één editie (fase 2). Bedragen inclusief btw. */
+export interface Allotment {
+  id: string;
+  partnerId: string;
+  partnerNaam: string;
+  kamertype: string;
+  maxBezetting: number;
+  /** Toegezegde kamers. */
+  aantal: number;
+  /** Per persoon per nacht op een tweepersoonskamer. */
+  bijdragePp: number;
+  /** Per nacht, voor wie alleen op een kamer slaapt. */
+  toeslagEenpersoons: number;
+  /** Extra nacht per persoon per nacht; null betekent gelijk aan de bijdrage. */
+  verlengingPrijsPerNacht: number | null;
+  maxExtraNachten: number;
+  btwTarief: number;
+  verzorging: Verzorging;
+  aankomst: string;
+  vertrek: string;
+  releasedatum: string | null;
+}
+
+/** Stand van een allotment in kamers. */
+export interface AllotmentStand {
+  allotmentId: string;
+  verkocht: number;
+  gereserveerd: number;
+}
+
+/** Wat de gast kiest voor het verblijf; wie niet alleen of delend is, slaapt met z'n tweeën. */
+export interface Verblijfwens {
+  allotmentId: string;
+  /** Personen alleen op een kamer, met toeslag. */
+  een: number;
+  /** Personen die een kamer delen met een andere gast, zonder toeslag. */
+  delen: number;
+  extraNachtenVoor: number;
+  extraNachtenNa: number;
+}
+
 export interface Bestelwens {
   tickets: GekozenTicket[];
   opties: GekozenOptie[];
   code?: string | null;
+  verblijf?: Verblijfwens | null;
 }
 
 export interface Bestelregel {
-  soort: "ticket" | "optie" | "korting";
+  soort: "ticket" | "kamer" | "optie" | "korting";
   verwijzing: string;
   omschrijving: string;
   aantal: number;
@@ -105,6 +152,13 @@ export interface Bestelregel {
   btwTarief: number;
   bedrag: number;
   verkoper: Verkoper;
+  /** Alleen bij soort 'kamer'. */
+  allotmentId?: string;
+  bezetting?: Bezetting;
+  kamers?: number;
+  nachten?: number;
+  aankomst?: string;
+  vertrek?: string;
 }
 
 export interface Bestelberekening {

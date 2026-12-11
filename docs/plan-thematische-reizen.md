@@ -811,13 +811,74 @@ voorwaardentekst van Bureau Vlieland voor tickets, het eerste evenement met
 editie, pool en ticketsoorten in het beheer, en een proefbestelling met de
 testsleutel.
 
+### Fase 2: gebouwd (11 december 2026, "Begin maar met fase 2")
+
+Gebouwd vóór het gesprek met de jurist (besluit 11), op verzoek; de
+voorwaardentekst voor verblijf kan later aangepast worden zonder bouwwerk.
+
+- **Migratie** `20261217100000_evenementen-logies-fase2.sql`:
+  `allotmentverzoeken` (één verzoek per partner, voor één editie of een
+  reeks edities, met berichten heen en weer) en `allotments` (per editie en
+  kamertype: gevraagd, toegezegd, bijdrage per persoon per nacht, toeslag
+  eenpersoons, verlenging, maximaal extra nachten, verzorging, aankomst,
+  vertrek, releasedatum, status uitgevraagd → toegezegd/aangepast/geweigerd
+  → vrijgegeven/afgerekend). Kamerregels in `bestelregels` (allotment,
+  bezetting twee/een/delen, kamers, aankomst, vertrek). De
+  annuleringsstaffel per organisator (`annuleringsstaffel`, standaard
+  42 dagen 30 %, 14 dagen 60 %, daarna 100 %). `edities.besluit_gemeld_at`.
+  `editie_verkoopstand` telt ook kamers per allotment; de view
+  `allotments_publiek` voor de kassa; `allotment_kamerlijst` voor het hotel
+  (namen, bezetting, nachten, dieet).
+- **Logica** `src/lib/evenementen/logies.ts` en dezelfde functies in
+  `_shared/evenementen.ts`: bezetting verdelen (wie alleen slaapt of deelt
+  is gekozen, de rest per twee), kamers nodig, prijs per persoon per hotel
+  (besluit 6), beschikbaarheid uit het allotment zonder buffer, de
+  kamerregels in naam van de partner, vanaf-prijs, en de annuleringskosten
+  per staffel (besluit 10). Beide met tests.
+- **Edge functions**: `allotment-beheren` (bureau: uitvragen, herinneren,
+  vrijgeven, kamerlijst sturen, sluiten) en `partner-allotments` (portaal:
+  ophalen, toezeggen, aanpassen, weigeren). `bestelling-plaatsen` neemt een
+  verblijf aan, controleert verdeling, release en vrije kamers, en schrijft
+  kamerregels; een arrangementsticket zonder hotel wordt geweigerd. De
+  bevestigingsmail krijgt een blok "Uw verblijf"; voor kamerregels komen
+  geen tickets. `bestellingen-controle` doet de automatische stappen:
+  herinnering aan het hotel na 7 dagen, op de releasedatum vrijgeven plus
+  kamerlijst naar het hotel en een samenvatting naar het bureau, en op de
+  besluitdatum een mail aan het bureau als het minimum niet is gehaald.
+- **Beheer**: tab Logies per evenement: uitvraag (partner, edities,
+  kamertypes uit het partnerprofiel of vrij, prijzen, releasedatum, bericht),
+  status per allotment met verkoopstand, herinneren, sluiten, vrijgeven,
+  kamerlijst per hotel (inline, csv, "Mail aan het hotel").
+- **Partnerportaal** `/partner/allotments` (menu Allotments voor
+  logiespartners): te beantwoorden, in de verkoop, afgerond; toezeggen,
+  aanpassen (aantal, prijs) of weigeren met bericht; verkoopstand en, na de
+  releasedatum of als het bureau de lijst stuurde, de kamerlijst.
+- **Site**: de kassa krijgt een stap Verblijf zodra er kamers zijn of een
+  gekozen ticket logies bevat: hotel en kamertype als kaart met prijs per
+  persoon, dan tellers voor "alleen op een kamer" (toeslag), "kamer delen"
+  (geen toeslag) en extra nachten ervoor en erna. De bestelpagina toont het
+  verblijf; de evenementpagina een blok "Overnachten" met vanaf-prijs per
+  hotel.
+
+Afwijkingen van het plan, bewust:
+
+- **Geen Werkbank-taken** voor herinnering, release en besluit; het zijn
+  mails aan het bureau en het hotel vanuit de uurlijkse controle.
+- **Verkocht per allotment wordt niet opgeslagen** maar geteld uit de
+  kamerregels van lopende bestellingen, net als bij pools.
+- **Kamer delen** rekent een halve kamer per persoon, naar boven afgerond;
+  het bureau koppelt kamergenoten met de kamerlijst.
+- **Annuleringsstaffel** zit in de logica en de staffel staat per
+  organisator; het terugbetaalscherm vult er nog niet automatisch mee (fase 4,
+  met wijzigen en annuleren).
+
 ## Planning tegen de kalender
 
 | Wanneer | Wat | Waarom dan |
 |---|---|---|
 | december 2026, januari 2027 | Fase 0: jurist, boekhouder, voorwaarden, Mollie-account aanvragen, allotmentafspraak, Doeksen | Besluiten zijn genomen; dit zijn de afspraken buiten de software |
 | gebouwd 10 december 2026 | Fase 1: de kassa met Mollie | Eerste eigen evenement verkopen; inrichting en proefbestelling in januari |
-| februari, maart 2027 | Fase 2: logies en allotments | Ticket met verblijf voor de Amusetour-opvolger en het fotografieweekend |
+| gebouwd 11 december 2026 | Fase 2: logies en allotments | Ticket met verblijf voor de Amusetour-opvolger en het fotografieweekend; eerste allotmentuitvraag na het gesprek met de jurist |
 | voorjaar 2027 | Eerste verkoop: Amusetour-opvolger (25 september 2027), fotografieweekend najaar 2027 | Model A, eigen evenementen |
 | na oplevering | Gesprek met Podium Vlieland, dan fase 3 | Besluit 14; hun verkoopstart voor het seizoen ligt in de zomer |
 | rond de eerste eigen editie | Fase 4: scannen, wachtlijst, wijzigen en annuleren | Nodig bij de deur en bij uitverkoop |

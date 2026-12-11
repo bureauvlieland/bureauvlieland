@@ -1,7 +1,7 @@
 /**
  * Detailscherm van een evenement: inhoud van de pagina, edities met tickets
- * en capaciteit, kortingscodes en bestellingen
- * (docs/plan-thematische-reizen.md, fase 1).
+ * en capaciteit, logies en allotments (fase 2), kortingscodes en bestellingen
+ * (docs/plan-thematische-reizen.md).
  */
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -25,6 +25,7 @@ import {
 import { useEdities, useEvenement, useEvenementMutatie, useKortingscodes, useOrganisatoren, type EvenementRow, type KortingscodeRow } from "@/hooks/useEvenementen";
 import { EditieKaart } from "@/components/admin/evenementen/EditieKaart";
 import { BestellingenTab } from "@/components/admin/evenementen/BestellingenTab";
+import { LogiesTab } from "@/components/admin/evenementen/LogiesTab";
 import { FormulierSheet, naarLokaal, uitLokaal, type Waarden } from "@/components/admin/evenementen/FormulierSheet";
 import { EVENEMENT_SOORTEN, EVENEMENT_STATUS_LABEL } from "./AdminEvenementen";
 import { MediaPickerDialog } from "@/components/admin/MediaPickerDialog";
@@ -85,6 +86,7 @@ export default function AdminEvenementDetail() {
           <TabsList>
             <TabsTrigger value="edities">Edities en tickets</TabsTrigger>
             <TabsTrigger value="inhoud">Pagina</TabsTrigger>
+            <TabsTrigger value="logies">Logies</TabsTrigger>
             <TabsTrigger value="codes">Codes ({codes?.length ?? 0})</TabsTrigger>
             <TabsTrigger value="bestellingen">Bestellingen</TabsTrigger>
           </TabsList>
@@ -99,6 +101,10 @@ export default function AdminEvenementDetail() {
 
           <TabsContent value="inhoud" className="mt-4">
             <InhoudFormulier evenement={evenement} organisatoren={(organisatoren ?? []).map((o) => ({ value: o.id, label: o.naam }))} onOpslaan={(data) => mutatie.mutateAsync(() => supabase.from("evenementen").update(data).eq("id", evenement.id)).then(() => toast.success("Pagina opgeslagen"))} />
+          </TabsContent>
+
+          <TabsContent value="logies" className="mt-4">
+            <LogiesTab evenementId={evenement.id} slug={evenement.slug} />
           </TabsContent>
 
           <TabsContent value="codes" className="mt-4 space-y-4">
