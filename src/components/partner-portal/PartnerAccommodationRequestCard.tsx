@@ -29,7 +29,7 @@ interface AccommodationRequest {
   id: string;
   customer_name: string;
   customer_email: string;
-  customer_phone: string;
+  customer_phone: string | null;
   customer_company: string | null;
   arrival_date: string | null;
   departure_date: string | null;

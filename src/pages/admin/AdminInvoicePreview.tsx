@@ -369,7 +369,7 @@ const AdminInvoicePreview = () => {
           .eq("id", linkedAccId)
           .maybeSingle();
 
-        if (accRequest) {
+        if (accRequest && accRequest.arrival_date && accRequest.departure_date) {
           const nights = differenceInCalendarDays(
             new Date(accRequest.departure_date),
             new Date(accRequest.arrival_date)

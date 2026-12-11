@@ -1481,7 +1481,7 @@ export default function AdminAccommodationDetail() {
         onOpenChange={(open) => { if (!open) setSelectedQuoteForView(null); }}
         quote={selectedQuoteForView}
         numberOfGuests={request?.number_of_guests || 0}
-        numberOfNights={nights}
+        numberOfNights={nights ?? 1}
       />
 
       {/* Edit Guests Dialog */}
