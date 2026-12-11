@@ -7,6 +7,8 @@
  *  2. catalogus en verkoopstand laden, kortingscode controleren;
  *  3. per ticketsoort kijken of het aantal nu nog verkoopbaar is (pool met
  *     buffer, eigen maximum, venster, minimum en maximum per bestelling);
+ *     bij een arrangement (ticket met logies) moet er een kamer bij, en
+ *     die moet nog vrij zijn in het allotment van het hotel (fase 2);
  *  4. prijs berekenen met dezelfde logica als de kassa (`_shared/evenementen`);
  *  5. bestelling en regels opslaan: bij Mollie als reservering van vijftien
  *     minuten, bij overschrijving als 'wacht op betaling' met twee dagen;
@@ -17,8 +19,17 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
+  type Allotment,
+  allotmentUitRij,
+  type AllotmentRij,
   berekenBestelling,
   beschikbaar,
+  kamersNodig,
+  VERBLIJF_TEKST,
+  verblijfVerkoopbaar,
+  type Verblijfwens,
+  VERDELING_TEKST,
+  verdeelBezetting,
   betaaltermijnTot,
   CODE_TEKST,
   codeOntgrendelt,
@@ -59,6 +70,7 @@ export interface Invoer {
   tickets: Array<{ ticketsoortId: string; aantal: number }>;
   opties: Array<{ optieId: string; aantal: number }>;
   code: string | null;
+  verblijf: Verblijfwens | null;
   koper: { naam: string; email: string; telefoon: string | null };
   dieet: string | null;
   opmerkingen: string | null;
@@ -89,6 +101,17 @@ export function valideerInvoer(body: unknown): { ok: true; invoer: Invoer } | { 
   const opties = lees(b.opties, "optieId").map((o) => ({ optieId: o.id, aantal: o.aantal }));
   if (tickets.length === 0) return { ok: false, fout: "Kies minimaal één ticket." };
 
+  let verblijf: Verblijfwens | null = null;
+  if (b.verblijf && typeof b.verblijf === "object") {
+    const v = b.verblijf as Record<string, unknown>;
+    const klein = (x: unknown) => (Number.isInteger(Number(x)) && Number(x) >= 0 && Number(x) <= 50 ? Number(x) : null);
+    const een = klein(v.een ?? 0), delen = klein(v.delen ?? 0), voor = klein(v.extraNachtenVoor ?? 0), na = klein(v.extraNachtenNa ?? 0);
+    if (typeof v.allotmentId !== "string" || !UUID_RE.test(v.allotmentId) || een === null || delen === null || voor === null || na === null) {
+      return { ok: false, fout: "De kamerkeuze is niet volledig." };
+    }
+    verblijf = { allotmentId: v.allotmentId, een, delen, extraNachtenVoor: voor, extraNachtenNa: na };
+  }
+
   const koper = (b.koper ?? {}) as Record<string, unknown>;
   const naam = tekst(koper.naam, 120);
   const email = tekst(koper.email, 200)?.toLowerCase() ?? null;
@@ -105,6 +128,7 @@ export function valideerInvoer(body: unknown): { ok: true; invoer: Invoer } | { 
       tickets,
       opties,
       code: tekst(b.code, 40),
+      verblijf,
       koper: { naam, email, telefoon: tekst(koper.telefoon, 40) },
       dieet: tekst(b.dieet, 1000),
       opmerkingen: tekst(b.opmerkingen, 2000),
@@ -119,6 +143,7 @@ interface Catalogus {
   opties: Optie[];
   pools: Pool[];
   codes: Kortingscode[];
+  allotments?: Allotment[];
 }
 
 /**
@@ -173,7 +198,21 @@ export function controleerBestelling(
     }
   }
 
-  const berekening = berekenBestelling({ tickets: invoer.tickets, opties: invoer.opties }, catalogus, code);
+  // Verblijf: een arrangement heeft een kamer nodig; een los ticket mag er een bij hebben.
+  const personen = invoer.tickets.reduce((s, t) => s + t.aantal, 0);
+  const arrangement = invoer.tickets.some((t) => catalogus.ticketsoorten.find((s) => s.id === t.ticketsoortId)?.bevatLogies);
+  if (arrangement && !invoer.verblijf) return { ok: false, fout: "Kies een hotel voor uw verblijf." };
+  if (invoer.verblijf) {
+    const allotment = (catalogus.allotments ?? []).find((a) => a.id === invoer.verblijf!.allotmentId);
+    if (!allotment) return { ok: false, fout: "Dit hotel is niet meer beschikbaar voor deze editie. Kies een ander hotel." };
+    const verdeling = verdeelBezetting(personen, invoer.verblijf.een, invoer.verblijf.delen);
+    if (!verdeling.ok) return { ok: false, fout: VERDELING_TEKST[verdeling.reden] };
+    const kamers = kamersNodig(verdeling);
+    const v = verblijfVerkoopbaar(allotment, invoer.verblijf, kamers, { vandaag: nu.toISOString().slice(0, 10), stand: standen.allotments?.get(allotment.id) });
+    if (!v.ok) return { ok: false, fout: `${allotment.partnerNaam}: ${VERBLIJF_TEKST[v.reden]}` };
+  }
+
+  const berekening = berekenBestelling({ tickets: invoer.tickets, opties: invoer.opties, verblijf: invoer.verblijf }, catalogus, code);
   if (berekening.aantalPersonen <= 0) return { ok: false, fout: "Kies minimaal één ticket." };
   return { ok: true, berekening, code };
 }
@@ -209,14 +248,15 @@ export async function handler(req: Request): Promise<Response> {
     if (editie.verkoop_open && new Date(editie.verkoop_open) > nu) return json(409, { error: VERKOOPBAAR_TEKST.nog_niet_open });
     if (editie.verkoop_sluit && new Date(editie.verkoop_sluit) <= nu) return json(409, { error: VERKOOPBAAR_TEKST.gesloten });
 
-    const [soorten, opties, pools, codes, standen] = await Promise.all([
+    const [soorten, opties, pools, codes, standen, allotments] = await Promise.all([
       db.from("ticketsoorten").select("id, naam, prijs, btw_tarief, pool_id, maximum, verkoop_open, verkoop_sluit, min_per_bestelling, max_per_bestelling, zichtbaarheid, bevat_logies, nachten").eq("editie_id", editie.id).eq("actief", true),
       db.from("opties").select("id, naam, prijs, btw_tarief, per, pool_id, alleen_met_code").eq("editie_id", editie.id).eq("actief", true),
       db.from("capaciteitspools").select("id, naam, maximum, buffer").eq("editie_id", editie.id),
       db.from("kortingscodes").select("id, code, soort, waarde, geldig_voor, max_gebruik, gebruikt, geldig_van, geldig_tot, editie_id").eq("evenement_id", editie.evenement_id).eq("actief", true),
       db.rpc("editie_verkoopstand", { p_editie_id: editie.id }),
+      db.from("allotments_publiek").select("id, partner_id, partner_naam, kamertype, max_bezetting, aantal, bijdrage_pp, toeslag_eenpersoons, verlenging_prijs_per_nacht, max_extra_nachten, btw_tarief, verzorging, aankomst, vertrek, releasedatum").eq("editie_id", editie.id),
     ]);
-    for (const r of [soorten, opties, pools, codes, standen]) if (r.error) throw r.error;
+    for (const r of [soorten, opties, pools, codes, standen, allotments]) if (r.error) throw r.error;
 
     const catalogus: Catalogus = {
       ticketsoorten: ((soorten.data ?? []) as TicketsoortRij[]).map(ticketsoortUitRij),
@@ -225,6 +265,7 @@ export async function handler(req: Request): Promise<Response> {
       codes: ((codes.data ?? []) as Array<KortingscodeRij & { editie_id: string | null }>)
         .filter((c) => !c.editie_id || c.editie_id === editie.id)
         .map(kortingscodeUitRij),
+      allotments: ((allotments.data ?? []) as AllotmentRij[]).map(allotmentUitRij),
     };
     const controle = controleerBestelling(invoer, catalogus, standenUitRijen(standen.data ?? []), nu);
     if (!controle.ok) return json(409, { error: controle.fout });
@@ -273,9 +314,14 @@ export async function handler(req: Request): Promise<Response> {
         prijs_per_stuk: r.prijsPerStuk,
         btw_tarief: r.btwTarief,
         bedrag: r.bedrag,
-        nachten: soort?.nachten ?? null,
+        nachten: r.soort === "kamer" ? r.nachten ?? null : soort?.nachten ?? null,
         verkoper: r.verkoper,
         sort_order: i,
+        allotment_id: r.allotmentId ?? null,
+        bezetting: r.bezetting ?? null,
+        kamers: r.kamers ?? 0,
+        aankomst: r.aankomst ?? null,
+        vertrek: r.vertrek ?? null,
       };
     });
     const { error: eRegels } = await db.from("bestelregels").insert(regels);

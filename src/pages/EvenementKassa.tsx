@@ -1,13 +1,14 @@
 /**
- * De kassa van een evenement in drie stappen (docs/plan-thematische-reizen.md,
- * "Kassa"): tickets en aantallen, extra's en code, gegevens en betalen.
+ * De kassa van een evenement in drie of vier stappen (docs/plan-thematische-reizen.md,
+ * "Kassa"): tickets en aantallen, verblijf (alleen als er hotelkamers zijn of
+ * het ticket logies bevat), extra's en code, gegevens en betalen.
  * Rechts (of onder) loopt het bedrag mee; dezelfde berekening als de server
  * (`src/lib/evenementen`). Mollie is de eerste knop, overschrijven de tweede.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Minus, Plus, Tag } from "lucide-react";
+import { BedDouble, Minus, Plus, Tag } from "lucide-react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -20,17 +21,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatEuro } from "@/lib/formatEuro";
 import { berekenBestelling } from "@/lib/evenementen/prijs";
 import { verkoopbaar } from "@/lib/evenementen/capaciteit";
-import type { Kortingscode, Optie, Ticketsoort } from "@/lib/evenementen/types";
+import { allotmentVrij, kamersNodig, nachtenTussen, prijsPerPersoon, VERBLIJF_TEKST, verblijfVerkoopbaar, VERDELING_TEKST, verdeelBezetting, VERZORGING_LABEL } from "@/lib/evenementen/logies";
+import type { Allotment, Kortingscode, Optie, Ticketsoort, Verblijfwens } from "@/lib/evenementen/types";
 import { useEditieCatalogus, useEvenementPubliek, optieUitView, ticketsoortUitView, type OptiePubliek, type TicketsoortPubliek } from "@/hooks/useEvenementenPubliek";
 import { periodeTekst } from "@/components/evenementen/EvenementenUitDatabase";
 
 const STAPPEN = [
   { key: "tickets", label: "Tickets" },
+  { key: "verblijf", label: "Verblijf" },
   { key: "extras", label: "Extra's" },
   { key: "gegevens", label: "Gegevens en betalen" },
 ];
 
-type Stap = "tickets" | "extras" | "gegevens";
+type Stap = "tickets" | "verblijf" | "extras" | "gegevens";
+
+const LEEG_VERBLIJF = (allotmentId: string): Verblijfwens => ({ allotmentId, een: 0, delen: 0, extraNachtenVoor: 0, extraNachtenNa: 0 });
 
 interface CodeAntwoord {
   ok: boolean;
@@ -57,6 +62,7 @@ const EvenementKassa = () => {
   const [stap, setStap] = useState<Stap>("tickets");
   const [aantallen, setAantallen] = useState<Record<string, number>>({});
   const [optieAantallen, setOptieAantallen] = useState<Record<string, number>>({});
+  const [verblijf, setVerblijf] = useState<Verblijfwens | null>(null);
   const [codeInvoer, setCodeInvoer] = useState("");
   const [code, setCode] = useState<CodeAntwoord | null>(null);
   const [codeBezig, setCodeBezig] = useState(false);
@@ -82,17 +88,36 @@ const EvenementKassa = () => {
     ? { ...code.code, maxGebruik: null, gebruikt: 0, geldigVan: null, geldigTot: null }
     : null;
 
+  const allotments: Allotment[] = catalogus?.allotments ?? [];
+  const vandaag = new Date().toISOString().slice(0, 10);
+  // Logies hoort erbij als een gekozen ticket een arrangement is; de stap verschijnt zodra er hotelkamers zijn.
+  const arrangement = ticketsoorten.some((t) => t.bevatLogies && (aantallen[t.id] ?? 0) > 0);
+  const toontVerblijf = allotments.length > 0 || arrangement;
+  const stappen = useMemo(() => STAPPEN.filter((s) => s.key !== "verblijf" || toontVerblijf), [toontVerblijf]);
+
+  const personen = Object.values(aantallen).reduce((a, b) => a + b, 0);
+  const gekozenAllotment = verblijf ? allotments.find((a) => a.id === verblijf.allotmentId) ?? null : null;
+  const verdeling = verblijf ? verdeelBezetting(personen, verblijf.een, verblijf.delen) : null;
+  const verblijfCheck = verblijf && gekozenAllotment && verdeling?.ok
+    ? verblijfVerkoopbaar(gekozenAllotment, verblijf, kamersNodig(verdeling), { vandaag, stand: catalogus?.standen.allotments.get(gekozenAllotment.id) })
+    : null;
+  const verblijfFout = !verblijf ? null : !gekozenAllotment ? "Kies een hotel." : verdeling && verdeling.ok === false ? VERDELING_TEKST[verdeling.reden] : verblijfCheck && verblijfCheck.ok === false ? VERBLIJF_TEKST[verblijfCheck.reden] : null;
+
   const berekening = useMemo(() => {
     try {
       return berekenBestelling(
-        { tickets: Object.entries(aantallen).map(([ticketsoortId, aantal]) => ({ ticketsoortId, aantal })), opties: Object.entries(optieAantallen).map(([optieId, aantal]) => ({ optieId, aantal })) },
-        { ticketsoorten, opties },
+        {
+          tickets: Object.entries(aantallen).map(([ticketsoortId, aantal]) => ({ ticketsoortId, aantal })),
+          opties: Object.entries(optieAantallen).map(([optieId, aantal]) => ({ optieId, aantal })),
+          verblijf: verblijf && !verblijfFout ? verblijf : undefined,
+        },
+        { ticketsoorten, opties, allotments },
         kortingscode,
       );
     } catch {
       return null;
     }
-  }, [aantallen, optieAantallen, ticketsoorten, opties, kortingscode]);
+  }, [aantallen, optieAantallen, verblijf, verblijfFout, ticketsoorten, opties, allotments, kortingscode]);
 
   useEffect(() => {
     document.title = ev ? `Tickets bestellen: ${ev.titel} | Bureau Vlieland` : "Tickets bestellen | Bureau Vlieland";
@@ -133,10 +158,20 @@ const EvenementKassa = () => {
     }
   };
 
+  const kiesHotel = (a: Allotment) => {
+    setFout(null);
+    setVerblijf((v) => (v?.allotmentId === a.id ? null : LEEG_VERBLIJF(a.id)));
+  };
+  const zetVerblijf = (patch: Partial<Verblijfwens>) => setVerblijf((v) => (v ? { ...v, ...patch } : v));
+
   const verder = () => {
     setFout(null);
     if (stap === "tickets") {
       if (!berekening || berekening.aantalPersonen === 0) return setFout("Kies minimaal één ticket.");
+      setStap(toontVerblijf ? "verblijf" : "extras");
+    } else if (stap === "verblijf") {
+      if (arrangement && !verblijf) return setFout("Bij dit ticket hoort een overnachting. Kies een hotel.");
+      if (verblijfFout) return setFout(verblijfFout);
       setStap("extras");
     } else if (stap === "extras") {
       setStap("gegevens");
@@ -149,6 +184,7 @@ const EvenementKassa = () => {
     if (!EMAIL_RE.test(gegevens.email.trim())) return setFout("Vul een geldig e-mailadres in.");
     if (!gegevens.akkoord) return setFout("Ga akkoord met de voorwaarden om te bestellen.");
     if (!editie) return;
+    if (verblijf && verblijfFout) return setFout(verblijfFout);
     setBezig(true);
     try {
       const { data, error } = await supabase.functions.invoke<{ error?: string; status?: string; checkoutUrl?: string | null; token?: string; mollieMislukt?: boolean }>("bestelling-plaatsen", {
@@ -156,6 +192,7 @@ const EvenementKassa = () => {
           editieId: editie.id,
           tickets: Object.entries(aantallen).map(([ticketsoortId, aantal]) => ({ ticketsoortId, aantal })),
           opties: Object.entries(optieAantallen).map(([optieId, aantal]) => ({ optieId, aantal })),
+          verblijf: verblijf && !verblijfFout ? verblijf : null,
           code: kortingscode ? codeInvoer : null,
           koper: { naam: gegevens.naam.trim(), email: gegevens.email.trim(), telefoon: gegevens.telefoon.trim() || null },
           dieet: gegevens.dieet.trim() || null,
@@ -215,7 +252,7 @@ const EvenementKassa = () => {
     <Schil>
       <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
       <FunnelHead eyebrow={ev.titel} title="Tickets bestellen" intro={`${editie.naam ? `${editie.naam}, ` : ""}${periodeTekst(editie.begin_datum, editie.eind_datum)}. Wij houden uw plaatsen een kwartier vast tijdens het afrekenen.`} />
-      <StepperBar ref={stepperRef} steps={STAPPEN} current={stap} />
+      <StepperBar ref={stepperRef} steps={stappen} current={stap} />
       <Section spacing="compact">
         <Container size="wide">
           <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
@@ -248,7 +285,63 @@ const EvenementKassa = () => {
                     );
                   })}
                   {fout && <Notice tone="danger">{fout}</Notice>}
-                  <WizardFooter nextLabel="Volgende: extra's" onNext={verder} nextDisabled={!berekening || berekening.aantalPersonen === 0} />
+                  <WizardFooter nextLabel={toontVerblijf ? "Volgende: verblijf" : "Volgende: extra's"} onNext={verder} nextDisabled={!berekening || berekening.aantalPersonen === 0} />
+                </div>
+              )}
+
+              {stap === "verblijf" && (
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="font-display text-display-md font-medium">Waar wilt u slapen?</h2>
+                    <p className="text-sm text-muted-foreground">{arrangement ? "Bij uw ticket hoort een overnachting. " : "Een kamer is niet verplicht. "}De prijs is per persoon voor het hele verblijf, op een tweepersoonskamer. Wie alleen wil slapen betaalt een toeslag; wie een kamer wil delen met een andere gast betaalt geen toeslag.</p>
+                  </div>
+                  {allotments.length === 0 && <Notice tone="info">Er zijn op dit moment geen hotelkamers via ons te boeken. Neem contact met ons op als u toch wilt overnachten.</Notice>}
+                  <div className="space-y-3" role="radiogroup" aria-label="Hotel en kamertype">
+                    {allotments.map((a) => {
+                      const ruw = catalogus?.ruw.allotments.find((x) => x.id === a.id);
+                      const vrij = allotmentVrij(a, catalogus?.standen.allotments.get(a.id));
+                      const beschikbaar = vrij > 0 && !(a.releasedatum && a.releasedatum < vandaag);
+                      const gekozen = verblijf?.allotmentId === a.id;
+                      const nachten = nachtenTussen(a.aankomst, a.vertrek);
+                      return (
+                        <button key={a.id} type="button" role="radio" aria-checked={gekozen} disabled={!beschikbaar} onClick={() => kiesHotel(a)}
+                          className={`flex w-full flex-col gap-3 rounded-lg border p-4 text-left transition-colors sm:flex-row sm:items-center sm:justify-between ${gekozen ? "border-primary bg-accent-soft/40" : "border-border bg-card"} ${beschikbaar ? "hover:border-primary/60" : "opacity-60"}`}>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2"><BedDouble className="h-4 w-4 text-primary" aria-hidden="true" /><span className="font-medium">{a.partnerNaam}</span><span className="text-muted-foreground">{a.kamertype}</span></div>
+                            {ruw?.kamertype_omschrijving && <p className="mt-1 text-sm text-muted-foreground">{ruw.kamertype_omschrijving}</p>}
+                            <p className="mt-1 text-sm text-muted-foreground">{nachten} {nachten === 1 ? "nacht" : "nachten"}, {periodeTekst(a.aankomst, a.vertrek)} · {VERZORGING_LABEL[a.verzorging].toLowerCase()}{ruw?.partner_ligging ? ` · ${ruw.partner_ligging}` : ""}</p>
+                            <p className="mt-1 text-sm">
+                              <span className="font-medium tabular-nums">{formatEuro(prijsPerPersoon(a, "twee", 0))}</span> <span className="text-muted-foreground">per persoon</span>
+                              {a.toeslagEenpersoons > 0 && <span className="text-muted-foreground">, alleen op een kamer {formatEuro(prijsPerPersoon(a, "een", 0))}</span>}
+                              {!beschikbaar && <span className="ml-2 text-muted-foreground">Vol</span>}
+                              {beschikbaar && vrij <= 3 && <span className="ml-2 text-warning-ink">Nog {vrij} {vrij === 1 ? "kamer" : "kamers"}</span>}
+                            </p>
+                          </div>
+                          <span className={`shrink-0 text-sm font-medium ${gekozen ? "text-primary" : "text-muted-foreground"}`}>{gekozen ? "Gekozen" : beschikbaar ? "Kiezen" : ""}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {verblijf && gekozenAllotment && (
+                    <div className="space-y-4 rounded-lg border border-border bg-card p-4">
+                      <h3 className="font-medium">Hoe wilt u de {personen === 1 ? "kamer" : "kamers"} verdelen?</h3>
+                      <p className="text-sm text-muted-foreground">{personen} {personen === 1 ? "persoon" : "personen"}. Wie u hieronder niet apart zet, slaapt met z'n tweeën op een kamer.</p>
+                      <Teller label="Alleen op een kamer" help={`Met toeslag van ${formatEuro(gekozenAllotment.toeslagEenpersoons)} per nacht`} waarde={verblijf.een} max={personen - verblijf.delen} onChange={(n) => zetVerblijf({ een: n })} />
+                      <Teller label="Kamer delen met een andere gast" help="Zonder toeslag; wij zoeken een kamergenoot van hetzelfde gezelschap of een andere gast" waarde={verblijf.delen} max={personen - verblijf.een} onChange={(n) => zetVerblijf({ delen: n })} />
+                      {gekozenAllotment.maxExtraNachten > 0 && (
+                        <>
+                          <Teller label="Extra nachten ervoor" help={`${formatEuro(gekozenAllotment.verlengingPrijsPerNacht ?? gekozenAllotment.bijdragePp)} per persoon per nacht`} waarde={verblijf.extraNachtenVoor} max={gekozenAllotment.maxExtraNachten - verblijf.extraNachtenNa} onChange={(n) => zetVerblijf({ extraNachtenVoor: n })} />
+                          <Teller label="Extra nachten erna" help={`Maximaal ${gekozenAllotment.maxExtraNachten} extra ${gekozenAllotment.maxExtraNachten === 1 ? "nacht" : "nachten"} in totaal`} waarde={verblijf.extraNachtenNa} max={gekozenAllotment.maxExtraNachten - verblijf.extraNachtenVoor} onChange={(n) => zetVerblijf({ extraNachtenNa: n })} />
+                        </>
+                      )}
+                      {verdeling?.ok && <p className="text-sm text-muted-foreground">{kamersNodig(verdeling)} {kamersNodig(verdeling) === 1 ? "kamer" : "kamers"}: {[verdeling.twee > 0 && `${verdeling.twee} tweepersoons`, verdeling.een > 0 && `${verdeling.een} eenpersoons`, verdeling.delen > 0 && `${verdeling.delen} ${verdeling.delen === 1 ? "persoon deelt" : "personen delen"}`].filter(Boolean).join(", ")}.</p>}
+                      {verblijfFout && <Notice tone="warning">{verblijfFout}</Notice>}
+                      {!arrangement && <Button type="button" variant="ghost" size="sm" onClick={() => setVerblijf(null)}>Toch geen kamer</Button>}
+                    </div>
+                  )}
+                  {fout && <Notice tone="danger">{fout}</Notice>}
+                  <WizardFooter onBack={() => setStap("tickets")} nextLabel="Volgende: extra's" onNext={verder} />
                 </div>
               )}
 
@@ -296,7 +389,7 @@ const EvenementKassa = () => {
                       ? <Notice tone="success" className="mt-3">Code {code.code?.code} toegepast{code.code?.soort === "ticketsoort_zichtbaar" ? ". Ga terug naar de tickets om uw ticket te kiezen." : "."}</Notice>
                       : <Notice tone="warning" className="mt-3">{code.tekst}</Notice>)}
                   </div>
-                  <WizardFooter onBack={() => setStap("tickets")} nextLabel="Volgende: gegevens en betalen" onNext={verder} />
+                  <WizardFooter onBack={() => setStap(toontVerblijf ? "verblijf" : "tickets")} nextLabel="Volgende: gegevens en betalen" onNext={verder} />
                 </div>
               )}
 
@@ -349,6 +442,17 @@ const EvenementKassa = () => {
     </Schil>
   );
 };
+
+const Teller = ({ label, help, waarde, max, onChange }: { label: string; help?: string; waarde: number; max: number; onChange: (n: number) => void }) => (
+  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div><div className="text-sm font-medium">{label}</div>{help && <p className="text-xs text-muted-foreground">{help}</p>}</div>
+    <div className="flex items-center gap-2" role="group" aria-label={label}>
+      <Button type="button" variant="outline" size="icon" aria-label="Minder" disabled={waarde === 0} onClick={() => onChange(Math.max(0, waarde - 1))}><Minus className="h-4 w-4" /></Button>
+      <span className="w-8 text-center tabular-nums" aria-live="polite">{waarde}</span>
+      <Button type="button" variant="outline" size="icon" aria-label="Meer" disabled={waarde >= max} onClick={() => onChange(Math.min(max, waarde + 1))}><Plus className="h-4 w-4" /></Button>
+    </div>
+  </div>
+);
 
 const Schil = ({ children }: { children: React.ReactNode }) => (
   <>

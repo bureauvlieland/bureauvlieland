@@ -12,6 +12,7 @@ import {
   UserCircle,
   ClipboardList,
   ScrollText,
+  Hotel,
 } from "lucide-react";
 import type { PartnerInfo } from "./partnerPortalContext";
 import type { PartnerDashboardData } from "@/types/partner";
@@ -40,6 +41,7 @@ export function partnerMenu(partner: Pick<PartnerInfo, "partner_type" | "map_ten
       ? [
           { title: "Logies", url: `/partner/logies${urlSuffix}`, icon: BedDouble },
           { title: "Kamersoorten", url: `/partner/kamersoorten${urlSuffix}`, icon: DoorOpen },
+          { title: "Allotments", url: `/partner/allotments${urlSuffix}`, icon: Hotel },
           { title: "Logies-extra's", url: `/partner/extras${urlSuffix}`, icon: UtensilsCrossed },
         ]
       : []),

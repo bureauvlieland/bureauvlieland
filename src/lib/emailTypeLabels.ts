@@ -35,6 +35,13 @@ export const EMAIL_TYPES: Record<string, EmailTypeInfo> = {
   bestelling_vervallen: { label: "Bestelling vervallen (niet betaald)", category: "Klant" },
   bestelling_terugbetaald: { label: "Terugbetaling bestelling", category: "Klant" },
   bestelling_geannuleerd: { label: "Bestelling geannuleerd", category: "Klant" },
+  // Allotments van logiespartners bij evenementen (fase 2)
+  allotment_verzoek: { label: "Allotmentverzoek aan logiespartner", category: "Logies" },
+  allotment_herinnering: { label: "Herinnering allotmentverzoek", category: "Logies" },
+  allotment_antwoord: { label: "Partner antwoordde op allotmentverzoek (melding bureau)", category: "Logies" },
+  allotment_kamerlijst: { label: "Kamerlijst aan het hotel", category: "Logies" },
+  allotment_vrijgegeven: { label: "Allotments vrijgegeven op releasedatum (melding bureau)", category: "Logies" },
+  editie_besluit: { label: "Besluit nodig: minimum deelnemers niet gehaald (melding bureau)", category: "Bureau" },
 
   // Aanvragen
   program_request_bureau: { label: "Nieuwe aanvraag (melding bureau)", category: "Aanvraag" },

@@ -8,7 +8,7 @@
 import { useMemo } from "react";
 import { Helmet } from "react-helmet";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, CalendarDays, Check, Ship, Users, X } from "lucide-react";
+import { ArrowRight, BedDouble, CalendarDays, Check, Ship, Users, X } from "lucide-react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { FaqSection } from "@/components/FaqSection";
@@ -22,6 +22,7 @@ import { useEditieCatalogus, useEditieStanden, useEvenementPubliek, type EditieP
 import { bepaalEditieStatus, EDITIE_STATUS_LABEL } from "@/lib/evenementen/editieStatus";
 import { begeleiderUitJson, faqUitJson, lijstUitJson, schemaUitJson, verhaalUitJson } from "@/lib/evenementen/inhoud";
 import { bootTekst } from "@/lib/evenementen/boot";
+import { prijsPerPersoon, VERZORGING_LABEL } from "@/lib/evenementen/logies";
 import { periodeTekst, STATUS_PILL_TONE } from "@/components/evenementen/EvenementenUitDatabase";
 import { formatNL } from "@/lib/dateFormat";
 
@@ -209,6 +210,35 @@ const Evenement = () => {
                     <li className="flex gap-2 text-muted-foreground"><Ship className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />{boot.tekst}</li>
                   </ul>
                 </div>
+              </div>
+            </Container>
+          </Section>
+        );
+      })()}
+
+      {catalogus && catalogus.allotments.length > 0 && (() => {
+        const { number, tone } = next();
+        const hotels = [...new Map(catalogus.allotments.map((a) => [a.partnerId, a])).keys()].map((partnerId) => {
+          const van = catalogus.allotments.filter((a) => a.partnerId === partnerId);
+          const ruw = catalogus.ruw.allotments.find((a) => a.partner_id === partnerId);
+          return { partnerId, naam: van[0].partnerNaam, ligging: ruw?.partner_ligging ?? ruw?.partner_plaats ?? null, afbeelding: ruw?.partner_afbeelding_url ?? null, vanaf: Math.min(...van.map((a) => prijsPerPersoon(a, "twee", 0))), verzorging: VERZORGING_LABEL[van[0].verzorging], kamertypes: van.map((a) => a.kamertype) };
+        });
+        return (
+          <Section tone={tone}>
+            <Container size="content">
+              <SectionHeader eyebrow="Overnachten" number={number} title="Slapen bij een hotel op het eiland" intro="Bij het bestellen kiest u een hotel en kamertype. De kamers zijn voor u gereserveerd en u betaalt alles in één keer bij ons; de prijs is per persoon voor het hele verblijf." />
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                {hotels.map((h) => (
+                  <div key={h.partnerId} className="overflow-hidden rounded-lg border border-border bg-card">
+                    {h.afbeelding && <img src={h.afbeelding} alt={h.naam} className="aspect-[3/2] w-full object-cover" loading="lazy" />}
+                    <div className="p-4">
+                      <div className="flex items-center gap-2 font-medium"><BedDouble className="h-4 w-4 text-primary" aria-hidden="true" />{h.naam}</div>
+                      {h.ligging && <p className="text-sm text-muted-foreground">{h.ligging}</p>}
+                      <p className="mt-2 text-sm text-muted-foreground">{h.kamertypes.join(", ")} · {h.verzorging.toLowerCase()}</p>
+                      <p className="mt-2 text-sm"><span className="font-medium tabular-nums">vanaf {formatEuro(h.vanaf)}</span> <span className="text-muted-foreground">per persoon</span></p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </Container>
           </Section>

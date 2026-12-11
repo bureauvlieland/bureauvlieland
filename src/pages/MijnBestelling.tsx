@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Helmet } from "react-helmet";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Copy, Ship, Ticket } from "lucide-react";
+import { BedDouble, Check, Copy, Ship, Ticket } from "lucide-react";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { Container, LoadingState, Notice, PortalHead, Section, type PillTone } f
 import { supabase } from "@/integrations/supabase/client";
 import { formatEuro } from "@/lib/formatEuro";
 import { formatNL, FMT_DAY_LONG_YEAR_TIME } from "@/lib/dateFormat";
+import { periodeTekst } from "@/components/evenementen/EvenementenUitDatabase";
 
 interface PortaalView {
   nummer: string;
@@ -31,6 +32,7 @@ interface PortaalView {
   evenement: { titel: string; slug: string; organisator: string | null; voorwaardenUrl: string | null } | null;
   editie: { naam: string | null; beginDatum: string; eindDatum: string; datumTekst: string } | null;
   regels: Array<{ soort: string; omschrijving: string; aantal: number; prijsPerStuk: number; bedrag: number }>;
+  verblijf?: Array<{ omschrijving: string; personen: number; aankomst: string | null; vertrek: string | null }>;
   tickets: Array<{ id: string; code: string; naam: string | null; status: string; omschrijving: string }>;
   boot: { kop: string; tekst: string; code: string | null } | null;
   kanBetalen: boolean;
@@ -214,6 +216,21 @@ const MijnBestelling = () => {
                       <div className="flex-1"><label className="text-sm font-medium" htmlFor="dieet">Dieetwensen</label><Input id="dieet" value={dieet} onChange={(e) => setDieet(e.target.value)} className="mt-1" /></div>
                       <Button variant="outline" onClick={bewaarNamen} disabled={opslaan === "bezig"}>{opslaan === "klaar" ? "Opgeslagen" : "Namen opslaan"}</Button>
                     </div>
+                  </Card>
+                )}
+
+                {view.verblijf && view.verblijf.length > 0 && (
+                  <Card className="p-5">
+                    <h2 className="font-display text-display-md font-medium flex items-center gap-2"><BedDouble className="h-5 w-5 text-primary" aria-hidden="true" />Uw verblijf</h2>
+                    <ul className="mt-3 space-y-2 text-sm">
+                      {view.verblijf.map((v, i) => (
+                        <li key={i}>
+                          <div className="font-medium">{v.omschrijving}</div>
+                          <div className="text-muted-foreground">{v.personen} {v.personen === 1 ? "persoon" : "personen"}{v.aankomst && v.vertrek ? `, ${periodeTekst(v.aankomst, v.vertrek)}` : ""}</div>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-xs text-muted-foreground">{view.status === "betaald" ? "Het hotel krijgt uw naam en dieetwensen van ons; u hoeft niets te reserveren." : "Uw kamer is vastgelegd zodra de betaling binnen is."}</p>
                   </Card>
                 )}
 

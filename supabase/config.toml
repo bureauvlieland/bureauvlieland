@@ -232,6 +232,14 @@ verify_jwt = false
 [functions.mollie-webhook]
 verify_jwt = false
 
+[functions.allotment-beheren]
+# Admin: Bearer-token van een ingelogde beheerder, gecontroleerd in de functie.
+verify_jwt = false
+
+[functions.partner-allotments]
+# Partnerportaal: partnertoken in de body.
+verify_jwt = false
+
 [functions.bestellingen-controle]
 # Cron met anon key als Bearer-token, of een admin.
 verify_jwt = true

@@ -3,6 +3,7 @@ export * from "./geld";
 export * from "./capaciteit";
 export * from "./kortingscode";
 export * from "./prijs";
+export * from "./logies";
 export * from "./betaaltermijn";
 export * from "./editieStatus";
 export * from "./mollieStatus";

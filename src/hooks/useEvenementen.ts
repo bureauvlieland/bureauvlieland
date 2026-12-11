@@ -23,12 +23,16 @@ export type BestellingRow = T["bestellingen"]["Row"];
 export type BestelregelRow = T["bestelregels"]["Row"];
 export type TicketRow = T["tickets"]["Row"];
 export type BetalingRow = T["betalingen"]["Row"];
+export type AllotmentRow = T["allotments"]["Row"];
+export type AllotmentverzoekRow = T["allotmentverzoeken"]["Row"];
+export type KamerlijstRij = Database["public"]["Functions"]["allotment_kamerlijst"]["Returns"][number];
 
 export const EVENEMENTEN_KEY = ["evenementen"];
 const editiesKey = (evenementId: string) => ["edities", evenementId];
 const onderdelenKey = (editieId: string) => ["editie-onderdelen", editieId];
 const codesKey = (evenementId: string) => ["kortingscodes", evenementId];
 const bestellingenKey = (evenementId: string) => ["bestellingen", evenementId];
+const allotmentsKey = (evenementId: string) => ["allotments", evenementId];
 
 export function useOrganisatoren() {
   return useQuery({
@@ -157,6 +161,7 @@ export function useEvenementMutatie(evenementId: string | undefined) {
       qc.invalidateQueries({ queryKey: editiesKey(evenementId) });
       qc.invalidateQueries({ queryKey: codesKey(evenementId) });
       qc.invalidateQueries({ queryKey: bestellingenKey(evenementId) });
+      qc.invalidateQueries({ queryKey: allotmentsKey(evenementId) });
     }
     qc.invalidateQueries({ queryKey: ["editie-onderdelen"] });
   };
@@ -263,4 +268,110 @@ export function downloadTekst(naam: string, inhoud: string, type = "text/csv;cha
   a.download = naam;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+// Logies en allotments (fase 2) -------------------------------------------------------------
+
+export type AllotmentMetStand = AllotmentRow & {
+  partners: { name: string } | null;
+  edities: { naam: string | null; begin_datum: string; eind_datum: string } | null;
+  stand: { verkocht: number; gereserveerd: number };
+};
+
+export type VerzoekMetPartner = AllotmentverzoekRow & { partners: { name: string; email: string } | null };
+
+export interface LogiesOverzicht {
+  verzoeken: VerzoekMetPartner[];
+  allotments: AllotmentMetStand[];
+}
+
+/** Alle allotmentverzoeken en allotments van een evenement, met de verkoopstand in kamers. */
+export function useAllotments(evenementId: string | undefined) {
+  return useQuery({
+    queryKey: allotmentsKey(evenementId ?? ""),
+    enabled: !!evenementId,
+    queryFn: async (): Promise<LogiesOverzicht> => {
+      const [verzoeken, edities] = await Promise.all([
+        supabase.from("allotmentverzoeken").select("*, partners(name, email)").eq("evenement_id", evenementId!).order("created_at", { ascending: false }),
+        supabase.from("edities").select("id").eq("evenement_id", evenementId!),
+      ]);
+      if (verzoeken.error) throw verzoeken.error;
+      if (edities.error) throw edities.error;
+      const ids = (edities.data ?? []).map((e) => e.id);
+      if (!ids.length) return { verzoeken: (verzoeken.data ?? []) as VerzoekMetPartner[], allotments: [] };
+      const { data, error } = await supabase.from("allotments").select("*, partners(name), edities(naam, begin_datum, eind_datum)").in("editie_id", ids).order("aankomst");
+      if (error) throw error;
+      const standen = new Map<string, { verkocht: number; gereserveerd: number }>();
+      await Promise.all(ids.map(async (id) => {
+        const { data: rijen } = await supabase.rpc("editie_verkoopstand", { p_editie_id: id });
+        for (const [k, v] of standenUitRijen(rijen ?? []).allotments) standen.set(k, { verkocht: v.verkocht, gereserveerd: v.gereserveerd });
+      }));
+      return {
+        verzoeken: (verzoeken.data ?? []) as VerzoekMetPartner[],
+        allotments: ((data ?? []) as unknown as Array<Omit<AllotmentMetStand, "stand">>).map((a) => ({ ...a, stand: standen.get(a.id) ?? { verkocht: 0, gereserveerd: 0 } })),
+      };
+    },
+  });
+}
+
+/** Actieve logiespartners, om een allotment bij uit te vragen. */
+export function useLogiespartners() {
+  return useQuery({
+    queryKey: ["logiespartners"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("partners").select("id, name, partner_type").eq("is_active", true).in("partner_type", ["accommodation", "both"]).order("name");
+      if (error) throw error;
+      return (data ?? []) as Array<{ id: string; name: string; partner_type: string | null }>;
+    },
+  });
+}
+
+export function useKamerlijst(allotmentId: string | null) {
+  return useQuery({
+    queryKey: ["kamerlijst", allotmentId],
+    enabled: !!allotmentId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("allotment_kamerlijst", { p_allotment_id: allotmentId! });
+      if (error) throw error;
+      return (data ?? []) as KamerlijstRij[];
+    },
+  });
+}
+
+export type AllotmentActie = "uitvragen" | "herinneren" | "vrijgeven" | "kamerlijst_sturen" | "sluiten";
+
+export function useAllotmentActie(evenementId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { actie: AllotmentActie } & Record<string, unknown>) => {
+      const { data, error } = await supabase.functions.invoke("allotment-beheren", { body: input });
+      if (error) {
+        let tekst = error.message;
+        try {
+          const ctx = (error as { context?: Response }).context;
+          if (ctx && typeof ctx.json === "function") tekst = ((await ctx.json()) as { error?: string }).error ?? tekst;
+        } catch { /* standaardtekst */ }
+        throw new Error(tekst);
+      }
+      if (data?.error) throw new Error(data.error);
+      return data as { ok: true; verzoekId?: string; gemaild?: boolean; kamers?: number };
+    },
+    onSuccess: () => {
+      if (evenementId) qc.invalidateQueries({ queryKey: allotmentsKey(evenementId) });
+      qc.invalidateQueries({ queryKey: ["kamerlijst"] });
+      qc.invalidateQueries({ queryKey: ["editie-onderdelen"] });
+    },
+    onError: (e: Error) => toast.error("Actie mislukt", { description: e.message }),
+  });
+}
+
+/** Kamerlijst als csv voor het hotel: één regel per kamerregel van een betaalde bestelling. */
+export function kamerlijstCsv(rijen: KamerlijstRij[]): string {
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const kop = ["Bestelnummer", "Gast", "Namen", "E-mail", "Telefoon", "Kamer", "Personen", "Kamers", "Aankomst", "Vertrek", "Nachten", "Dieet", "Bijzonderheden", "Status"];
+  const uit = [kop.map(esc).join(";")];
+  for (const r of rijen) {
+    uit.push([r.nummer, r.koper_naam, r.namen, r.koper_email, r.koper_telefoon, r.omschrijving, r.personen, r.kamers, r.aankomst, r.vertrek, r.nachten, r.dieet, r.opmerkingen, r.status].map(esc).join(";"));
+  }
+  return `\ufeff${uit.join("\r\n")}`;
 }

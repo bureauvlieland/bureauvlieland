@@ -76,6 +76,8 @@ const TESTED: Record<string, "deno" | "e2e"> = {
   "wedding-referral-claim": "deno",
   "bestelling-plaatsen": "deno",
   "bestelling-portaal": "deno",
+  "allotment-beheren": "deno",
+  "partner-allotments": "deno",
   "notify-headcount-change-bulk": "deno",
   "confirm-accommodation-headcount": "deno",
   "inbound-email": "deno",
@@ -260,6 +262,9 @@ const REGISTRY: Row[] = [
   { name: "bestellingen-controle", category: "workflow", critical: true },
   { name: "bestelling-portaal", category: "customer_email", critical: false },
   { name: "bestelling-beheren", category: "invoicing", critical: true },
+  // Fase 2: logies en allotments.
+  { name: "allotment-beheren", category: "partner_email", critical: false },
+  { name: "partner-allotments", category: "partner_email", critical: false },
 ];
 
 /**

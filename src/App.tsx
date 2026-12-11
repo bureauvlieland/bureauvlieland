@@ -82,6 +82,7 @@ const PartnerSettings = lazy(() => import("./pages/PartnerSettings"));
 const PartnerAccommodation = lazy(() => import("./pages/PartnerAccommodation"));
 const PartnerExtras = lazy(() => import("./pages/PartnerExtras"));
 const PartnerRoomTypes = lazy(() => import("./pages/PartnerRoomTypes"));
+const PartnerAllotments = lazy(() => import("./pages/PartnerAllotments"));
 const PartnerGuides = lazy(() => import("./pages/PartnerGuides"));
 const PartnerResetPassword = lazy(() => import("./pages/PartnerResetPassword"));
 const PartnerPlanning = lazy(() => import("./pages/PartnerPlanning"));
@@ -275,6 +276,7 @@ const App = () => {
             <Route path="/partner/logies" element={<PartnerAccommodation />} />
             <Route path="/partner/extras" element={<PartnerExtras />} />
             <Route path="/partner/kamersoorten" element={<PartnerRoomTypes />} />
+            <Route path="/partner/allotments" element={<PartnerAllotments />} />
             <Route path="/partner/handleidingen" element={<PartnerGuides />} />
             <Route path="/partner/planning" element={<PartnerPlanning />} />
             <Route path="/partner/afspraken" element={<PartnerAgreements />} />
