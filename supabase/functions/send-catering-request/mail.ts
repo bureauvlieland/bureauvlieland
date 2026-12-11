@@ -8,7 +8,7 @@
 import { sanitizeHtml } from "../_shared/email-templates.ts";
 
 /** Wat de site de klant belooft (src/content/promises.ts, RESPONSE_TIME). */
-export const CATERING_RESPONSE_PROMISE = "binnen 5 werkdagen";
+export const CATERING_RESPONSE_PROMISE = "meestal binnen een paar werkdagen";
 
 export interface CateringItem {
   name: string;

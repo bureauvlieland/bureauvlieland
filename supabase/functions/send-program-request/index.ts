@@ -297,8 +297,8 @@ const handler = async (req: Request): Promise<Response> => {
         <h2 style="color: #1a365d;">Beste ${safeName},</h2>
         <p>Hartelijk dank voor uw aanvraag bij Bureau Vlieland.</p>
         ${isWedding
-          ? `<p>Trouwen op Vlieland regelen wij samen met onze partners op het eiland. Binnen 5 werkdagen hoort u van ons of van onze partner hoe wij u verder helpen.</p>`
-          : `<p>Wij bekijken uw aanvraag en laten u binnen 5 werkdagen weten hoe wij u verder helpen: met een eigen voorstel, of via een van onze vaste eilandpartners als dat beter bij uw groep past.</p>`}
+          ? `<p>Trouwen op Vlieland regelen wij samen met onze partners op het eiland. Meestal binnen een paar werkdagen hoort u van ons of van onze partner hoe wij u verder helpen.</p>`
+          : `<p>Wij bekijken uw aanvraag en laten u meestal binnen een paar werkdagen weten hoe wij u verder helpen: met een eigen voorstel, of via een van onze vaste eilandpartners als dat beter bij uw groep past.</p>`}
         <p>Met vriendelijke groet,<br><strong>Erwin & Team Bureau Vlieland</strong></p>
       </div>
     `;

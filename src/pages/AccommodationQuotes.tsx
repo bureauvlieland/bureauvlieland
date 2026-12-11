@@ -63,9 +63,11 @@ interface AccommodationQuotesViewProps {
 
 /** De inhoud van de pagina, los van het ophalen; de referentiepagina gebruikt hem met verzonnen data. */
 export const AccommodationQuotesView = ({ request, quotes, extrasByQuoteId, onSelectQuote, onRefresh, token }: AccommodationQuotesViewProps) => {
-  const arrival = new Date(request.arrival_date);
-  const departure = new Date(request.departure_date);
-  const selectedDates = [arrival, departure].filter((d) => !Number.isNaN(d.getTime()));
+  // Zonder vastgelegde datums (kort formulier) blijft de lijst leeg.
+  const selectedDates = [request.arrival_date, request.departure_date]
+    .filter((d): d is string => !!d)
+    .map((d) => new Date(d))
+    .filter((d) => !Number.isNaN(d.getTime()));
   const hasSelectedQuote = quotes.some((q) => q.status === "selected");
   const head = buildTabHeader({
     section: "accommodation",

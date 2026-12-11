@@ -24,8 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { format } from "date-fns";
-import { nl } from "date-fns/locale";
+import { formatStayPeriodWithNights, hasStayDates } from "@/lib/stayPeriod";
 import {
   Building2,
   Calendar,
@@ -384,9 +383,8 @@ export default function AdminAccommodation() {
                         <TableCell>
                           <div className="flex items-center gap-2 text-sm">
                             <Calendar className="h-4 w-4 text-slate-400" />
-                            <span>
-                              {format(new Date(request.arrival_date), "d MMM", { locale: nl })} -{" "}
-                              {format(new Date(request.departure_date), "d MMM yyyy", { locale: nl })}
+                            <span className={!hasStayDates(request) ? "italic text-amber-700" : undefined}>
+                              {formatStayPeriodWithNights(request)}
                             </span>
                           </div>
                         </TableCell>

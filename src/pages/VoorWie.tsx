@@ -26,7 +26,7 @@ const FAQ = [
   {
     question: "Kan Bureau Vlieland ook een programma voor één dag maken?",
     answer:
-      "Ja. Een dagprogramma voor een groep van 20 tot 150 personen maken wij net zo graag als een meerdaags programma. Doe gewoon uw aanvraag; wij laten binnen 5 werkdagen weten hoe wij u verder helpen.",
+      "Ja. Een dagprogramma voor een groep van 20 tot 150 personen maken wij net zo graag als een meerdaags programma. Doe gewoon uw aanvraag; wij laten meestal binnen een paar werkdagen weten hoe wij u verder helpen.",
   },
   {
     question: "Regelt Bureau Vlieland ook de overnachting?",
@@ -72,7 +72,7 @@ const VoorWie = () => {
           secondary={{ label: "Liever zelf samenstellen?", to: "/programma-samenstellen" }}
         />
         <ForWho />
-        <RouteChooser title="Herkent u uw groep hierin?" intro="Vrijblijvend, en binnen 5 werkdagen een voorstel." />
+        <RouteChooser title="Herkent u uw groep hierin?" intro="Vrijblijvend, en meestal binnen een paar werkdagen een voorstel." />
         <FaqSection schemaId="voor-wie" pageUrl={URL} items={FAQ} />
         <RelatedLinks />
       </main>

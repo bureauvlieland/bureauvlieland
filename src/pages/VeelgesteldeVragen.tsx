@@ -61,7 +61,7 @@ const GROUPS: { id: string; title: string; items: FaqItem[] }[] = [
       {
         id: "bruiloft",
         q: "Organiseert Bureau Vlieland ook bruiloften op Vlieland?",
-        a: "Trouwen op Vlieland kan. Onze partners op het eiland regelen de bruiloft; wij brengen u met hen in contact. Vertel ons de datum en het aantal gasten via het [aanvraagformulier](/programma-op-maat?soort=bruiloft), dan hoort u binnen 5 werkdagen hoe wij u verder helpen.",
+        a: "Trouwen op Vlieland kan. Onze partners op het eiland regelen de bruiloft; wij brengen u met hen in contact. Vertel ons de datum en het aantal gasten via het [aanvraagformulier](/programma-op-maat?soort=bruiloft), dan hoort u meestal binnen een paar werkdagen hoe wij u verder helpen.",
       },
     ],
   },

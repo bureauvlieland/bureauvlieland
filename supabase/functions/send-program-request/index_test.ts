@@ -4,7 +4,7 @@ import { describeGroup } from "./index.ts";
 
 // ── Het echte klantsjabloon uit de migratie ───────────────────────────────
 // De bevestiging belooft wat de site belooft (plan website 2027, fase 1): wij
-// laten binnen 5 werkdagen weten hoe wij verder helpen, zelf of via een
+// laten meestal binnen een paar werkdagen weten hoe wij verder helpen, zelf of via een
 // eilandpartner; bij een bruiloft regelen onze partners het. De test rendert
 // het sjabloon zoals de edge function dat doet.
 
@@ -50,7 +50,7 @@ Deno.test("describeGroup: oude ingangen zonder de vragen geven een lege regel", 
 
 Deno.test("bevestiging: één tekst voor iedereen, zelf of via een eilandpartner", () => {
   const html = replaceVariables(KLANT_SJABLOON, { ...basis, accommodation: "ja, 2 nachten", budget: "€ 100 tot € 250 per persoon", is_wedding: "" });
-  assertStringIncludes(html, "laten u binnen 5 werkdagen weten hoe wij u verder helpen");
+  assertStringIncludes(html, "laten u meestal binnen een paar werkdagen weten hoe wij u verder helpen");
   assertStringIncludes(html, "via een van onze vaste eilandpartners");
   assertStringIncludes(html, "<strong>Overnachting:</strong> ja, 2 nachten");
   assertStringIncludes(html, "<strong>Budgetindicatie:</strong> € 100 tot € 250 per persoon");

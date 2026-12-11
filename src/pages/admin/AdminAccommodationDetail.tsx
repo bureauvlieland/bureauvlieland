@@ -6,6 +6,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Notice } from "@/components/system";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -86,6 +87,8 @@ import { GuestDetailsDisplay } from "@/components/shared/GuestDetailsDisplay";
 import { AdminGuestDetailsDialog } from "@/components/admin/AdminGuestDetailsDialog";
 import { ProjectDocumentsPanel } from "@/components/shared/ProjectDocumentsPanel";
 import { EditAccommodationSetupDialog } from "@/components/shared/EditAccommodationSetupDialog";
+import { EditAccommodationPeriodDialog } from "@/components/admin/EditAccommodationPeriodDialog";
+import { formatStayPeriod, hasStayDates, stayNights } from "@/lib/stayPeriod";
 import {
   summarizeBoard,
   summarizeRooms,
@@ -152,7 +155,7 @@ function generateStatusEmailBody(
   const withdrawn = quotes.filter((q) => q.status === "withdrawn").length;
 
   const ref = referenceNumber ? ` (${referenceNumber})` : "";
-  let body = `Beste ${request.customer_name},\n\nHierbij een update over uw logiesaanvraag${ref} voor ${request.number_of_guests} personen van ${format(new Date(request.arrival_date), "d MMMM", { locale: nl })} t/m ${format(new Date(request.departure_date), "d MMMM yyyy", { locale: nl })}.\n\n`;
+  let body = `Beste ${request.customer_name},\n\nHierbij een update over uw logiesaanvraag${ref} voor ${request.number_of_guests} personen (${formatStayPeriod(request)}).\n\n`;
 
   if (total === 0) {
     body += "Wij zijn bezig uw aanvraag uit te zetten bij logiespartners op Vlieland. Zodra wij meer informatie hebben, ontvangt u bericht van ons.\n";
@@ -187,6 +190,7 @@ export default function AdminAccommodationDetail() {
   const [selectedPartners, setSelectedPartners] = useState<string[]>([]);
   const [adminNotes, setAdminNotes] = useState("");
   const [showEmailDialog, setShowEmailDialog] = useState(false);
+  const [showPeriodDialog, setShowPeriodDialog] = useState(false);
   const [forwardQuoteId, setForwardQuoteId] = useState<string | null>(null);
   const [selectedQuoteForView, setSelectedQuoteForView] = useState<any>(null);
   const [showEditGuestsDialog, setShowEditGuestsDialog] = useState(false);
@@ -695,9 +699,9 @@ export default function AdminAccommodationDetail() {
     );
   }
 
-  const nights = Math.ceil(
-    (new Date(request.departure_date).getTime() - new Date(request.arrival_date).getTime()) / (1000 * 60 * 60 * 24)
-  );
+  const nights = stayNights(request);
+  // Kort formulier (december 2026): zonder datums geen offertes uitzetten.
+  const datesKnown = hasStayDates(request);
   const statusConfig = STATUS_CONFIG[request.status] || STATUS_CONFIG.submitted;
   const roomTypes = (request.room_types as string[]) || [];
   const locationPrefs = (request.location_preference as string[]) || [];
@@ -789,10 +793,14 @@ export default function AdminAccommodationDetail() {
                     <CalendarIcon className="h-4 w-4 text-muted-foreground shrink-0" />
                     <div className="min-w-0">
                       <p className="text-xs text-muted-foreground">Periode</p>
-                      <p className="font-medium text-sm">
-                        {format(new Date(request.arrival_date), "EEE d MMM", { locale: nl })} – {format(new Date(request.departure_date), "EEE d MMM yyyy", { locale: nl })}
+                      <p className={cn("font-medium text-sm", !datesKnown && "italic")}>{formatStayPeriod(request)}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {nights ? `${nights} ${nights === 1 ? "nacht" : "nachten"}${datesKnown ? "" : " gevraagd"}` : "Aantal nachten nog open"}
+                        {" · "}
+                        <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => setShowPeriodDialog(true)}>
+                          {datesKnown ? "datums aanpassen" : "datums vastleggen"}
+                        </button>
                       </p>
-                      <p className="text-xs text-muted-foreground">{nights} nachten</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 p-2.5 bg-muted/50 rounded-lg">
@@ -1143,10 +1151,18 @@ export default function AdminAccommodationDetail() {
                   </div>
                 )}
 
+                {!datesKnown && (
+                  <Notice tone="warning" title="Periode nog niet vastgelegd" className="mt-4">
+                    De klant schreef <q>{request.period_text?.trim() || "geen periode"}</q>. Leg eerst aankomst en vertrek vast, dan kunt u offertes uitzetten.{" "}
+                    <button type="button" className="underline underline-offset-2" onClick={() => setShowPeriodDialog(true)}>
+                      Datums vastleggen
+                    </button>
+                  </Notice>
+                )}
                 {selectedPartners.length > 0 && (
                   <div className="mt-4 flex items-center justify-between">
                     <p className="text-sm text-muted-foreground">{selectedPartners.length} partner(s) geselecteerd</p>
-                    <Button onClick={() => setShowEmailDialog(true)} disabled={createQuotesMutation.isPending}>
+                    <Button onClick={() => setShowEmailDialog(true)} disabled={createQuotesMutation.isPending || !datesKnown}>
                       <Send className="h-4 w-4 mr-2" />
                       {hasPendingSelected ? "Herinnering versturen" : "Offerteaanvraag versturen"}
                     </Button>
@@ -1223,7 +1239,11 @@ export default function AdminAccommodationDetail() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="h-3.5 w-3.5 text-muted-foreground" />
-                  <a href={`tel:${request.customer_phone}`} className="text-sm hover:underline">{request.customer_phone}</a>
+                  {request.customer_phone ? (
+                    <a href={`tel:${request.customer_phone}`} className="text-sm hover:underline">{request.customer_phone}</a>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">Geen telefoonnummer opgegeven</span>
+                  )}
                 </div>
                 {request.customer_company && (
                   <div className="flex items-center gap-2">
@@ -1392,6 +1412,19 @@ export default function AdminAccommodationDetail() {
       </div>
 
       {/* Email Preview Dialog */}
+      {request && (
+        <EditAccommodationPeriodDialog
+          open={showPeriodDialog}
+          onOpenChange={setShowPeriodDialog}
+          requestId={request.id}
+          linkedProgramId={request.linked_program_id}
+          periodText={request.period_text}
+          nightsRequested={request.nights_requested}
+          arrivalDate={request.arrival_date}
+          departureDate={request.departure_date}
+          onSaved={() => queryClient.invalidateQueries({ queryKey: ["admin-accommodation-request", id] })}
+        />
+      )}
       {request && partners && (
         <SendAccommodationQuoteRequestDialog
           open={showEmailDialog}
@@ -1404,6 +1437,8 @@ export default function AdminAccommodationDetail() {
             customer_email: request.customer_email,
             arrival_date: request.arrival_date,
             departure_date: request.departure_date,
+            period_text: request.period_text,
+            nights_requested: request.nights_requested,
             number_of_guests: request.number_of_guests,
             accommodation_type: request.accommodation_type,
             special_requests: request.special_requests || undefined,

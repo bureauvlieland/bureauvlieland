@@ -67,7 +67,7 @@ const Contact = () => {
         <PageHero
           eyebrow="Contact"
           title="Neem contact op"
-          intro="Benieuwd naar de mogelijkheden? Bel of mail ons, of start vrijblijvend een aanvraag: u ontvangt binnen 5 werkdagen een voorstel."
+          intro="Benieuwd naar de mogelijkheden? Bel of mail ons, of start vrijblijvend een aanvraag: u ontvangt meestal binnen een paar werkdagen een voorstel."
           cta={{ label: "Stuur ons een bericht", to: "mailto:hallo@bureauvlieland.nl" }}
           secondary={{ label: "Start uw aanvraag", to: "/programma-op-maat" }}
         />

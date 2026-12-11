@@ -69,6 +69,7 @@ export const SAMPLE_VALUES: Record<string, string> = {
   trouwdatum: "12 juni 2026",
   event_date: "vrijdag 12 juni 2026",
   program_date_label: "vrijdag 12 juni 2026",
+  period: "vrijdag 12 juni tot zondag 14 juni 2026",
   arrival_date: "vrijdag 12 juni 2026",
   departure_date: "zondag 14 juni 2026",
   valid_until: "vrijdag 29 mei 2026",

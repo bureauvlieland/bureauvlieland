@@ -331,7 +331,7 @@ const ProgrammaOpMaat = () => {
         <title>Start uw aanvraag – Bureau Vlieland</title>
         <meta
           name="description"
-          content="Vertel ons wat u zoekt voor uw groep op Vlieland. Wij stellen het programma samen en sturen binnen 5 werkdagen een vrijblijvend voorstel."
+          content="Vertel ons wat u zoekt voor uw groep op Vlieland. Wij stellen het programma samen en sturen meestal binnen een paar werkdagen een vrijblijvend voorstel."
         />
         <link rel="canonical" href="https://bureauvlieland.nl/programma-op-maat" />
         <meta property="og:title" content="Start uw aanvraag – Bureau Vlieland" />
@@ -357,8 +357,8 @@ const ProgrammaOpMaat = () => {
                 title="Uw aanvraag is verstuurd"
                 intro={
                   eventType === "bruiloft"
-                    ? "Controleer uw inbox voor de bevestigingsmail. Trouwen op het eiland regelen wij samen met onze partners op Vlieland. Binnen 5 werkdagen hoort u van ons of van onze partner."
-                    : "Controleer uw inbox voor de bevestigingsmail. Wij bekijken uw aanvraag en laten u binnen 5 werkdagen weten hoe wij u verder helpen: met een eigen voorstel, of via een van onze vaste eilandpartners als dat beter bij uw groep past. Op uw programmapagina volgt u de stand van zaken."
+                    ? "Controleer uw inbox voor de bevestigingsmail. Trouwen op het eiland regelen wij samen met onze partners op Vlieland. Meestal binnen een paar werkdagen hoort u van ons of van onze partner."
+                    : "Controleer uw inbox voor de bevestigingsmail. Wij bekijken uw aanvraag en laten u meestal binnen een paar werkdagen weten hoe wij u verder helpen: met een eigen voorstel, of via een van onze vaste eilandpartners als dat beter bij uw groep past. Op uw programmapagina volgt u de stand van zaken."
                 }
                 primary={customerToken ? { label: "Bekijk uw programmapagina", to: `/mijn-programma/${customerToken}` } : undefined}
                 secondary={{ label: "Terug naar de homepage", to: "/" }}
@@ -408,7 +408,7 @@ const ProgrammaOpMaat = () => {
                           setWantsAccommodation(true);
                         }}
                         title="Ja, met overnachting"
-                        description="Hotel, groepsaccommodatie of camping; wij kiezen wat bij uw groep past"
+                        description="Hotel, groepsaccommodatie of camping; wij vragen offertes op, u kiest zelf"
                         icon={<BedDouble />}
                       />
                       <OptionCard

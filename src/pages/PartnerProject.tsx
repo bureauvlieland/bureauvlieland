@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Users, Calendar, Building2, Mail, Phone, MessageSquare, Archive, FolderOpen, BedDouble, FileText } from "lucide-react";
 import { GuestDetailsBlock } from "@/components/partner-portal/GuestDetailsBlock";
-import { differenceInDays, format, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
+import { formatStayPeriod, stayNights } from "@/lib/stayPeriod";
 import { supabase } from "@/integrations/supabase/client";
 import { PartnerLayout } from "@/components/partner-portal/PartnerLayout";
 import { PartnerPage } from "@/components/partner-portal/PartnerPage";
@@ -542,7 +543,7 @@ const PartnerProjectContent = ({ mode, projectId }: Props) => {
   const headcountPending = needsHeadcountConfirmation(accommodationQuote, req.number_of_guests);
   const headcountProposed = hasPendingHeadcountProposal(accommodationQuote);
   const quoteAction = partnerQuoteAction(accommodationQuote.status, { headcountPending });
-  const nights = Math.max(1, differenceInDays(parseISO(req.departure_date), parseISO(req.arrival_date)));
+  const nights = Math.max(1, stayNights(req) ?? 1);
   const accommodationFacts = [
     { label: "Verblijf", value: `${nights === 1 ? "1 nacht" : `${nights} nachten`}, ${req.number_of_guests} personen`, icon: Users },
     { label: "Soort", value: ACCOMMODATION_TYPES.find((t) => t.value === req.accommodation_type)?.label ?? req.accommodation_type, icon: BedDouble },
@@ -556,7 +557,7 @@ const PartnerProjectContent = ({ mode, projectId }: Props) => {
         title={customerLabel}
         icon={<BedDouble />}
         back={{ to: backTo }}
-        description={`${format(parseISO(req.arrival_date), "EEEE d MMMM", { locale: nl })} tot ${format(parseISO(req.departure_date), "EEEE d MMMM yyyy", { locale: nl })}`}
+        description={formatStayPeriod(req, { style: "long" })}
         status={{ label: quoteStatus.label, tone: quoteStatus.tone }}
       >
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

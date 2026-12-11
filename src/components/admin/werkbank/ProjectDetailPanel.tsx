@@ -22,6 +22,7 @@ import { SendTermsRequestButton } from "@/components/admin/SendTermsRequestButto
 import { PracticalInfoCard } from "@/components/admin/werkbank/PracticalInfoCard";
 import { SnoozeProjectButton } from "@/components/admin/SnoozeProjectButton";
 import { cn } from "@/lib/utils";
+import { formatStayPeriod } from "@/lib/stayPeriod";
 import { ItemDisplayStatusBadge } from "@/components/shared/ItemDisplayStatusBadge";
 import { deriveItemDisplayStatusLoose } from "@/lib/itemStatus";
 import { REFERRAL_STATUS_LABEL, type ReferralStatus } from "@/lib/weddingReferrals";
@@ -606,7 +607,7 @@ export function ProjectDetailPanel({ project }: { project: ProjectSummary | null
               <div className="rounded border bg-background px-3 py-2 text-sm">
                 <div className="font-mono text-xs text-muted-foreground">{detail.lodging.reference_number}</div>
                 <div>
-                  {detail.lodging.number_of_guests} gasten · {detail.lodging.arrival_date} → {detail.lodging.departure_date}
+                  {detail.lodging.number_of_guests} gasten · {formatStayPeriod(detail.lodging)}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">Status: {detail.lodging.status}</div>
               </div>

@@ -15,8 +15,8 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Send, Eye, Edit2, Mail, Users, Calendar, Building2 } from "lucide-react";
-import { format } from "date-fns";
-import { nl } from "date-fns/locale";
+import { Notice } from "@/components/system";
+import { formatStayPeriod, hasStayDates, stayNights } from "@/lib/stayPeriod";
 import { accommodationSetupEmailLines } from "@/lib/accommodationSetup";
 
 interface Partner {
@@ -31,8 +31,10 @@ interface AccommodationRequest {
   customer_name: string;
   customer_company?: string;
   customer_email: string;
-  arrival_date: string;
-  departure_date: string;
+  arrival_date: string | null;
+  departure_date: string | null;
+  period_text?: string | null;
+  nights_requested?: number | null;
   number_of_guests: number;
   accommodation_type: string;
   special_requests?: string;
@@ -71,10 +73,10 @@ export function SendAccommodationQuoteRequestDialog({
   const [emailSubject, setEmailSubject] = useState("");
   const [emailBody, setEmailBody] = useState("");
 
-  const nights = Math.ceil(
-    (new Date(request.departure_date).getTime() - new Date(request.arrival_date).getTime()) /
-      (1000 * 60 * 60 * 24)
-  );
+  // Zonder vastgelegde datums (kort formulier) blokkeert de dialoog het versturen.
+  const datesKnown = hasStayDates(request);
+  const nights = stayNights(request) ?? 0;
+  const periodLine = formatStayPeriod(request, { style: "long" });
 
   // Kamers + verzorging: gedeelde regels, zodat admin-mail en portaal dezelfde
   // wensen tonen.
@@ -96,7 +98,7 @@ We ontvingen een logiesaanvraag die goed bij jullie aanbod past. Graag ontvangen
 
 **Aanvraaggegevens:**
 - Klant: ${request.customer_name}${request.customer_company ? ` (${request.customer_company})` : ""}
-- Periode: ${format(new Date(request.arrival_date), "d MMMM yyyy", { locale: nl })} - ${format(new Date(request.departure_date), "d MMMM yyyy", { locale: nl })} (${nights} nachten)
+- Periode: ${periodLine}${nights ? ` (${nights} nachten)` : ""}
 - Aantal gasten: ${request.number_of_guests} personen
 - Type accommodatie: ${TYPE_LABELS[request.accommodation_type] || request.accommodation_type}${setupLines.length > 0 ? `\n${setupLines.join("\n")}` : ""}
 ${request.special_requests ? `\n**Bijzondere wensen:**\n${request.special_requests}` : ""}
@@ -110,7 +112,7 @@ Bureau Vlieland`;
       setEmailBody(defaultBody);
       setIsEditing(false);
     }
-  }, [open, request, nights, setupLines.join("|")]);
+  }, [open, request, nights, periodLine, setupLines.join("|")]);
 
   const handleSend = () => {
     onSend(emailSubject, emailBody);
@@ -136,6 +138,12 @@ Bureau Vlieland`;
           </DialogDescription>
         </DialogHeader>
 
+        {!datesKnown && (
+          <Notice tone="warning" title="Periode nog niet vastgelegd">
+            Leg eerst aankomst en vertrek vast bij de aanvraag. Partners kunnen zonder datums geen offerte maken.
+          </Notice>
+        )}
+
         {/* Recipients */}
         <div className="space-y-2">
           <Label className="text-sm font-medium">Ontvangers ({selectedPartners.length})</Label>
@@ -155,7 +163,7 @@ Bureau Vlieland`;
         <div className="grid grid-cols-3 gap-3 text-sm">
           <div className="flex items-center gap-2 p-2 bg-muted rounded">
             <Calendar className="h-4 w-4 text-muted-foreground" />
-            <span>{nights} nachten</span>
+            <span>{nights ? `${nights} nachten` : "Datums nog open"}</span>
           </div>
           <div className="flex items-center gap-2 p-2 bg-muted rounded">
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -230,7 +238,7 @@ Bureau Vlieland`;
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSending}>
             Annuleren
           </Button>
-          <Button onClick={handleSend} disabled={isSending || !emailSubject || !emailBody}>
+          <Button onClick={handleSend} disabled={isSending || !emailSubject || !emailBody || !datesKnown}>
             <Send className="h-4 w-4 mr-2" />
             {isSending ? "Versturen..." : `Verstuur naar ${selectedPartners.length} partner(s)`}
           </Button>

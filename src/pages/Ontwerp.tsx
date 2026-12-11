@@ -126,7 +126,7 @@ const FunnelDemo = () => {
             <CardContent className="p-6">
               <SuccessScreen
                 title="Uw aanvraag is verstuurd"
-                intro="Controleer uw inbox voor de bevestigingsmail. Binnen 5 werkdagen ontvangt u een voorstel op maat."
+                intro="Controleer uw inbox voor de bevestigingsmail. Meestal binnen een paar werkdagen ontvangt u een voorstel op maat."
                 reference="BV-2026-0418"
                 primary={{ label: "Bekijk uw programmapagina", to: "/ontwerp" }}
                 secondary={{ label: "Terug naar de homepage", to: "/" }}

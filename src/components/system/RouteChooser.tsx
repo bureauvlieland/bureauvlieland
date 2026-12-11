@@ -62,7 +62,7 @@ export const RouteChooser = ({
   id,
   eyebrow = "Uw volgende stap",
   title = "Klaar om te beginnen?",
-  intro = "Vrijblijvend, en binnen 5 werkdagen een voorstel.",
+  intro = "Vrijblijvend, en meestal binnen een paar werkdagen een voorstel.",
   routes = DEFAULT_ROUTES,
 }: RouteChooserProps) => (
   <Section id={id} tone="dark" className={id ? "scroll-mt-24" : undefined}>
