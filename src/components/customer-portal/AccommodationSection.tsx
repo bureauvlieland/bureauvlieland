@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { differenceInDays, format, isPast } from "date-fns";
 import { nl } from "date-fns/locale";
+import { formatStayPeriod, formatStayPeriodWithNights, hasStayDates, stayNights } from "@/lib/stayPeriod";
 import {
   BedDouble,
   Calendar,
@@ -58,8 +59,9 @@ interface AccommodationSectionProps {
 
 const formatPrice = (price: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(price);
 
-const dateSpan = (arrival: string, departure: string) =>
-  `${format(new Date(arrival), "EEE d MMM", { locale: nl })} tot ${format(new Date(departure), "EEE d MMM yyyy", { locale: nl })}`;
+// Zonder vastgelegde datums (kort formulier) staat hier de periode in de woorden van de klant.
+const dateSpan = (arrival: string | null, departure: string | null, periodText?: string | null) =>
+  formatStayPeriod({ arrival_date: arrival, departure_date: departure, period_text: periodText });
 
 /** Klein kopje binnen een kaart, zonder eigen eyebrow-stijl. */
 const Label = ({ children }: { children: React.ReactNode }) => (
@@ -117,13 +119,15 @@ export const AccommodationSection = ({
   const wishChips = useMemo(() => {
     if (!accommodation) return [] as string[];
     const chips: string[] = [];
-    const arrival = new Date(accommodation.arrival_date);
-    const departure = new Date(accommodation.departure_date);
-    if (!Number.isNaN(arrival.getTime()) && !Number.isNaN(departure.getTime())) {
+    if (hasStayDates(accommodation)) {
+      const arrival = new Date(accommodation.arrival_date as string);
+      const departure = new Date(accommodation.departure_date as string);
       const nights = differenceInDays(departure, arrival);
       chips.push(
         `${format(arrival, "d MMM", { locale: nl })} tot ${format(departure, "d MMM", { locale: nl })}${nights > 0 ? ` · ${nights} ${nights === 1 ? "nacht" : "nachten"}` : ""}`,
       );
+    } else if (accommodation.period_text?.trim()) {
+      chips.push(formatStayPeriodWithNights(accommodation));
     }
     if (accommodation.number_of_guests) chips.push(`${accommodation.number_of_guests} personen`);
     const rooms = summarizeRooms(accommodation);
@@ -144,7 +148,7 @@ export const AccommodationSection = ({
   }, [accommodation]);
 
   const numberOfNights = accommodation
-    ? differenceInDays(new Date(accommodation.departure_date), new Date(accommodation.arrival_date))
+    ? (stayNights(accommodation) ?? 1)
     : selectedDates.length > 1
       ? selectedDates.length - 1
       : 1;
@@ -167,7 +171,7 @@ export const AccommodationSection = ({
         title="Logiesaanvraag gesloten"
         description={
           <>
-            Bureau Vlieland heeft helaas geen passend logies kunnen vinden voor {dateSpan(accommodation.arrival_date, accommodation.departure_date)},{" "}
+            Bureau Vlieland heeft helaas geen passend logies kunnen vinden voor {dateSpan(accommodation.arrival_date, accommodation.departure_date, accommodation.period_text)},{" "}
             {accommodation.number_of_guests} personen. Heeft u zelf logies gevonden, of kunnen wij anders helpen? Neem gerust contact op.
           </>
         }
@@ -228,7 +232,7 @@ export const AccommodationSection = ({
                 )}
                 <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
                   <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                  {dateSpan(accommodation.arrival_date, accommodation.departure_date)}
+                  {dateSpan(accommodation.arrival_date, accommodation.departure_date, accommodation.period_text)}
                   <span aria-hidden="true">·</span>
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   {accommodation.number_of_guests} personen

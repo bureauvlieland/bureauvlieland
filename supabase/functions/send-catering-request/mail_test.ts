@@ -22,10 +22,10 @@ Deno.test("onderwerpen dragen het dossiernummer", () => {
   assertEquals(bureauSubject(input), "Nieuwe cateringaanvraag: Groepsdiner op locatie · 40 personen · zaterdag 6 juni 2027 (BV-2611-0042)");
 });
 
-Deno.test("klantmail: u-vorm, 5 werkdagen zoals de site belooft, tekst ontsmet", () => {
+Deno.test("klantmail: u-vorm, dezelfde termijn als de site belooft, tekst ontsmet", () => {
   const html = buildCustomerHtml(input);
   assertStringIncludes(html, "Beste Anna &amp; Bram");
-  assertStringIncludes(html, "binnen 5 werkdagen");
+  assertStringIncludes(html, "meestal binnen een paar werkdagen");
   assertStringIncludes(html, "&lt;b&gt;vega&lt;/b&gt;");
   assertEquals(html.includes("<b>vega</b>"), false);
   assertEquals(html.includes("2 werkdagen"), false);
@@ -43,7 +43,7 @@ Deno.test("beide mails: geen BBQ, chefs of gedachtestreepjes", () => {
 Deno.test("bureaumail: Aan zet met de beloofde termijn en een deeplink naar de aanvraag", () => {
   const html = buildBureauHtml(input);
   assertStringIncludes(html, "Aan zet:");
-  assertStringIncludes(html, "binnen 5 werkdagen");
+  assertStringIncludes(html, "meestal binnen een paar werkdagen");
   assertStringIncludes(html, adminRequestUrl("https://bureauvlieland.nl", input.requestId));
   assertStringIncludes(html, "/admin/aanvragen/11111111-1111-4111-8111-111111111111");
   assertEquals(html.includes("/admin/projecten\""), false);

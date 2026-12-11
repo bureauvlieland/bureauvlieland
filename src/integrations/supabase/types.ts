@@ -426,7 +426,7 @@ export type Database = {
           accommodation_type: string
           admin_notes: string | null
           archived_at: string | null
-          arrival_date: string
+          arrival_date: string | null
           attribution: Json | null
           board_preference: string | null
           budget_range: string | null
@@ -437,9 +437,9 @@ export type Database = {
           customer_company: string | null
           customer_email: string
           customer_name: string
-          customer_phone: string
+          customer_phone: string | null
           customer_token: string
-          departure_date: string
+          departure_date: string | null
           dietary_notes: string | null
           expires_at: string
           facilities_required: Json | null
@@ -448,7 +448,9 @@ export type Database = {
           id: string
           linked_program_id: string | null
           location_preference: Json | null
+          nights_requested: number | null
           number_of_guests: number
+          period_text: string | null
           quotes_declined_count: number
           quotes_requested_count: number
           reference_number: string | null
@@ -466,7 +468,7 @@ export type Database = {
           accommodation_type?: string
           admin_notes?: string | null
           archived_at?: string | null
-          arrival_date: string
+          arrival_date?: string | null
           attribution?: Json | null
           board_preference?: string | null
           budget_range?: string | null
@@ -477,9 +479,9 @@ export type Database = {
           customer_company?: string | null
           customer_email: string
           customer_name: string
-          customer_phone: string
+          customer_phone?: string | null
           customer_token?: string
-          departure_date: string
+          departure_date?: string | null
           dietary_notes?: string | null
           expires_at?: string
           facilities_required?: Json | null
@@ -488,7 +490,9 @@ export type Database = {
           id?: string
           linked_program_id?: string | null
           location_preference?: Json | null
+          nights_requested?: number | null
           number_of_guests: number
+          period_text?: string | null
           quotes_declined_count?: number
           quotes_requested_count?: number
           reference_number?: string | null
@@ -506,7 +510,7 @@ export type Database = {
           accommodation_type?: string
           admin_notes?: string | null
           archived_at?: string | null
-          arrival_date?: string
+          arrival_date?: string | null
           attribution?: Json | null
           board_preference?: string | null
           budget_range?: string | null
@@ -517,9 +521,9 @@ export type Database = {
           customer_company?: string | null
           customer_email?: string
           customer_name?: string
-          customer_phone?: string
+          customer_phone?: string | null
           customer_token?: string
-          departure_date?: string
+          departure_date?: string | null
           dietary_notes?: string | null
           expires_at?: string
           facilities_required?: Json | null
@@ -528,7 +532,9 @@ export type Database = {
           id?: string
           linked_program_id?: string | null
           location_preference?: Json | null
+          nights_requested?: number | null
           number_of_guests?: number
+          period_text?: string | null
           quotes_declined_count?: number
           quotes_requested_count?: number
           reference_number?: string | null

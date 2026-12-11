@@ -2,14 +2,18 @@
  * Eén bron voor de beloftes die op de site staan (besluit Erwin, 18 september
  * 2026, zie docs/plan-design-systeem.md). Gebruik deze constanten in plaats
  * van losse teksten, zodat de site nergens iets anders belooft dan hier staat.
+ *
+ * 11 december 2026: geen harde termijn meer ("binnen 5 werkdagen"), maar
+ * "meestal binnen een paar werkdagen". Geldt voor de hele site en voor de
+ * bevestigingsmails (migratie 20261218100000_logies-aanvraag-kort-formulier).
  */
 export const RESPONSE_TIME = {
   /** In een lopende zin: "wij sturen u {within} een voorstel". */
-  within: "binnen 5 werkdagen",
+  within: "meestal binnen een paar werkdagen",
   /** Korte regel onder een knop of in een USP-rij. */
-  short: "Binnen 5 werkdagen een voorstel",
+  short: "Meestal binnen een paar werkdagen een voorstel",
   /** Volledige zin. */
-  sentence: "Binnen 5 werkdagen ontvangt u een voorstel op maat.",
+  sentence: "Meestal binnen een paar werkdagen ontvangt u een voorstel op maat.",
 } as const;
 
 /**

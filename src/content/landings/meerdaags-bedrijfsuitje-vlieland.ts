@@ -93,7 +93,7 @@ export const meerdaagsBedrijfsuitjeVlieland: LandingContent = {
     {
       question: "Welke logies zijn geschikt voor een meerdaags bedrijfsuitje?",
       answer:
-        "Hotels in dorp Oost-Vlieland, een groepsaccommodatie aan de duinrand of een hotel met blokboeking. Wij kiezen op basis van groepsgrootte, gewenste sfeer en budget.",
+        "Hotels in dorp Oost-Vlieland, een groepsaccommodatie aan de duinrand of een hotel met blokboeking. Wij vragen offertes op die passen bij groepsgrootte, gewenste sfeer en budget; u kiest zelf.",
     },
     {
       question: "Wat is er 's avonds te doen tijdens een meerdaags bedrijfsuitje op Vlieland?",

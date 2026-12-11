@@ -13,8 +13,8 @@ export interface InvoicingLodgingRow {
   customer_name: string;
   customer_company: string | null;
   number_of_guests: number;
-  arrival_date: string;
-  departure_date: string;
+  arrival_date: string | null;
+  departure_date: string | null;
   completion_status: string | null;
   completed_at: string | null;
   selected_quote: { accommodation_name: string | null } | null;
@@ -39,8 +39,9 @@ export const InvoicingLodgingCard = ({ item }: { item: InvoicingLodgingRow }) =>
             {item.selected_quote?.accommodation_name && <span>{item.selected_quote.accommodation_name}</span>}
             <span className="flex items-center gap-1.5">
               <Calendar className="h-4 w-4" />
-              {format(new Date(item.arrival_date), "d MMM", { locale: nl })} –{" "}
-              {format(new Date(item.departure_date), "d MMM yyyy", { locale: nl })}
+              {item.arrival_date && item.departure_date
+                ? `${format(new Date(item.arrival_date), "d MMM", { locale: nl })} – ${format(new Date(item.departure_date), "d MMM yyyy", { locale: nl })}`
+                : "Periode nog niet vastgelegd"}
             </span>
             <span className="flex items-center gap-1.5">
               <Users className="h-4 w-4" />

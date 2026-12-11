@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { differenceInDays, format, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
+import { formatStayPeriod, stayNights } from "@/lib/stayPeriod";
 import { Building2, Calendar, FileText, Loader2, MessageSquare, Moon, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice, Pill } from "@/components/system";
@@ -28,10 +29,12 @@ interface AccommodationRequest {
   id: string;
   customer_name: string;
   customer_email: string;
-  customer_phone: string;
+  customer_phone: string | null;
   customer_company: string | null;
-  arrival_date: string;
-  departure_date: string;
+  arrival_date: string | null;
+  departure_date: string | null;
+  period_text?: string | null;
+  nights_requested?: number | null;
   number_of_guests: number;
   accommodation_type: string;
   room_count: number | null;
@@ -115,14 +118,14 @@ export const PartnerAccommodationRequestCard = ({ request, quote, onOpen, partne
 
   const status = partnerQuoteStatus(quote?.status);
   const customerLabel = request.customer_company || request.customer_name;
-  const nights = Math.max(1, differenceInDays(parseISO(request.departure_date), parseISO(request.arrival_date)));
+  const nights = Math.max(1, stayNights(request) ?? 1);
   const typeLabel = ACCOMMODATION_TYPES.find((t) => t.value === request.accommodation_type)?.label;
   const locationLabels = request.location_preference.map((loc) => LOCATION_PREFERENCES.find((l) => l.value === loc)?.label).filter(Boolean) as string[];
   const budgetLabel = BUDGET_RANGES.find((b) => b.value === request.budget_range)?.label;
   const isNew = !quote?.submitted_at && new Date(request.created_at).getTime() > Date.now() - 24 * 60 * 60 * 1000;
   const closed = status.key === "declined" || status.key === "cancelled" || status.key === "not_selected";
 
-  const dates = `${format(parseISO(request.arrival_date), "EEE d MMM", { locale: nl })} tot ${format(parseISO(request.departure_date), "EEE d MMM yyyy", { locale: nl })}`;
+  const dates = formatStayPeriod(request);
   const wishes = [...locationLabels, budgetLabel].filter(Boolean) as string[];
 
   // Aantal gasten gewijzigd na de keuze: de partner bevestigt het nieuwe aantal in de sheet.

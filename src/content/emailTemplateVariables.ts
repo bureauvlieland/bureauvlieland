@@ -6,6 +6,7 @@
 // 21 november 2026: bijgewerkt naar de toestand ná de migraties 20261121120000_notificaties-herinneringen-fase1,
 // 20261121130000_logies-gekozen-templates, 20261121140000_notificaties-teksten-fase1, 20261121160000_partnermails-fase3
 // en 20261121170000_klant-bureau-templates (49 templates; ook de namen in {{#if naam}} tellen mee).
+// 11 december 2026: accommodation_request_customer herschreven (migratie 20261218100000_logies-aanvraag-kort-formulier).
 export const EMAIL_TEMPLATE_VARIABLES: Record<string, string[]> = {
   "accommodation_quote_notification": [
     "accommodation_name",
@@ -28,10 +29,10 @@ export const EMAIL_TEMPLATE_VARIABLES: Record<string, string[]> = {
   ],
   "accommodation_request_customer": [
     "accommodation_type",
-    "arrival_date",
     "customer_name",
-    "departure_date",
     "number_of_guests",
+    "number_of_nights",
+    "period",
     "portal_link"
   ],
   "accommodation_selected_customer": [

@@ -222,10 +222,13 @@ const AdminQuotePreview = () => {
           .eq("id", requestData.linked_accommodation_id)
           .maybeSingle();
 
-        if (accReq) {
+        // Zonder vastgelegde datums (kort formulier) blijft het logiesblok weg.
+        if (accReq && accReq.arrival_date && accReq.departure_date) {
+          const arrivalDate = accReq.arrival_date;
+          const departureDate = accReq.departure_date;
           setAccommodationRequest({
-            arrival_date: accReq.arrival_date,
-            departure_date: accReq.departure_date,
+            arrival_date: arrivalDate,
+            departure_date: departureDate,
             number_of_guests: accReq.number_of_guests,
             accommodation_type: accReq.accommodation_type,
           });
@@ -241,8 +244,8 @@ const AdminQuotePreview = () => {
 
           if (quoteData) {
             const nights = differenceInCalendarDays(
-              new Date(accReq.departure_date),
-              new Date(accReq.arrival_date)
+              new Date(departureDate),
+              new Date(arrivalDate)
             );
             setAccommodationQuote({
               id: quoteData.id,
@@ -252,8 +255,8 @@ const AdminQuotePreview = () => {
               price_per_person_per_night: quoteData.price_per_person_per_night,
               price_includes_vat: quoteData.price_includes_vat ?? true,
               vat_rate: quoteData.vat_rate ?? 9,
-              arrival_date: accReq.arrival_date,
-              departure_date: accReq.departure_date,
+              arrival_date: arrivalDate,
+              departure_date: departureDate,
               nights,
             });
 

@@ -1,4 +1,3 @@
-import { RESPONSE_TIME } from "@/content/promises";
 import { Helmet } from "react-helmet";
 import { Link, useSearchParams } from "react-router-dom";
 import { Navigation } from "@/components/Navigation";
@@ -9,10 +8,10 @@ import { useMemo } from "react";
 import { Container, FunnelHead, Notice, Section, SectionHeader } from "@/components/system";
 
 const HOW_IT_WORKS = [
-  { step: 1, title: "Vul uw wensen in", description: "Datum, groepsgrootte en type accommodatie." },
-  { step: 2, title: "Wij zoeken voor u", description: "Bureau Vlieland vraagt offertes aan bij geschikte accommodaties." },
-  { step: 3, title: "Vergelijk de offertes", description: "U ontvangt een overzicht van alle opties." },
-  { step: 4, title: "Boek via Bureau Vlieland", description: "Wij begeleiden het boekingsproces voor u." },
+  { step: 1, title: "Vul uw wensen in", description: "Periode, groepsgrootte en eventuele voorkeuren. Twee minuten werk." },
+  { step: 2, title: "Wij vragen offertes op", description: "Bij de accommodaties op Vlieland die bij uw groep passen. U hoeft zelf niemand te bellen." },
+  { step: 3, title: "U vergelijkt en kiest", description: "U ontvangt de offertes overzichtelijk bij elkaar en kiest zelf. Niets gevonden? Dan laat u het erbij." },
+  { step: 4, title: "Wij regelen de boeking", description: "Na uw keuze leggen wij de boeking vast, met programma of eten op één factuur als u dat wilt." },
 ];
 
 const LogiesAanvragen = () => {
@@ -65,10 +64,10 @@ const LogiesAanvragen = () => {
   return (
     <>
       <Helmet>
-        <title>Logies aanvragen | Bureau Vlieland</title>
+        <title>Vraag vrijblijvend offertes aan voor logies op Vlieland | Bureau Vlieland</title>
         <meta
           name="description"
-          content="Vraag eenvoudig verblijfsaccommodatie aan voor uw groep op Vlieland. Hotels, vakantiewoningen, groepsaccommodaties en meer."
+          content="Vul één keer uw wensen in. Wij vragen offertes op bij hotels, groepsaccommodaties en campings op Vlieland voor groepen van 20 tot 150 personen. U vergelijkt en kiest zelf. Gratis en vrijblijvend."
         />
       </Helmet>
 
@@ -77,8 +76,8 @@ const LogiesAanvragen = () => {
       <main id="main-content" className="min-h-screen bg-background">
         <FunnelHead
           eyebrow="Logies"
-          title="Vraag logies aan voor uw groep"
-          intro={`Vertel ons uw wensen, dan vragen wij offertes aan bij passende accommodaties op Vlieland en kiest u uit het overzicht. Vrijblijvend. ${RESPONSE_TIME.sentence}`}
+          title="Vraag vrijblijvend offertes aan"
+          intro="Vul één keer uw wensen in. Wij vragen offertes op bij de accommodaties op Vlieland die bij uw groep passen en u vergelijkt en kiest zelf. Gratis en vrijblijvend."
         />
 
         <AccommodationWizard
@@ -88,7 +87,7 @@ const LogiesAanvragen = () => {
           notice={
             hasPrefilledData ? (
               <Notice tone="info" title="Gegevens overgenomen uit uw programma">
-                De datums en groepsgrootte zijn ingevuld; u kunt ze aanpassen.{" "}
+                De periode en groepsgrootte zijn ingevuld; u kunt ze aanpassen.{" "}
                 <Link to="/programma-samenstellen" className="underline underline-offset-2">
                   Terug naar uw programma
                 </Link>

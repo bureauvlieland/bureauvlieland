@@ -20,7 +20,7 @@ interface WizardFooterProps {
   nextDisabled?: boolean;
   nextLoading?: boolean;
   nextLoadingLabel?: string;
-  /** Regel onder de knoppen, bijvoorbeeld "Vrijblijvend. Binnen 5 werkdagen een voorstel." */
+  /** Regel onder de knoppen, bijvoorbeeld "Vrijblijvend. Meestal binnen een paar werkdagen een voorstel." */
   note?: ReactNode;
   className?: string;
 }

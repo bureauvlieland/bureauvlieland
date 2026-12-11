@@ -96,8 +96,9 @@ export async function generateStayOverviewPdf(
   }
 
   // Dates / guests
-  const arrival = format(new Date(request.arrival_date), "EEE d MMM yyyy", { locale: nl });
-  const departure = format(new Date(request.departure_date), "EEE d MMM yyyy", { locale: nl });
+  // Zonder vastgelegde datums (kort formulier) staat hier "nog open".
+  const arrival = request.arrival_date ? format(new Date(request.arrival_date), "EEE d MMM yyyy", { locale: nl }) : "nog open";
+  const departure = request.departure_date ? format(new Date(request.departure_date), "EEE d MMM yyyy", { locale: nl }) : "nog open";
   pdf.setTextColor(...TEXT);
   pdf.text(`Aankomst: ${arrival}`, ML + 5, y + 22);
   pdf.text(`Vertrek: ${departure}`, ML + 70, y + 22);

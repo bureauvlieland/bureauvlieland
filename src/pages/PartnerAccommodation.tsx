@@ -19,10 +19,12 @@ interface AccommodationRequest {
   id: string;
   customer_name: string;
   customer_email: string;
-  customer_phone: string;
+  customer_phone: string | null;
   customer_company: string | null;
-  arrival_date: string;
-  departure_date: string;
+  arrival_date: string | null;
+  departure_date: string | null;
+  period_text?: string | null;
+  nights_requested?: number | null;
   number_of_guests: number;
   accommodation_type: string;
   room_count: number | null;

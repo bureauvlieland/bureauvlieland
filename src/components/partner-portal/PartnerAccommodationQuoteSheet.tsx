@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { FactList, FormField, Notice, OptionCard, OptionGroup, Pill, ResponsiveSheetContent, SuccessScreen } from "@/components/system";
 import { addDays, differenceInDays, format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
+import { formatStayPeriod, stayNights } from "@/lib/stayPeriod";
 import { Ban, BedDouble, Building2, Calendar, Check, Euro, FileText, Loader2, MapPin, Moon, Plus, Send, Trash2, Users, Utensils } from "lucide-react";
 import { ACCOMMODATION_TYPES, BOARD_TYPES, BUDGET_RANGES, LOCATION_PREFERENCES, ROOM_TYPES, getBoardLabel, validateBoardSelection } from "@/types/accommodation";
 import type { RoomConfiguration } from "@/types/accommodation";
@@ -46,10 +47,10 @@ interface AccommodationRequest {
   id: string;
   customer_name: string;
   customer_email: string;
-  customer_phone: string;
+  customer_phone: string | null;
   customer_company: string | null;
-  arrival_date: string;
-  departure_date: string;
+  arrival_date: string | null;
+  departure_date: string | null;
   number_of_guests: number;
   accommodation_type: string;
   room_count: number | null;
@@ -295,7 +296,11 @@ export const PartnerAccommodationQuoteSheet = ({
 
   const status = partnerQuoteStatus(existingQuote?.status);
   const customerLabel = request.customer_company || request.customer_name;
-  const nights = Math.max(1, differenceInDays(parseISO(request.departure_date), parseISO(request.arrival_date)));
+  // Partners zien alleen aanvragen waarvan het bureau de datums heeft vastgelegd;
+  // zonder datums (kort formulier) valt de weergave terug op de periodetekst.
+  const nights = Math.max(1, stayNights(request) ?? 1);
+  const periodLong = formatStayPeriod(request, { style: "long" });
+  const periodShort = formatStayPeriod(request);
   const typeLabel = ACCOMMODATION_TYPES.find((t) => t.value === request.accommodation_type)?.label ?? request.accommodation_type;
   const locationLabels = request.location_preference.map((loc) => LOCATION_PREFERENCES.find((l) => l.value === loc)?.label).filter(Boolean) as string[];
   const budgetLabel = BUDGET_RANGES.find((b) => b.value === request.budget_range)?.label;
@@ -315,7 +320,7 @@ export const PartnerAccommodationQuoteSheet = ({
   const pricePerPersonPerNight = priceTotal && !Number.isNaN(parseFloat(priceTotal)) ? parseFloat(priceTotal) / request.number_of_guests / nights : null;
 
   const requestFacts = [
-    { label: "Periode", value: `${format(parseISO(request.arrival_date), "EEEE d MMMM", { locale: nl })} tot ${format(parseISO(request.departure_date), "EEEE d MMMM yyyy", { locale: nl })} (${nights === 1 ? "1 nacht" : `${nights} nachten`})`, icon: Calendar },
+    { label: "Periode", value: `${periodLong} (${nights === 1 ? "1 nacht" : `${nights} nachten`})`, icon: Calendar },
     { label: "Personen", value: `${request.number_of_guests}`, icon: Users },
     { label: "Soort", value: typeLabel, icon: BedDouble },
     ...(request.room_count || roomTypeLabels.length > 0
@@ -520,7 +525,7 @@ export const PartnerAccommodationQuoteSheet = ({
             <span className="font-medium text-foreground">{customerLabel}</span>
             <span className="inline-flex items-center gap-1">
               <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              {format(parseISO(request.arrival_date), "d MMM", { locale: nl })} tot {format(parseISO(request.departure_date), "d MMM", { locale: nl })}
+              {periodShort}
             </span>
             <span className="inline-flex items-center gap-1">
               <Moon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -843,7 +848,7 @@ export const PartnerAccommodationQuoteSheet = ({
                     partnerName: partnerName || existingQuote.accommodation_name,
                     referenceNumber: request.reference_number ?? null,
                     customerLabel,
-                    dates: [request.arrival_date, request.departure_date],
+                    dates: [request.arrival_date, request.departure_date].filter((d): d is string => !!d),
                     billedTo: request.accommodation_billed_directly || effectiveInvoicingMode === "partner_direct" ? "customer" : "bureau",
                     lines: [{ name: existingQuote.accommodation_name, amountInclVat: existingQuote.price_total || null }],
                     kind: "accommodation",
@@ -862,7 +867,7 @@ export const PartnerAccommodationQuoteSheet = ({
                       requestId: request.id,
                       accommodationName: existingQuote.accommodation_name,
                       customerLabel,
-                      stayLabel: `${format(parseISO(request.arrival_date), "d MMM", { locale: nl })} tot ${format(parseISO(request.departure_date), "d MMM yyyy", { locale: nl })}`,
+                      stayLabel: periodShort,
                       priceTotal: existingQuote.price_total,
                       priceIncludesVat: existingQuote.price_includes_vat ?? true,
                       vatRate: Number(existingQuote.vat_rate ?? 9),

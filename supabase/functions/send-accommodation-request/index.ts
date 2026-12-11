@@ -97,55 +97,66 @@ function getFallbackBureauHtml(request: any, typeLabels: Record<string, string>,
   `;
 }
 
-function getFallbackCustomerHtml(request: any, typeLabels: Record<string, string>, portalUrl: string): string {
-  const safeName = sanitizeHtml(request.customer_name);
-
+/**
+ * Als het databasetemplate accommodation_request_customer ontbreekt: dezelfde
+ * tekst als in migratie 20261218100000_logies-aanvraag-kort-formulier.sql.
+ */
+function getFallbackCustomerHtml(v: {
+  customer_name: string;
+  period: string;
+  number_of_guests: string;
+  number_of_nights: string;
+  accommodation_type: string;
+  portal_link: string;
+}): string {
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #0f766e;">Beste ${safeName},</h2>
-      
-      <p>Bedankt voor uw logies aanvraag bij Bureau Vlieland!</p>
-      
-      <p>Wij hebben uw aanvraag goed ontvangen en gaan op zoek naar de beste accommodatie voor uw groep. 
-         <strong>Binnen enkele werkdagen</strong> ontvangt u één of meerdere offertes van geschikte accommodaties.</p>
-      
-      <div style="background-color: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #16a34a;">
-        <h3 style="margin-top: 0; color: #166534;">📋 Uw aanvraag</h3>
-        <ul style="padding-left: 20px; margin-bottom: 0;">
-          <li><strong>Aankomst:</strong> ${formatDateNL(request.arrival_date)}</li>
-          <li><strong>Vertrek:</strong> ${formatDateNL(request.departure_date)}</li>
-          <li><strong>Aantal gasten:</strong> ${request.number_of_guests}</li>
-          <li><strong>Type accommodatie:</strong> ${typeLabels[request.accommodation_type] || request.accommodation_type}</li>
-        </ul>
-      </div>
-      
-      <div style="background-color: #edf2f7; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
-        <h3 style="margin-top: 0; color: #2d3748;">📊 Volg uw aanvraag</h3>
-        <p style="color: #4a5568;">
-          Bekijk de status van uw aanvraag en vergelijk offertes in uw persoonlijke omgeving:
-        </p>
-        <a href="${portalUrl}" 
-           style="display: inline-block; background-color: #0f766e; color: white; 
-                  padding: 12px 24px; border-radius: 6px; text-decoration: none; 
-                  font-weight: bold; margin-top: 10px;">
-          Bekijk uw aanvraag →
-        </a>
-        <p style="color: #718096; font-size: 12px; margin-top: 15px;">
-          Deze link is persoonlijk en 90 dagen geldig.
-        </p>
-      </div>
-      
-      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 30px 0;">
-      
-      <p>Heeft u nog vragen? Neem gerust contact met ons op:</p>
-      <ul style="list-style: none; padding: 0;">
-        <li>📧 Email: <a href="mailto:hallo@bureauvlieland.nl" style="color: #0066cc;">hallo@bureauvlieland.nl</a></li>
-        <li>📞 Telefoon: 0562 700 208</li>
-      </ul>
-      
-      <p style="margin-top: 30px;">Met vriendelijke groet,<br><strong>Erwin & Team Bureau Vlieland</strong></p>
+      <p>Beste ${v.customer_name},</p>
+      <p>Bedankt voor uw aanvraag. Dit hebben we genoteerd:</p>
+      <table style="border-collapse:collapse;margin:8px 0 16px;">
+        <tr><td style="padding:3px 16px 3px 0;color:#64748b;">Periode:</td><td style="padding:3px 0;"><strong>${v.period}</strong></td></tr>
+        <tr><td style="padding:3px 16px 3px 0;color:#64748b;">Aantal personen:</td><td style="padding:3px 0;"><strong>${v.number_of_guests}</strong></td></tr>
+        <tr><td style="padding:3px 16px 3px 0;color:#64748b;">Aantal nachten:</td><td style="padding:3px 0;"><strong>${v.number_of_nights}</strong></td></tr>
+        <tr><td style="padding:3px 16px 3px 0;color:#64748b;">Type logies:</td><td style="padding:3px 0;"><strong>${v.accommodation_type}</strong></td></tr>
+      </table>
+      <p><strong>Wat er nu gebeurt:</strong> wij checken de beschikbaarheid bij de accommodaties op Vlieland die bij uw groep passen en vragen daar offertes op. Die sturen we u meestal binnen een paar werkdagen overzichtelijk toe. U vergelijkt en kiest zelf. Past er niets bij, dan laat u het erbij, zonder kosten of verplichtingen.</p>
+      <p>De offertes verschijnen ook op <a href="${v.portal_link}">uw persoonlijke pagina</a>, waar u ze naast elkaar kunt bekijken.</p>
+      <p>Klopt er iets niet in bovenstaande gegevens, of wilt u iets toevoegen? Antwoord dan gewoon op deze mail.</p>
+      <p>Met vriendelijke groet,<br>Erwin Soolsma<br>Bureau Vlieland<br>0562 700 208<br><a href="mailto:hallo@bureauvlieland.nl">hallo@bureauvlieland.nl</a></p>
     </div>
   `;
+}
+
+/**
+ * Periode voor in de mail: de datums als die er zijn, anders de tekst van de
+ * klant uit het korte formulier (period_text), anders "nog open".
+ */
+export function describePeriod(request: {
+  arrival_date?: string | null;
+  departure_date?: string | null;
+  period_text?: string | null;
+}): string {
+  if (request.arrival_date && request.departure_date) {
+    return `${formatDateNL(request.arrival_date)} tot ${formatDateNL(request.departure_date)}`;
+  }
+  const text = request.period_text?.trim();
+  return text ? sanitizeHtml(text) : "nog open";
+}
+
+/** Aantal nachten uit de datums, anders het gevraagde aantal, anders "nog open". */
+export function describeNights(request: {
+  arrival_date?: string | null;
+  departure_date?: string | null;
+  nights_requested?: number | null;
+}): string {
+  if (request.arrival_date && request.departure_date) {
+    const nights = Math.round(
+      (new Date(request.departure_date).getTime() - new Date(request.arrival_date).getTime()) / 86_400_000,
+    );
+    if (nights > 0) return String(nights);
+  }
+  if (request.nights_requested && request.nights_requested > 0) return String(request.nights_requested);
+  return "nog open";
 }
 
 Deno.serve(async (req) => {
@@ -217,16 +228,24 @@ Deno.serve(async (req) => {
       "no_max": "Geen maximum",
     };
 
-    // Prepare template variables
+    // Prepare template variables. Sinds het korte formulier (december 2026)
+    // kan een aanvraag zonder datums binnenkomen; period en number_of_nights
+    // vallen dan terug op wat de klant heeft ingevuld.
+    const accommodationTypeLabel =
+      !request.accommodation_type || request.accommodation_type === "no_preference"
+        ? "geen voorkeur"
+        : typeLabels[request.accommodation_type] || request.accommodation_type;
     const templateVariables = {
       customer_name: sanitizeHtml(request.customer_name),
       company_name: sanitizeHtml(request.customer_company) || "",
       customer_email: request.customer_email,
-      customer_phone: sanitizeHtml(request.customer_phone),
-      arrival_date: formatDateNL(request.arrival_date),
-      departure_date: formatDateNL(request.departure_date),
+      customer_phone: sanitizeHtml(request.customer_phone) || "",
+      period: describePeriod(request),
+      arrival_date: request.arrival_date ? formatDateNL(request.arrival_date) : "",
+      departure_date: request.departure_date ? formatDateNL(request.departure_date) : "",
       number_of_guests: String(request.number_of_guests),
-      accommodation_type: typeLabels[request.accommodation_type] || request.accommodation_type,
+      number_of_nights: describeNights(request),
+      accommodation_type: accommodationTypeLabel,
       room_count: request.room_count ? String(request.room_count) : "",
       budget_range: request.budget_range ? (budgetLabels[request.budget_range] || request.budget_range) : "",
       special_requests: sanitizeHtml(request.special_requests) || "",
@@ -236,12 +255,14 @@ Deno.serve(async (req) => {
 
     // Bureau ziet nieuwe logies-aanvraag in admin-dashboard; geen aparte bureau-mail meer.
     const customerTemplate = await getRenderedTemplate(TemplateIds.ACCOMMODATION_REQUEST_CUSTOMER, templateVariables);
-    const customerEmailHtml = customerTemplate?.body || getFallbackCustomerHtml(request, typeLabels, portalUrl);
-    const customerSubject = customerTemplate?.subject || `${subjectPrefix}Bevestiging logies aanvraag - Bureau Vlieland`;
+    const customerEmailHtml = customerTemplate?.body || getFallbackCustomerHtml(templateVariables);
+    const customerSubject = `${subjectPrefix}${customerTemplate?.subject || "Uw logiesaanvraag voor Vlieland is ontvangen"}`;
 
+    // Reply-to is het bureau: een antwoord van de klant komt bij hallo@ binnen.
     await sendEmailViaMailjet([
       {
         From: { Email: "hallo@bureauvlieland.nl", Name: "Bureau Vlieland" },
+        ReplyTo: { Email: "hallo@bureauvlieland.nl", Name: "Bureau Vlieland" },
         To: [{ Email: getRecipientEmail(request.customer_email, origin), Name: request.customer_name }],
         Subject: customerSubject,
         HTMLPart: customerEmailHtml,

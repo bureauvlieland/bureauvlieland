@@ -41,7 +41,7 @@ export const trouwenOpVlieland: LandingContent = {
       columns: 3,
       items: [
         { icon: CalendarHeart, title: "Datum en gasten", text: "U vertelt ons de gewenste datum of periode en het aantal gasten. Meer hoeft u nog niet te weten." },
-        { icon: Handshake, title: "Wij brengen u in contact", text: "Binnen 5 werkdagen hoort u van ons of van onze partner op het eiland, die de bruiloft met u uitwerkt." },
+        { icon: Handshake, title: "Wij brengen u in contact", text: "Meestal binnen een paar werkdagen hoort u van ons of van onze partner op het eiland, die de bruiloft met u uitwerkt." },
         { icon: BedDouble, title: "Gasten op het eiland", text: "Blijven uw gasten een nacht of langer? Wij regelen de overnachtingen en het programma rondom uw dag." },
       ],
     },
@@ -76,7 +76,7 @@ export const trouwenOpVlieland: LandingContent = {
     {
       question: "Hoe snel hoor ik iets?",
       answer:
-        "Binnen 5 werkdagen hoort u van ons of van onze partner op het eiland.",
+        "Meestal binnen een paar werkdagen hoort u van ons of van onze partner op het eiland.",
     },
   ],
   also: [

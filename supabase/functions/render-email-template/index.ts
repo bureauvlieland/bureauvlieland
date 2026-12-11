@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
       const { data: ar } = await supabase
         .from("accommodation_requests")
         .select(
-          "reference_number, customer_name, customer_company, number_of_guests, customer_token, arrival_date, departure_date, created_at",
+          "reference_number, customer_name, customer_company, number_of_guests, customer_token, arrival_date, departure_date, period_text, nights_requested, created_at",
         )
         .eq("id", accommodationId)
         .maybeSingle();
@@ -154,6 +154,11 @@ Deno.serve(async (req) => {
         enriched.arrival_date = enriched.arrival_date ?? ar.arrival_date ?? "";
         enriched.departure_date = enriched.departure_date ?? ar.departure_date ?? "";
         enriched.event_date = enriched.event_date ?? ar.arrival_date ?? "";
+        // Kort formulier (december 2026): zonder datums de periode in de woorden van de klant.
+        enriched.period =
+          enriched.period ??
+          (ar.arrival_date && ar.departure_date ? `${ar.arrival_date} tot ${ar.departure_date}` : ar.period_text || "nog open");
+        enriched.number_of_nights = enriched.number_of_nights ?? (ar.nights_requested ? String(ar.nights_requested) : "nog open");
 
         const portalUrl = `https://bureauvlieland.nl/mijn-logies/${ar.customer_token}`;
         enriched.portal_url = enriched.portal_url ?? portalUrl;

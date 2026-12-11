@@ -13,7 +13,7 @@ export interface ProcessStep {
 const WERKWIJZE_STEPS: ProcessStep[] = [
   { icon: MessageSquare, title: "Uw aanvraag", description: "U vertelt ons groepsgrootte, periode, overnachting en wat u met het programma wilt bereiken." },
   { icon: FileText, title: "Voorstel", description: `${RESPONSE_TIME.within.charAt(0).toUpperCase()}${RESPONSE_TIME.within.slice(1)} ontvangt u een voorstel met het programma en de prijzen per onderdeel.` },
-  { icon: BedDouble, title: "Keuze van het verblijf", description: "Hotel, groepsaccommodatie, camping of een combinatie: wij zijn onafhankelijk en kiezen wat bij uw groep past." },
+  { icon: BedDouble, title: "Keuze van het verblijf", description: "Hotel, groepsaccommodatie, camping of een combinatie: wij vragen offertes op bij de accommodaties die bij uw groep passen en u kiest zelf." },
   { icon: CheckCircle2, title: "Akkoord", description: "U geeft akkoord, wij boeken alle eilandpartners en stemmen de details met u af." },
   { icon: MapPin, title: "Tijdens het verblijf", description: "Wij zijn er. Eén aanspreekpunt op het eiland, ook als er iets anders loopt dan gepland." },
   { icon: Receipt, title: "Eén factuur", description: "Na afloop ontvangt u één overzichtelijke factuur voor het hele programma." },

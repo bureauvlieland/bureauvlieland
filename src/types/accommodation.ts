@@ -22,13 +22,20 @@ export interface AccommodationRequest {
   customer_token: string;
   customer_name: string;
   customer_email: string;
-  customer_phone: string;
+  /** Optioneel sinds het korte formulier (december 2026). */
+  customer_phone: string | null;
   customer_company: string | null;
   reference_number: string | null;
   
-  // Dates and guests
-  arrival_date: string;
-  departure_date: string;
+  // Dates and guests. Sinds het korte formulier (december 2026) komt een
+  // aanvraag binnen met alleen `period_text`; de datums legt het bureau vast
+  // in de Werkbank voordat het offertes uitzet (src/lib/stayPeriod.ts).
+  arrival_date: string | null;
+  departure_date: string | null;
+  /** Vrije tekst van de klant: een datum of "een weekend in mei, flexibel". */
+  period_text?: string | null;
+  /** Door de klant gevraagd aantal nachten; null is "nog open". */
+  nights_requested?: number | null;
   number_of_guests: number;
   
   // Accommodation preferences
@@ -180,36 +187,7 @@ export interface RoomConfiguration {
   images?: { url: string; alt?: string }[];
 }
 
-// Wizard form data
-export interface AccommodationWizardData {
-  // Step 1: Basics
-  arrival_date: Date | undefined;
-  departure_date: Date | undefined;
-  number_of_guests: number;
-  
-  // Step 2: Type
-  accommodation_type: AccommodationType;
-  
-  // Step 3: Rooms
-  room_count: number;
-  room_occupancy: string;
-  room_types: string[];
-  
-  // Step 4: Wishes
-  location_preference: string[];
-  facilities_required: string[];
-  board_preference: string;
-  budget_range: string;
-  special_requests: string;
-
-  
-  // Step 5: Contact
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string;
-  customer_company: string;
-  wants_activities: boolean;
-}
+// Het formulier op /logies-aanvragen staat in src/lib/accommodationRequestForm.ts.
 
 // Options for the wizard
 export const ACCOMMODATION_TYPES = [

@@ -1,61 +1,35 @@
-import { RESPONSE_TIME } from "@/content/promises";
 import { useState, useEffect, useRef, type ReactNode } from "react";
+import { Building2, Mail, Moon, Phone, User, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import {
-  Container,
-  Notice,
-  Section,
-  SectionHeader,
-  StepperBar,
-  SubmitNote,
-  SuccessScreen,
-  WizardFooter,
-} from "@/components/system";
-import { useScrollOnStepChange } from "@/hooks/useScrollOnStepChange";
-import { StepBasics } from "./steps/StepBasics";
-import { StepType } from "./steps/StepType";
-import { StepRooms } from "./steps/StepRooms";
-import { StepWishes } from "./steps/StepWishes";
-import { StepContact } from "./steps/StepContact";
-import { WizardSummary } from "./WizardSummary";
-import type { AccommodationWizardData } from "@/types/accommodation";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Container, FormField, Notice, Section, SuccessScreen, WizardFooter } from "@/components/system";
 import { supabase } from "@/integrations/supabase/client";
 import { buildAttribution } from "@/lib/entryPageTracker";
+import {
+  ACCOMMODATION_FORM_TYPES,
+  EMPTY_ACCOMMODATION_REQUEST_FORM,
+  buildAccommodationRequestInsert,
+  validateAccommodationRequestForm,
+  type AccommodationRequestFormData,
+  type AccommodationRequestFormErrors,
+  type AccommodationRequestFormField,
+} from "@/lib/accommodationRequestForm";
+import type { AccommodationType } from "@/types/accommodation";
 import { toast } from "sonner";
-import { format } from "date-fns";
 import { CART_HANDOFF_KEY, type CartHandoffData } from "@/components/configurator/LogiesSuggestionBanner";
 import { usePublishedBuildingBlocks, getBlockById } from "@/hooks/useBuildingBlocks";
 
-/** `label` staat in de stappenbalk, `next` op de knop die naar deze stap leidt. */
-const STEPS = [
-  { id: 1, key: "basics", label: "Datum en gasten", title: "Wanneer en met hoeveel personen?", description: "Aankomst, vertrek en de grootte van uw groep.", next: "" },
-  { id: 2, key: "type", label: "Type verblijf", title: "Wat voor verblijf zoekt u?", description: "Hotel, vakantiewoning, groepsaccommodatie of camping.", next: "Volgende: type verblijf" },
-  { id: 3, key: "rooms", label: "Kamers", title: "Hoeveel en welke kamers?", description: "Een schatting is genoeg; de accommodatie denkt mee.", next: "Volgende: kamers" },
-  { id: 4, key: "wishes", label: "Wensen", title: "Locatie, verzorging en budget", description: "Alles hier is optioneel, maar helpt ons gericht zoeken.", next: "Volgende: wensen" },
-  { id: 5, key: "contact", label: "Gegevens", title: "Hoe kunnen wij u bereiken?", description: "Op dit adres ontvangt u de offertes.", next: "Volgende: uw gegevens" },
-];
-const STEPPER_STEPS = STEPS.map((s) => ({ key: s.key, label: s.label }));
-
-const defaultFormData: AccommodationWizardData = {
-  arrival_date: undefined,
-  departure_date: undefined,
-  number_of_guests: 20,
-  accommodation_type: "no_preference",
-  room_count: 10,
-  room_occupancy: "2",
-  room_types: [],
-  location_preference: [],
-  facilities_required: [],
-  board_preference: "",
-  budget_range: "",
-  special_requests: "",
-  customer_name: "",
-  customer_email: "",
-  customer_phone: "",
-  customer_company: "",
-  wants_activities: false,
-};
-
+/**
+ * Het korte logiesformulier (besluit Erwin, 11 december 2026): één scherm,
+ * vier verplichte velden, de rest optioneel. De klant beschrijft de periode
+ * in eigen woorden; het bureau legt de datums vast in de Werkbank voordat
+ * het offertes uitzet. De naam `AccommodationWizard` is gebleven omdat de
+ * programma-bouwer en het klantportaal hem zo kennen.
+ */
 interface InitialData {
   arrival_date?: Date;
   departure_date?: Date;
@@ -72,31 +46,41 @@ interface AccommodationWizardProps {
   initialData?: InitialData;
   fromConfigurator?: boolean;
   linkedProgramToken?: string;
-  /** Melding boven de eerste stap, bijvoorbeeld "gegevens overgenomen uit uw programma". */
+  /** Melding boven het formulier, bijvoorbeeld "gegevens overgenomen uit uw programma". */
   notice?: ReactNode;
+}
+
+const OPTIONAL = <span className="font-normal text-muted-foreground">(optioneel)</span>;
+
+/** "vrijdag 7 tot zondag 9 mei 2027" uit de datums van de programma-bouwer. */
+function periodFromDates(arrival?: Date, departure?: Date): string {
+  if (!arrival) return "";
+  const fmt = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+  return departure ? `${fmt.format(arrival)} tot ${fmt.format(departure)}` : fmt.format(arrival);
+}
+
+function nightsFromDates(arrival?: Date, departure?: Date): string {
+  if (!arrival || !departure) return "";
+  const nights = Math.round((departure.getTime() - arrival.getTime()) / 86_400_000);
+  return nights > 0 ? String(nights) : "";
 }
 
 export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, linkedProgramToken, notice }: AccommodationWizardProps) => {
   const { data: allBlocks = [] } = usePublishedBuildingBlocks();
-  const stepperRef = useRef<HTMLDivElement>(null);
-  
-  const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<AccommodationWizardData>(() => {
-    // Merge initial data with defaults
-    if (initialData) {
-      return {
-        ...defaultFormData,
-        arrival_date: initialData.arrival_date,
-        departure_date: initialData.departure_date,
-        number_of_guests: initialData.number_of_guests || defaultFormData.number_of_guests,
-        customer_name: initialData.customer_name || "",
-        customer_email: initialData.customer_email || "",
-        customer_phone: initialData.customer_phone || "",
-        customer_company: initialData.customer_company || "",
-      };
-    }
-    return defaultFormData;
-  });
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const [formData, setFormData] = useState<AccommodationRequestFormData>(() => ({
+    ...EMPTY_ACCOMMODATION_REQUEST_FORM,
+    period_text: periodFromDates(initialData?.arrival_date, initialData?.departure_date),
+    nights_requested: nightsFromDates(initialData?.arrival_date, initialData?.departure_date),
+    number_of_guests: initialData?.number_of_guests ? String(initialData.number_of_guests) : "",
+    customer_name: initialData?.customer_name || "",
+    customer_email: initialData?.customer_email || "",
+    customer_phone: initialData?.customer_phone || "",
+    customer_company: initialData?.customer_company || "",
+  }));
+  const [touched, setTouched] = useState<Partial<Record<AccommodationRequestFormField, boolean>>>({});
+  const [showAllErrors, setShowAllErrors] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [portalToken, setPortalToken] = useState<string | null>(null);
@@ -121,7 +105,7 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
         if (data) {
           setLinkedProgramId(data.id);
           // Pre-fill contact details from the linked program
-          setFormData(prev => ({
+          setFormData((prev) => ({
             ...prev,
             customer_name: prev.customer_name || data.customer_name || "",
             customer_email: prev.customer_email || data.customer_email || "",
@@ -149,46 +133,30 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
     }
   }, [fromConfigurator]);
 
-  useScrollOnStepChange(stepperRef, String(currentStep));
-
-  const updateFormData = (updates: Partial<AccommodationWizardData>) => {
+  const update = (updates: Partial<AccommodationRequestFormData>) => {
     setFormData((prev) => ({ ...prev, ...updates }));
   };
+  const touch = (field: AccommodationRequestFormField) => setTouched((prev) => ({ ...prev, [field]: true }));
 
-  const canProceed = (): boolean => {
-    switch (currentStep) {
-      case 1:
-        return !!(formData.arrival_date && formData.departure_date && formData.number_of_guests > 0);
-      case 2:
-        return !!formData.accommodation_type;
-      case 3:
-        return formData.room_count > 0;
-      case 4:
-        return true; // All optional
-      case 5:
-        return !!(formData.customer_name && formData.customer_email && formData.customer_phone);
-      default:
-        return false;
-    }
-  };
-
-  const handleNext = () => {
-    if (currentStep < STEPS.length) {
-      setCurrentStep((prev) => prev + 1);
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStep > 1) {
-      setCurrentStep((prev) => prev - 1);
-    }
-  };
+  const allErrors: AccommodationRequestFormErrors = validateAccommodationRequestForm(formData);
+  const isValid = Object.keys(allErrors).length === 0;
+  const errorFor = (field: AccommodationRequestFormField) =>
+    showAllErrors || touched[field] ? allErrors[field] : undefined;
 
   const handleSubmit = async () => {
-    if (!canProceed()) return;
+    if (!isValid) {
+      setShowAllErrors(true);
+      formRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+      return;
+    }
 
     setIsSubmitting(true);
     try {
+      const hasCartItems = !!cartHandoff && cartHandoff.cartItems.length > 0;
+      const row = buildAccommodationRequestInsert(formData, {
+        wantsActivities: !!linkedProgramId || hasCartItems || formData.wants_activities,
+      });
+
       // If we have a linked program ID, we need to link to existing program instead of creating new one
       if (linkedProgramId && linkedProgramToken) {
         // Step 1: Insert accommodation request with linked_program_id
@@ -196,25 +164,8 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
         const { data: insertedData, error: insertError } = await supabase
           .from("accommodation_requests")
           .insert({
-            customer_name: formData.customer_name.trim(),
-            customer_email: formData.customer_email.trim().toLowerCase(),
-            customer_phone: formData.customer_phone.trim(),
-            customer_company: formData.customer_company.trim() || null,
-            arrival_date: format(formData.arrival_date!, "yyyy-MM-dd"),
-            departure_date: format(formData.departure_date!, "yyyy-MM-dd"),
-            number_of_guests: formData.number_of_guests,
-            accommodation_type: formData.accommodation_type,
-            room_count: formData.room_count,
-            room_occupancy: formData.room_occupancy,
-            room_types: formData.room_types,
-            location_preference: formData.location_preference,
-            facilities_required: formData.facilities_required,
-            board_preference: formData.board_preference || null,
-            budget_range: formData.budget_range || null,
-            special_requests: formData.special_requests.trim() || null,
-            wants_activities: true, // Already has activities
+            ...row,
             linked_program_id: linkedProgramId, // Link to existing program
-            status: "submitted",
             attribution: buildAttribution(),
           })
           .select("id, customer_token")
@@ -252,27 +203,7 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
       // Original flow: Insert the accommodation request (trigger creates linked program)
       const { data: insertedData, error: insertError } = await supabase
         .from("accommodation_requests")
-        .insert({
-          customer_name: formData.customer_name.trim(),
-          customer_email: formData.customer_email.trim().toLowerCase(),
-          customer_phone: formData.customer_phone.trim(),
-          customer_company: formData.customer_company.trim() || null,
-          arrival_date: format(formData.arrival_date!, "yyyy-MM-dd"),
-          departure_date: format(formData.departure_date!, "yyyy-MM-dd"),
-          number_of_guests: formData.number_of_guests,
-          accommodation_type: formData.accommodation_type,
-          room_count: formData.room_count,
-          room_occupancy: formData.room_occupancy,
-          room_types: formData.room_types,
-          location_preference: formData.location_preference,
-          facilities_required: formData.facilities_required,
-          board_preference: formData.board_preference || null,
-          budget_range: formData.budget_range || null,
-          special_requests: formData.special_requests.trim() || null,
-          wants_activities: formData.wants_activities || (cartHandoff && cartHandoff.cartItems.length > 0),
-          status: "submitted",
-          attribution: buildAttribution(),
-        })
+        .insert({ ...row, attribution: buildAttribution() })
         .select("id, customer_token")
         .single();
 
@@ -280,8 +211,8 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
 
       // Step 2: Fetch the linked program (created by AFTER INSERT trigger)
       // Small delay to ensure trigger has completed
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
       const { data: accommodationWithProgram, error: fetchError } = await supabase
         .from("accommodation_requests")
         .select(`
@@ -300,38 +231,38 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
       // If we have cart items from the configurator, create program_request_items
       const linkedProgram = accommodationWithProgram?.linked_program as { id: string; customer_token: string } | null;
       const data = { id: insertedData.id, customer_token: insertedData.customer_token };
-      
+
       if (cartHandoff && cartHandoff.cartItems.length > 0 && linkedProgram) {
         try {
           // Create program request items from cart
-          const itemsToInsert = cartHandoff.cartItems.map((cartItem) => {
-            const block = getBlockById(allBlocks, cartItem.blockId);
-            if (!block) return null;
+          const itemsToInsert = cartHandoff.cartItems
+            .map((cartItem) => {
+              const block = getBlockById(allBlocks, cartItem.blockId);
+              if (!block) return null;
 
-            return {
-              request_id: linkedProgram.id,
-              block_id: block.id,
-              block_name: block.name,
-              block_category: block.category,
-              block_type: block.block_type,
-              provider_id: block.provider_id || "bureau",
-              provider_name: block.provider?.name || "Bureau Vlieland",
-              provider_email: block.provider?.email || null,
-              day_index: cartItem.dayIndex,
-              preferred_time: cartItem.preferredTime,
-              customer_notes: cartItem.notes || null,
-              price_indication: block.price_adult 
-                ? `€${block.price_adult}${block.price_type === "per_person" ? " p.p." : block.price_type === "per_person_per_day" ? " p.p.p.d." : ""}` 
-                : "Op aanvraag",
-              duration: block.duration || null,
-              status: "pending",
-            };
-          }).filter(Boolean);
+              return {
+                request_id: linkedProgram.id,
+                block_id: block.id,
+                block_name: block.name,
+                block_category: block.category,
+                block_type: block.block_type,
+                provider_id: block.provider_id || "bureau",
+                provider_name: block.provider?.name || "Bureau Vlieland",
+                provider_email: block.provider?.email || null,
+                day_index: cartItem.dayIndex,
+                preferred_time: cartItem.preferredTime,
+                customer_notes: cartItem.notes || null,
+                price_indication: block.price_adult
+                  ? `€${block.price_adult}${block.price_type === "per_person" ? " p.p." : block.price_type === "per_person_per_day" ? " p.p.p.d." : ""}`
+                  : "Op aanvraag",
+                duration: block.duration || null,
+                status: "pending",
+              };
+            })
+            .filter(Boolean);
 
           if (itemsToInsert.length > 0) {
-            const { error: itemsError } = await supabase
-              .from("program_request_items")
-              .insert(itemsToInsert);
+            const { error: itemsError } = await supabase.from("program_request_items").insert(itemsToInsert);
 
             if (itemsError) {
               console.error("Failed to create program items:", itemsError);
@@ -375,13 +306,14 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
 
   if (isComplete) {
     const linkedCount = cartHandoff?.cartItems.length ?? 0;
+    const email = formData.customer_email.trim().toLowerCase();
 
     return (
       <Section spacing="compact">
         <Container size="prose">
           <SuccessScreen
-            title="Uw logiesaanvraag is verstuurd"
-            intro={`Bedankt, ${formData.customer_name}. Wij vragen offertes aan bij passende accommodaties op Vlieland. ${RESPONSE_TIME.sentence} U ontvangt bericht op ${formData.customer_email}.`}
+            title="Bedankt, uw aanvraag is binnen"
+            intro={`We gaan voor u langs de accommodaties en sturen de offertes meestal binnen een paar werkdagen naar ${email}. Heeft u intussen een vraag? Bel 0562 700 208 of mail hallo@bureauvlieland.nl.`}
             primary={portalToken ? { label: "Bekijk uw programmapagina", to: `/mijn-programma/${portalToken}` } : undefined}
             secondary={{ label: "Terug naar de homepage", to: "/" }}
           >
@@ -396,10 +328,10 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
               <div className="rounded-lg border border-border bg-muted/30 p-4">
                 <p className="text-sm font-medium text-foreground">Wat gebeurt er nu?</p>
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-                  <li>Wij beoordelen uw aanvraag.</li>
-                  <li>Wij vragen offertes aan bij geschikte accommodaties.</li>
-                  <li>U ontvangt de verzamelde offertes per e-mail.</li>
-                  <li>U kiest de optie die het beste past.</li>
+                  <li>Wij checken de beschikbaarheid bij de accommodaties die bij uw groep passen.</li>
+                  <li>Wij vragen daar offertes op.</li>
+                  <li>U ontvangt de offertes overzichtelijk bij elkaar per e-mail.</li>
+                  <li>U vergelijkt en kiest zelf. Past er niets bij, dan laat u het erbij.</li>
                 </ol>
               </div>
             </div>
@@ -409,51 +341,189 @@ export const AccommodationWizard = ({ onSuccess, initialData, fromConfigurator, 
     );
   }
 
-  const step = STEPS[currentStep - 1];
-  const isLast = currentStep === STEPS.length;
-
   return (
-    <>
-      <StepperBar ref={stepperRef} steps={STEPPER_STEPS} current={step.key} />
+    <Section spacing="compact" className="pb-floating">
+      <Container size="content">
+        {notice && <div className="mb-6">{notice}</div>}
+        <Card className="p-5 sm:p-6">
+          <p className="mb-6 text-muted-foreground">
+            Vul hieronder uw wensen in. Wij vragen offertes op bij de accommodaties die bij uw groep passen en sturen ze u
+            overzichtelijk toe. Gratis en vrijblijvend, u kiest zelf.
+          </p>
 
-      <Section spacing="compact" className="pb-floating">
-        <Container size="wide">
-          {notice && <div className="mb-6">{notice}</div>}
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="md:col-span-2">
-              <Card className="p-5 sm:p-6">
-                <SectionHeader as="h2" size="md" weight="medium" title={step.title} intro={step.description} className="mb-6" />
-
-                {currentStep === 1 && <StepBasics formData={formData} updateFormData={updateFormData} />}
-                {currentStep === 2 && <StepType formData={formData} updateFormData={updateFormData} />}
-                {currentStep === 3 && <StepRooms formData={formData} updateFormData={updateFormData} />}
-                {currentStep === 4 && <StepWishes formData={formData} updateFormData={updateFormData} />}
-                {currentStep === 5 && (
-                  <StepContact
-                    formData={formData}
-                    updateFormData={updateFormData}
-                    hideActivitiesOption={!!linkedProgramToken}
-                  />
-                )}
-
-                <WizardFooter
-                  className="mt-8 border-t border-border"
-                  onBack={currentStep > 1 ? handleBack : undefined}
-                  onNext={isLast ? handleSubmit : handleNext}
-                  nextLabel={isLast ? "Aanvraag versturen" : STEPS[currentStep].next}
-                  nextDisabled={!canProceed()}
-                  nextLoading={isSubmitting}
-                  note={isLast ? <SubmitNote /> : undefined}
+          <form
+            ref={formRef}
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSubmit();
+            }}
+            className="space-y-8"
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Naam" htmlFor="logies-naam" required leading={<User />} error={errorFor("customer_name")}>
+                <Input
+                  type="text"
+                  placeholder="Uw naam"
+                  autoComplete="name"
+                  value={formData.customer_name}
+                  onChange={(e) => update({ customer_name: e.target.value })}
+                  onBlur={() => touch("customer_name")}
+                  maxLength={100}
                 />
-              </Card>
+              </FormField>
+
+              <FormField
+                label="E-mailadres"
+                htmlFor="logies-email"
+                required
+                leading={<Mail />}
+                help="Op dit adres ontvangt u de offertes."
+                error={errorFor("customer_email")}
+              >
+                <Input
+                  type="email"
+                  placeholder="uw@email.nl"
+                  autoComplete="email"
+                  value={formData.customer_email}
+                  onChange={(e) => update({ customer_email: e.target.value })}
+                  onBlur={() => touch("customer_email")}
+                  maxLength={255}
+                />
+              </FormField>
+
+              <FormField label="Periode" htmlFor="logies-periode" required error={errorFor("period_text")}>
+                <Input
+                  type="text"
+                  placeholder="Datum, of bijvoorbeeld: een weekend in mei, flexibel"
+                  value={formData.period_text}
+                  onChange={(e) => update({ period_text: e.target.value })}
+                  onBlur={() => touch("period_text")}
+                  maxLength={200}
+                />
+              </FormField>
+
+              <FormField label="Aantal personen" htmlFor="logies-personen" required leading={<Users />} error={errorFor("number_of_guests")}>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  placeholder="Bijvoorbeeld 40"
+                  value={formData.number_of_guests}
+                  onChange={(e) => update({ number_of_guests: e.target.value })}
+                  onBlur={() => touch("number_of_guests")}
+                />
+              </FormField>
             </div>
 
-            <aside className="hidden md:block">
-              <WizardSummary formData={formData} currentStep={currentStep} />
-            </aside>
-          </div>
-        </Container>
-      </Section>
-    </>
+            <div className="space-y-4">
+              <p className="text-sm font-medium text-foreground">Handig voor ons, maar niet verplicht</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label={<>Telefoonnummer {OPTIONAL}</>}
+                  htmlFor="logies-telefoon"
+                  leading={<Phone />}
+                  help="Handig als we een korte vraag hebben"
+                >
+                  <Input
+                    type="tel"
+                    placeholder="06 12345678"
+                    autoComplete="tel"
+                    value={formData.customer_phone}
+                    onChange={(e) => update({ customer_phone: e.target.value })}
+                    maxLength={20}
+                  />
+                </FormField>
+
+                <FormField label={<>Organisatie {OPTIONAL}</>} htmlFor="logies-organisatie" leading={<Building2 />}>
+                  <Input
+                    type="text"
+                    placeholder="Bedrijf, vereniging of familie"
+                    autoComplete="organization"
+                    value={formData.customer_company}
+                    onChange={(e) => update({ customer_company: e.target.value })}
+                    maxLength={100}
+                  />
+                </FormField>
+
+                <FormField label={<>Aantal nachten {OPTIONAL}</>} htmlFor="logies-nachten" leading={<Moon />} error={errorFor("nights_requested")}>
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    placeholder="Bijvoorbeeld 2"
+                    value={formData.nights_requested}
+                    onChange={(e) => update({ nights_requested: e.target.value })}
+                    onBlur={() => touch("nights_requested")}
+                  />
+                </FormField>
+              </div>
+
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium leading-none">Type logies {OPTIONAL}</legend>
+                <RadioGroup
+                  value={formData.accommodation_type}
+                  onValueChange={(value) => update({ accommodation_type: value as AccommodationType })}
+                  className="grid gap-2 sm:grid-cols-4"
+                >
+                  {ACCOMMODATION_FORM_TYPES.map((type) => (
+                    <Label
+                      key={type.value}
+                      htmlFor={`logies-type-${type.value}`}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg border border-border p-3 font-normal has-[[data-state=checked]]:border-primary"
+                    >
+                      <RadioGroupItem id={`logies-type-${type.value}`} value={type.value} />
+                      {type.label}
+                    </Label>
+                  ))}
+                </RadioGroup>
+              </fieldset>
+
+              <FormField
+                label={<>Wensen of opmerkingen {OPTIONAL}</>}
+                htmlFor="logies-wensen"
+                help="Bijvoorbeeld budget per persoon, ook een programma of eten, of combinatie van accommodaties"
+              >
+                <Textarea
+                  rows={4}
+                  value={formData.special_requests}
+                  onChange={(e) => update({ special_requests: e.target.value })}
+                  maxLength={2000}
+                />
+              </FormField>
+
+              {!linkedProgramToken && (
+                <label htmlFor="logies-activiteiten" className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-4">
+                  <Checkbox
+                    id="logies-activiteiten"
+                    checked={formData.wants_activities}
+                    onCheckedChange={(checked) => update({ wants_activities: checked === true })}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    <span className="block text-sm font-medium text-foreground">Wij willen ook een programma, eten of de overtocht</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      Dan denken wij meteen mee en komt alles op één factuur.
+                    </span>
+                  </span>
+                </label>
+              )}
+            </div>
+
+            <WizardFooter
+              className="border-t border-border"
+              nextType="submit"
+              nextLabel="Verstuur aanvraag"
+              nextLoading={isSubmitting}
+              note={
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  U zit nergens aan vast. We reageren meestal binnen een paar werkdagen.
+                </p>
+              }
+            />
+          </form>
+        </Card>
+      </Container>
+    </Section>
   );
 };
