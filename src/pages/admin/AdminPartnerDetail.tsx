@@ -97,6 +97,7 @@ interface Partner {
   agreed_commission_terms?: unknown;
   agreed_commission_at?: string | null;
   agreed_commission_agreement_id?: string | null;
+  agreements_deferred_until?: string | null;
 }
 
 interface RelatedRequest {
@@ -184,6 +185,7 @@ const AdminPartnerDetail = () => {
     map_api_key: "",
     receives_wedding_referrals: false,
     wedding_referral_email: "",
+    agreements_deferred_until: "",
   });
   const [isLoading, setIsLoading] = useState(!isNew);
   const [isSaving, setIsSaving] = useState(false);
@@ -249,6 +251,7 @@ const AdminPartnerDetail = () => {
         map_api_key: (data as any).map_api_key || "",
         receives_wedding_referrals: data.receives_wedding_referrals ?? false,
         wedding_referral_email: data.wedding_referral_email || "",
+        agreements_deferred_until: data.agreements_deferred_until || "",
       });
     } catch (error) {
       reportError(error, { where: "AdminPartnerDetail: Error fetching partner" });
@@ -493,6 +496,7 @@ const AdminPartnerDetail = () => {
             map_api_key: formData.map_api_key || null,
             receives_wedding_referrals: formData.receives_wedding_referrals,
             wedding_referral_email: formData.wedding_referral_email.trim() || null,
+            agreements_deferred_until: formData.agreements_deferred_until || null,
           } as any)
           .eq("id", id);
 
@@ -983,6 +987,24 @@ const AdminPartnerDetail = () => {
                   )}
 
                   {partner && <AgreedCommissionSummary partner={partner} />}
+
+                  {/* Akkoord verplicht: docs/plan-partnerafspraken-commissie.md, Akkoord verplicht */}
+                  {!isNew && (
+                    <div className="space-y-2">
+                      <Label htmlFor="agreements_deferred_until">Akkoord op afspraken uitgesteld tot en met</Label>
+                      <Input
+                        id="agreements_deferred_until"
+                        type="date"
+                        value={formData.agreements_deferred_until}
+                        onChange={(e) => handleChange("agreements_deferred_until", e.target.value)}
+                        className="w-48"
+                      />
+                      <p className="text-xs text-slate-500">
+                        Zolang een gepubliceerde afspraak op akkoord wacht, ziet de partner in het portaal alleen de pagina Afspraken. Vul hier een datum in
+                        om de partner tot en met die dag toch door te laten, bijvoorbeeld tot na het gesprek over de voorwaarden. Leeg = akkoord verplicht.
+                      </p>
+                    </div>
+                  )}
 
                   {/* MAP Koppeling */}
                   <div className="space-y-2">

@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
-import { useNavigate, Link, useLocation, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, Link, useLocation, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import {
   SidebarProvider,
@@ -22,13 +22,47 @@ import { useToast } from "@/hooks/use-toast";
 import logoImage from "@/assets/logo.png";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { usePartnerCompleteness } from "@/hooks/usePartnerCompleteness";
+import { usePartnerPortalAgreements } from "@/hooks/usePartnerAgreements";
+import { agreementGate, agreementGateAllows } from "@/lib/partnerAgreements";
 import { partnerMenu, profileStrengthTone } from "@/lib/partnerPortalView";
 import { PartnerPortalProvider } from "./PartnerPortalContext";
 import { impersonateSuffix, type PartnerInfo } from "@/lib/partnerPortalContext";
 
 export { type PartnerInfo };
 
-const PARTNER_COLUMNS = "id, name, email, contact_email, partner_token, commission_percentage, accommodation_commission_percentage, partner_type, map_tenant_slug, accommodation_description";
+const PARTNER_COLUMNS =
+  "id, name, email, contact_email, partner_token, commission_percentage, accommodation_commission_percentage, partner_type, map_tenant_slug, accommodation_description, is_active, receives_wedding_referrals, agreements_deferred_until";
+
+const vandaag = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Akkoord verplicht (docs/plan-partnerafspraken-commissie.md, Akkoord
+ * verplicht): zolang een gepubliceerde afspraak op akkoord wacht, stuurt het
+ * portaal elke pagina door naar Afspraken. Een beheerder die meekijkt gaat
+ * altijd door, en een beheerder kan het akkoord per partner uitstellen.
+ * Tot de afspraken geladen zijn, blijft de pagina staan: liever één keer
+ * doorsturen dan een flits van de werkbank.
+ */
+const AgreementGate = ({ partner, isImpersonating, urlSuffix, children }: { partner: PartnerInfo; isImpersonating: boolean; urlSuffix: string; children: ReactNode }) => {
+  const location = useLocation();
+  const { agreements, acceptances, isLoading } = usePartnerPortalAgreements(isImpersonating ? null : partner.id);
+  if (isImpersonating || agreementGateAllows(location.pathname)) return <>{children}</>;
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center">
+        <LoadingState label="Partnerportaal laden…" />
+      </div>
+    );
+  }
+  const gate = agreementGate(
+    agreements,
+    acceptances,
+    { id: partner.id, name: partner.name, is_active: partner.is_active ?? true, receives_wedding_referrals: partner.receives_wedding_referrals ?? false, partner_type: partner.partner_type, agreements_deferred_until: partner.agreements_deferred_until },
+    vandaag(),
+  );
+  if (gate.blocked) return <Navigate to={`/partner/afspraken${urlSuffix}`} replace />;
+  return <>{children}</>;
+};
 
 const PartnerProfileStrength = ({ score, urlSuffix }: { score: number; urlSuffix: string }) => (
   <Link to={`/partner/profiel${urlSuffix}`} className="block">
@@ -266,7 +300,9 @@ export const PartnerLayout = ({ children }: PartnerLayoutProps) => {
         onLogout={handleLogout}
         profileStrength={<LiveProfileStrength partnerId={partner.id} urlSuffix={urlSuffix} />}
       >
-        {children}
+        <AgreementGate partner={partner} isImpersonating={isImpersonating} urlSuffix={urlSuffix}>
+          {children}
+        </AgreementGate>
         <ChatWidget
           source="partner_portal"
           sourcePartnerId={partner.id}

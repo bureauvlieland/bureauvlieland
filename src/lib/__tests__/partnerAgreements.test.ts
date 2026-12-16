@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   acceptanceMatrix,
+  agreementGate,
+  agreementGateAllows,
   agreementMailSummaries,
   agreementsForPartner,
   commissionTermsSummary,
@@ -162,6 +164,45 @@ describe("stand per partner", () => {
     expect(weddingAgreementAccepted(alle, [], paal50)?.state).toBe("open");
     expect(weddingAgreementAccepted([afspraak({ status: "draft" })], [], paal50)).toBeNull();
     expect(weddingAgreementAccepted(alle, [], tuktuk)).toBeNull();
+  });
+});
+
+describe("akkoord verplicht", () => {
+  const logies = afspraak({ key: "commissie-logies", applies_to: "all", effective_from: "2027-01-01" });
+
+  it("blokkeert zolang een gepubliceerde afspraak op akkoord wacht, ook voor de ingangsdatum", () => {
+    const gate = agreementGate([logies], [], paal50, "2026-12-20");
+    expect(gate.blocked).toBe(true);
+    expect(gate.open.map((s) => s.agreement.id)).toEqual([logies.id]);
+  });
+
+  it("laat door na akkoord, bij een concept en zonder afspraken", () => {
+    expect(agreementGate([logies], [akkoord(logies.id, "paal-50", 1)], paal50, "2026-12-20").blocked).toBe(false);
+    expect(agreementGate([afspraak({ status: "draft" })], [], paal50, "2026-12-20").blocked).toBe(false);
+    expect(agreementGate([], [], paal50, "2026-12-20").blocked).toBe(false);
+  });
+
+  it("blokkeert opnieuw bij een nieuwe versie", () => {
+    const v2 = afspraak({ key: "commissie-logies", applies_to: "all", version: 2 });
+    expect(agreementGate([logies, v2], [akkoord(logies.id, "paal-50", 1)], paal50, "2026-12-20").blocked).toBe(true);
+  });
+
+  it("uitstel door een beheerder geldt tot en met de datum", () => {
+    const uitgesteld = { ...paal50, agreements_deferred_until: "2027-01-15" };
+    expect(agreementGate([logies], [], uitgesteld, "2027-01-15").blocked).toBe(false);
+    expect(agreementGate([logies], [], uitgesteld, "2027-01-16").blocked).toBe(true);
+    expect(agreementGate([logies], [], uitgesteld, "2027-01-16").deferredUntil).toBe("2027-01-15");
+  });
+
+  it("een beheerder die meekijkt wordt niet geblokkeerd", () => {
+    expect(agreementGate([logies], [], paal50, "2026-12-20", { isImpersonating: true }).blocked).toBe(false);
+  });
+
+  it("de pagina Afspraken en het inloggen blijven bereikbaar", () => {
+    expect(agreementGateAllows("/partner/afspraken")).toBe(true);
+    expect(agreementGateAllows("/partner/reset-password")).toBe(true);
+    expect(agreementGateAllows("/partner/werkbank")).toBe(false);
+    expect(agreementGateAllows("/partner/facturatie")).toBe(false);
   });
 });
 

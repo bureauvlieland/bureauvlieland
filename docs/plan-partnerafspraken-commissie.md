@@ -3,8 +3,8 @@
 Status: onderzoek en plan 9 december 2026; de twee conceptafspraken staan in
 migratie `20261209120000_partnerafspraken-commissie.sql` (versie 1, ingang
 1 januari 2027, status concept). Alle vijf fasen gebouwd op 9 december, de
-herinnering na 14 dagen op 10 december (zie Voortgang). Publiceren blijft
-handwerk in Systeem, Partnerafspraken.
+herinnering na 14 dagen op 10 december, akkoord verplicht op 16 december
+(zie Voortgang). Publiceren blijft handwerk in Systeem, Partnerafspraken.
 
 ## Voortgang
 
@@ -41,6 +41,32 @@ mail, een gepubliceerde versie heeft de knop "Partners mailen" (of "Nog
 niet gemailde partners mailen"), en onder de status staat hoeveel partners
 de mail kregen (`usePartnerAgreementMailSummaries`, `agreementMailSummaries`
 met test).
+
+**Akkoord verplicht (16 december 2026).** Vraag Erwin: de partners krijgen
+één eigen mailing (ontwikkelingen, visie, werkwijze, presentatie bijwerken,
+afspraak inplannen) en geen aparte publicatiemail; wie inlogt, moet eerst
+akkoord geven en kan het portaal anders niet gebruiken; de voorwaarden
+blijven bespreekbaar in het gesprek. Gebouwd: (1) het publicatiedialoog
+heeft naast "Publiceren en mailen" nu ook "Publiceren zonder mail"; mailen
+kan later alsnog met "Partners mailen". (2) `agreementGate` in
+`src/lib/partnerAgreements.ts` (getest): zolang een gepubliceerde afspraak
+voor de partner op akkoord wacht (nieuw of nieuwe versie), stuurt
+`PartnerLayout` elke portaalpagina door naar `/partner/afspraken`; die
+pagina toont bovenaan "Voordat u verder kunt" met het contactadres. Een
+beheerder die meekijkt wordt nooit geblokkeerd. De ingangsdatum telt niet:
+een afspraak met ingang 1 januari blokkeert vanaf publicatie, zodat de
+partner hem ziet zodra hij inlogt. (3) Noodroute: migratie
+`20261219100000_partnerafspraken-akkoord-verplicht.sql` voegt
+`partners.agreements_deferred_until` toe; in de admin staat het veld
+"Akkoord op afspraken uitgesteld tot en met" onder de commissievelden van
+het partnerprofiel. Tot en met die datum mag de partner zonder akkoord
+verder (de pagina Afspraken meldt dat), daarna blokkeert het portaal weer.
+Alleen een beheerder mag het veld zetten (uitbreiding van de bestaande
+trigger `partners_protect_agreed_commission`). Niet geblokkeerd: partners
+zonder portaalaccount, die krijgen ook geen mailing; de herinnering na 14
+dagen blijft lopen. Volgorde voor Erwin: PR mergen en de backend-deploy
+afwachten, de twee afspraken publiceren zonder mail, dan de mailing
+versturen via de partnerlijst.
 
 **Herinnering na 14 dagen (10 december 2026).** Eigen dagelijkse job, niet
 via de digest: edge function `send-agreement-reminders` (service role, geen

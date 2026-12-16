@@ -305,13 +305,23 @@ const AdminPartnerAgreements = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Versie {publiceer?.version} publiceren?</AlertDialogTitle>
             <AlertDialogDescription>
-              Partners waarvoor deze afspraak geldt ({publiceer ? APPLIES_TO_LABEL[publiceer.applies_to as AgreementAppliesTo] ?? publiceer.applies_to : ""}) zien hem direct in
-              hun portaal met het verzoek om akkoord en krijgen daar een mail over, met de toelichting en een link naar het portaal. De tekst is daarna niet meer te
-              wijzigen; een aanpassing wordt een nieuwe versie.
+              Partners waarvoor deze afspraak geldt ({publiceer ? APPLIES_TO_LABEL[publiceer.applies_to as AgreementAppliesTo] ?? publiceer.applies_to : ""}) zien hem bij
+              hun volgende login en kunnen het portaal pas weer gebruiken na hun akkoord. Met "Publiceren en mailen" krijgen ze daar nu ook een mail over, met de
+              toelichting en een link naar het portaal; kies "Publiceren zonder mail" als u ze zelf al informeert, bijvoorbeeld met een eigen mailing. Mailen kan
+              later alsnog met "Partners mailen". De tekst is daarna niet meer te wijzigen; een aanpassing wordt een nieuwe versie.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuleren</AlertDialogCancel>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (publiceer) void publiceren.publish(publiceer.id, { sendMail: false });
+                setPubliceer(null);
+              }}
+            >
+              Publiceren zonder mail
+            </Button>
             <AlertDialogAction
               onClick={() => {
                 if (publiceer) void publiceren.publish(publiceer.id, { sendMail: true });
