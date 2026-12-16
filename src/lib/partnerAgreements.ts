@@ -194,6 +194,31 @@ export function acceptanceMatrix<A extends AgreementLike, C extends AcceptanceLi
   });
 }
 
+/**
+ * Mag de partner het portaal gebruiken? Zolang een gepubliceerde afspraak
+ * wacht op akkoord (nieuw of nieuwe versie), ziet de partner alleen de pagina
+ * Afspraken. Een beheerder kan dat per partner uitstellen tot en met een
+ * datum (`agreements_deferred_until`); een beheerder die meekijkt wordt nooit
+ * geblokkeerd. `today` als `JJJJ-MM-DD`.
+ */
+export function agreementGate<A extends AgreementLike, C extends AcceptanceLike>(
+  agreements: A[],
+  acceptances: C[],
+  partner: AgreementPartnerLike & { agreements_deferred_until?: string | null },
+  today: string,
+  opts: { isImpersonating?: boolean } = {},
+): { blocked: boolean; open: PartnerAgreementState<A, C>[]; deferredUntil: string | null } {
+  const open = openAgreementsForPartner(agreements, acceptances, partner);
+  const deferredUntil = partner.agreements_deferred_until ?? null;
+  const uitgesteld = deferredUntil !== null && deferredUntil >= today;
+  return { blocked: open.length > 0 && !uitgesteld && !opts.isImpersonating, open, deferredUntil };
+}
+
+/** Paden in het portaal die ook zonder akkoord bereikbaar blijven. */
+export function agreementGateAllows(pathname: string): boolean {
+  return pathname === "/partner/afspraken" || pathname === "/partner/login" || pathname === "/partner/reset-password";
+}
+
 /** Dagen dat een gepubliceerde afspraak open staat, gerekend vanaf publicatie (of ingangsdatum als die later is). */
 export function daysOpen(agreement: Pick<AgreementLike, "published_at" | "effective_from">, today: string): number {
   const start = agreement.published_at ? agreement.published_at.slice(0, 10) : agreement.effective_from;
