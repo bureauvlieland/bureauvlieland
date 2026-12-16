@@ -70,6 +70,7 @@ import { reportError } from "@/lib/errorReporting";
 interface Partner {
   id: string;
   name: string;
+  trade_name?: string | null;
   email: string;
   phone: string | null;
   kvk_number: string | null;
@@ -318,6 +319,7 @@ export const AdminPartnersContent = () => {
       const query = searchQuery.toLowerCase();
       result = result.filter((p) =>
         p.name.toLowerCase().includes(query) ||
+        (p.trade_name?.toLowerCase().includes(query) ?? false) ||
         p.email.toLowerCase().includes(query) ||
         (p.address_city?.toLowerCase().includes(query) ?? false)
       );
@@ -559,6 +561,9 @@ export const AdminPartnersContent = () => {
                               </TooltipProvider>
                             )}
                           </div>
+                          {partner.trade_name && (
+                            <p className="text-xs text-muted-foreground">Handelsnaam: {partner.trade_name}</p>
+                          )}
                           {partner.kvk_number && (
                             <p className="text-xs text-muted-foreground">KvK: {partner.kvk_number}</p>
                           )}

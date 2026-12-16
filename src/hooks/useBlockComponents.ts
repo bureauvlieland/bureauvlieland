@@ -16,7 +16,7 @@ export const useBlockComponents = (parentBlockId: string | undefined) => {
           child:building_blocks!building_block_components_child_block_id_fkey(
             id, name, description, short_description, price_adult, price_type, price_extras, block_type,
             provider_id, category, image_url, image_asset, status, is_active,
-            provider:partners!building_blocks_provider_id_fkey(id, name, email)
+            provider:partners!building_blocks_provider_id_fkey(id, name:display_name, email)
           )
         `)
         .eq("parent_block_id", parentBlockId)
@@ -106,7 +106,7 @@ export async function fetchRequiredChildrenForBlock(blockId: string) {
       child:building_blocks!building_block_components_child_block_id_fkey(
         id, name, description, short_description, price_adult, price_type, price_extras, block_type,
         provider_id, category, duration, location_lat, location_lng, location_address,
-        provider:partners!building_blocks_provider_id_fkey(id, name, email)
+        provider:partners!building_blocks_provider_id_fkey(id, name:display_name, email)
       )
     `)
     .eq("parent_block_id", blockId)
@@ -126,7 +126,7 @@ export async function fetchOptionalChildrenForBlock(blockId: string) {
       *,
       child:building_blocks!building_block_components_child_block_id_fkey(
         id, name, description, short_description, price_adult, price_type, provider_id,
-        provider:partners!building_blocks_provider_id_fkey(id, name)
+        provider:partners!building_blocks_provider_id_fkey(id, name:display_name)
       )
     `)
     .eq("parent_block_id", blockId)

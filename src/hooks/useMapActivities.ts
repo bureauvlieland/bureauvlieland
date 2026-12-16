@@ -165,7 +165,7 @@ export const useMapBookings = (limit = 20) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("map_bookings")
-        .select("*, partners:partner_id(name)")
+        .select("*, partners:partner_id(name:display_name)")
         .order("created_at", { ascending: false })
         .limit(limit);
 

@@ -1,11 +1,12 @@
 # Plan: dubbele partners samenvoegen
 
-Status: onderzoek en strijdplan 16 december 2026. Stap 1 (Isla Vlieland B.V.)
-staat klaar als migratie `20261219100000_partners-isla-vlieland-samenvoegen.sql`
-en is op 16 december als generale repetitie tegen productie gedraaid in een
-teruggedraaide transactie: slaagt, eindstand hieronder. De inventarisatie van
-de overige doublures staat onderaan, met per geval een advies; daar is nog
-niets voor gebouwd.
+Status: onderzoek en strijdplan 16 december 2026, besluiten van Erwin
+dezelfde dag verwerkt. Stap 1 (Isla Vlieland B.V.) staat klaar als migratie
+`20261219100000_partners-isla-vlieland-samenvoegen.sql`, de handelsnaam als
+`20261219110000_partners-handelsnaam.sql`; beide zijn op 16 december als
+generale repetitie tegen productie gedraaid in een teruggedraaide transactie.
+De inventarisatie van de overige doublures staat onderaan; Stortemelk/De
+Bolder blijft voorlopig apart (besluit 16 december).
 
 ## Waarom
 
@@ -58,9 +59,8 @@ datamigraties". Voor deze migratie gaat het om `provider_id` op bouwstenen en
    nergens zichtbaar.
 2. **Het account van Café Boven verdwijnt.** Het is nooit gebruikt. Ingelogd
    wordt voortaan alleen met info@olivavlieland.nl.
-3. **Het partnermailadres blijft info@olivavlieland.nl.** Onbekend of Isla
-   een eigen adres wil; dat is in admin met één veld aan te passen
-   (`contact_email`).
+3. **Het partnermailadres blijft info@olivavlieland.nl** en het KvK-nummer
+   93132131 is van de B.V. (bevestigd 16 december).
 4. **Lopende onderdelen van Café Boven** (één, status pending) krijgen de
    nieuwe partnernaam en het Oliva-mailadres, zodat partnermails erover bij
    het account aankomen dat ze afhandelt. Geannuleerde onderdelen houden de
@@ -73,11 +73,38 @@ datamigraties". Voor deze migratie gaat het om `provider_id` op bouwstenen en
 7. **Logboeken blijven staan** zoals ze zijn (activiteitenlog, `sent_by`,
    notities in de historie). Dat is geschiedenis, geen koppeling.
 
-Eén aandachtspunt voor de website: op `/partners` staat de partner met zijn
-`name`, dus daar verschijnt straks "Isla Vlieland B.V." in plaats van Café
-Boven en Trattoria Oliva. Wil je daar een publieksnaam ("Café Boven &
-Trattoria Oliva"), dan is dat een losse wijziging: of de naam anders kiezen,
-of een apart veld voor de publieksnaam.
+## Handelsnaam naast de juridische naam
+
+Besluit 16 december: een partner krijgt een handelsnaam (publieksnaam) die,
+als hij is ingevuld, overal richting gasten en klanten wordt gebruikt; anders
+de juridische naam (de KvK-entiteit). Migratie
+`20261219110000_partners-handelsnaam.sql`:
+
+- `partners.trade_name` (handelsnaam, mag leeg) en de afgeleide, opgeslagen
+  kolom `partners.display_name` (handelsnaam als ingevuld, anders `name`).
+  `name` blijft de juridische naam: facturen, partnerportaal, admin.
+- De view `partners_public` geeft `display_name` terug als `name`, en de
+  juridische naam als `legal_name`. Website (`/partners`), klantportaal
+  (voorwaarden, logieskeuze) en MAP-koppeling lezen via die view en hoeven
+  niets te weten van het onderscheid.
+- De view `allotments_publiek` (logies bij evenementen) toont `display_name`.
+- Isla Vlieland B.V. krijgt handelsnaam "Café Boven & Trattoria Oliva"; aan
+  te passen in admin.
+
+In de frontend gebruiken alle plekken waar de partnernaam in een
+programma-onderdeel terechtkomt (`provider_name`) voortaan `display_name`:
+de aanbieder bij bouwstenen (`useBuildingBlocks`, `useBlockComponents`,
+`buildingBlockColumns`, `useCustomerProgram`), de partnerkeuze in de
+admin-sheets (onderdeel toevoegen, bewerken, AI-programma, sjabloon
+toepassen) en de edge function `send-program-request`, die de naam op
+onderdelen uit de configurator invult. De lijst in admin, Partners, zoekt ook
+op handelsnaam en toont hem onder de juridische naam; het partnerformulier
+heeft het veld "Handelsnaam (publieksnaam)".
+
+Niet aangepast, bewust: partnermails (daar staat de juridische naam, die de
+partner zelf kent), facturen en betaalbatches, en bestaande onderdelen
+(`provider_name` is een momentopname; nieuwe onderdelen krijgen de
+handelsnaam, oude houden de naam van toen).
 
 ## Wat de migratie doet
 
@@ -195,12 +222,11 @@ leeg), en factureert Island Events apart of via het hotel?
 | Logiesoffertes | 6 | 0 |
 | Inkoopfacturen | 3 | 2 |
 
-**Advies: uitzoeken, waarschijnlijk samenvoegen.** Zelfde organisatie en
-adres, maar twee IBAN's en twee accounts, en De Bolder (de groepsaccommodatie)
-factureert apart. Als de facturen van beide van dezelfde rechtspersoon komen,
+**Besluit 16 december: vooralsnog niet samenvoegen.** Zelfde organisatie
+en adres, maar twee IBAN's, twee accounts, en De Bolder (de
+groepsaccommodatie) factureert apart. Mocht het later toch gewenst zijn:
 samenvoegen in `kampeerterrein-stortemelk` met het KvK-nummer van De Bolder
-en het tweede IBAN in `extra_ibans` (daar is dat veld voor). Komen ze van
-twee rechtspersonen, dan apart laten, net als Doeksen/TSM.
+en het tweede IBAN in `extra_ibans`.
 
 ### Zelfde adres, geen doublure
 
@@ -210,12 +236,12 @@ van Koot (Badweg 2), Het Posthuys en Vliehors Expres (Postweg 4).
 
 ### Volgorde
 
-1. Isla Vlieland B.V. (deze branch).
+1. Isla Vlieland B.V. en de handelsnaam (deze branch).
 2. Island Events in Seeduyn, zodra IBAN/KvK en de factuurroute bekend zijn.
-3. Stortemelk/De Bolder, na controle van de facturen.
-4. Doeksen/TSM: alleen het adres en het KvK-nummer rechtzetten.
+3. Doeksen/TSM: alleen het adres en het KvK-nummer rechtzetten.
+4. Stortemelk/De Bolder: niet, tenzij daar later anders over wordt besloten.
 
-Voor 2 en 3 kan de migratie van stap 1 als sjabloon dienen: dezelfde
-tabellen, dezelfde triggers, dezelfde eindcontrole. Het is dan vooral een
-kwestie van de drie constanten (oud id, nieuw id, nieuwe naam) en het
-`partner_type` aanpassen.
+Voor 2 kan de migratie van stap 1 als sjabloon dienen: dezelfde tabellen,
+dezelfde triggers, dezelfde eindcontrole. Het is dan vooral een kwestie van
+de drie constanten (oud id, nieuw id, nieuwe naam), het `partner_type` en
+eventueel een handelsnaam.

@@ -41,7 +41,7 @@ export const useAdminBuildingBlocks = () => {
         .from("building_blocks")
         .select(`
           *,
-          provider:partners!building_blocks_provider_id_fkey(id, name, email)
+          provider:partners!building_blocks_provider_id_fkey(id, name:display_name, email)
         `)
         .eq("is_active", true)
         .order("category")
@@ -63,7 +63,7 @@ export const useBuildingBlock = (id: string | undefined) => {
         .from("building_blocks")
         .select(`
           *,
-          provider:partners!building_blocks_provider_id_fkey(id, name, email)
+          provider:partners!building_blocks_provider_id_fkey(id, name:display_name, email)
         `)
         .eq("id", id)
         .maybeSingle();
