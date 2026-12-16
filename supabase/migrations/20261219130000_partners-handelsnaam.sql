@@ -78,7 +78,7 @@ WHERE a.status = ANY (ARRAY['toegezegd'::text, 'aangepast'::text])
   AND a.aantal > 0
   AND (a.releasedatum IS NULL OR a.releasedatum >= CURRENT_DATE);
 
--- Isla Vlieland B.V. (zie 20261219100000) treedt naar buiten onder de namen
+-- Isla Vlieland B.V. (zie 20261219120000) treedt naar buiten onder de namen
 -- van de twee zaken. Aan te passen in admin, Partners.
 UPDATE public.partners
 SET trade_name = 'Café Boven & Trattoria Oliva'

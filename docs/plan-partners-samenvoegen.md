@@ -2,8 +2,8 @@
 
 Status: onderzoek en strijdplan 16 december 2026, besluiten van Erwin
 dezelfde dag verwerkt. Stap 1 (Isla Vlieland B.V.) staat klaar als migratie
-`20261219100000_partners-isla-vlieland-samenvoegen.sql`, de handelsnaam als
-`20261219110000_partners-handelsnaam.sql`; beide zijn op 16 december als
+`20261219120000_partners-isla-vlieland-samenvoegen.sql`, de handelsnaam als
+`20261219130000_partners-handelsnaam.sql`; beide zijn op 16 december als
 generale repetitie tegen productie gedraaid in een teruggedraaide transactie.
 De inventarisatie van de overige doublures staat onderaan; Stortemelk/De
 Bolder blijft voorlopig apart (besluit 16 december).
@@ -78,7 +78,7 @@ datamigraties". Voor deze migratie gaat het om `provider_id` op bouwstenen en
 Besluit 16 december: een partner krijgt een handelsnaam (publieksnaam) die,
 als hij is ingevuld, overal richting gasten en klanten wordt gebruikt; anders
 de juridische naam (de KvK-entiteit). Migratie
-`20261219110000_partners-handelsnaam.sql`:
+`20261219130000_partners-handelsnaam.sql`:
 
 - `partners.trade_name` (handelsnaam, mag leeg) en de afgeleide, opgeslagen
   kolom `partners.display_name` (handelsnaam als ingevuld, anders `name`).

@@ -235,7 +235,7 @@ aanbieder), `protect_partner_purchase_invoice_fields` op
 `trg_protect_partner_accommodation_quote_fields` op `accommodation_quotes`.
 Een datamigratie die zulke velden raakt, test je vooraf in een transactie
 met `ROLLBACK` tegen productie; zie
-`20261219100000_partners-isla-vlieland-samenvoegen.sql` voor een voorbeeld.
+`20261219120000_partners-isla-vlieland-samenvoegen.sql` voor een voorbeeld.
 
 ## Valkuil: cron-jobs, `verify_jwt` en de wachttijd van pg_net
 
