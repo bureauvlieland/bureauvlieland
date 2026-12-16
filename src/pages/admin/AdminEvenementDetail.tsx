@@ -169,10 +169,28 @@ export default function AdminEvenementDetail() {
   );
 }
 
+// Bewust buiten InhoudFormulier gedefinieerd: een component binnen een component krijgt bij elke render een
+// nieuw type, waardoor React het veld remount en de focus na één teken kwijt is.
+type InhoudVelden = {
+  titel: string; slug: string; soort: EvenementRow["soort"]; thema: string; status: EvenementRow["status"]; organisator_id: EvenementRow["organisator_id"];
+  korte_tekst: string; verhaal: string; quote: string; afbeelding_url: string; inbegrepen: string; niet_inbegrepen: string; faq: string;
+  beg_naam: string; beg_rol: string; beg_tekst: string; beg_foto: string; sort_order: EvenementRow["sort_order"];
+};
+
+function Veld({ v, zet, k, label, hulp, rows }: { v: InhoudVelden; zet: (k: keyof InhoudVelden, val: string | number) => void; k: keyof InhoudVelden; label: string; hulp?: string; rows?: number }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={`inhoud-${k}`}>{label}</Label>
+      {rows ? <Textarea id={`inhoud-${k}`} rows={rows} value={String(v[k] ?? "")} onChange={(e) => zet(k, e.target.value)} /> : <Input id={`inhoud-${k}`} value={String(v[k] ?? "")} onChange={(e) => zet(k, e.target.value)} />}
+      {hulp && <p className="text-xs text-muted-foreground">{hulp}</p>}
+    </div>
+  );
+}
+
 function InhoudFormulier({ evenement, organisatoren, onOpslaan }: { evenement: EvenementRow; organisatoren: Array<{ value: string; label: string }>; onOpslaan: (data: Partial<EvenementRow>) => Promise<unknown> }) {
   const verhaal = verhaalUitJson(evenement.verhaal);
   const begeleider = begeleiderUitJson(evenement.begeleider);
-  const [v, setV] = useState({
+  const [v, setV] = useState<InhoudVelden>({
     titel: evenement.titel, slug: evenement.slug, soort: evenement.soort, thema: evenement.thema ?? "", status: evenement.status, organisator_id: evenement.organisator_id,
     korte_tekst: evenement.korte_tekst ?? "", verhaal: verhaalNaarTekst(verhaal), quote: verhaal.quote ?? "", afbeelding_url: evenement.afbeelding_url ?? "",
     inbegrepen: lijstUitJson(evenement.inbegrepen).join("\n"), niet_inbegrepen: lijstUitJson(evenement.niet_inbegrepen).join("\n"), faq: faqNaarTekst(faqUitJson(evenement.faq)),
@@ -180,7 +198,7 @@ function InhoudFormulier({ evenement, organisatoren, onOpslaan }: { evenement: E
   });
   const [media, setMedia] = useState<"afbeelding" | "foto" | null>(null);
   const [bezig, setBezig] = useState(false);
-  const zet = (k: keyof typeof v, val: string | number) => setV((p) => ({ ...p, [k]: val }));
+  const zet = (k: keyof InhoudVelden, val: string | number) => setV((p) => ({ ...p, [k]: val }));
 
   const opslaan = async () => {
     setBezig(true);
@@ -198,20 +216,12 @@ function InhoudFormulier({ evenement, organisatoren, onOpslaan }: { evenement: E
     }
   };
 
-  const Veld = ({ k, label, hulp, rows }: { k: keyof typeof v; label: string; hulp?: string; rows?: number }) => (
-    <div className="space-y-1.5">
-      <Label htmlFor={`inhoud-${k}`}>{label}</Label>
-      {rows ? <Textarea id={`inhoud-${k}`} rows={rows} value={String(v[k])} onChange={(e) => zet(k, e.target.value)} /> : <Input id={`inhoud-${k}`} value={String(v[k])} onChange={(e) => zet(k, e.target.value)} />}
-      {hulp && <p className="text-xs text-muted-foreground">{hulp}</p>}
-    </div>
-  );
-
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="p-4 space-y-4">
         <h3 className="font-semibold">Basis</h3>
-        <Veld k="titel" label="Titel" />
-        <Veld k="slug" label="Adres op de site" hulp="Alleen kleine letters, cijfers en koppeltekens. Verander dit niet meer als de pagina gedeeld is." />
+        <Veld v={v} zet={zet} k="titel" label="Titel" />
+        <Veld v={v} zet={zet} k="slug" label="Adres op de site" hulp="Alleen kleine letters, cijfers en koppeltekens. Verander dit niet meer als de pagina gedeeld is." />
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5"><Label>Soort</Label>
             <Select value={v.soort} onValueChange={(x) => zet("soort", x)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{EVENEMENT_SOORTEN.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select></div>
@@ -220,25 +230,25 @@ function InhoudFormulier({ evenement, organisatoren, onOpslaan }: { evenement: E
         </div>
         <div className="space-y-1.5"><Label>Organisator</Label>
           <Select value={v.organisator_id} onValueChange={(x) => zet("organisator_id", x)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{organisatoren.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select></div>
-        <Veld k="thema" label="Thema" hulp="Kort, bijvoorbeeld 'Film', 'Fotografie' of 'Hardlopen'." />
-        <Veld k="korte_tekst" label="Korte tekst" rows={2} hulp="Voor het overzicht en het delen op sociale media." />
+        <Veld v={v} zet={zet} k="thema" label="Thema" hulp="Kort, bijvoorbeeld 'Film', 'Fotografie' of 'Hardlopen'." />
+        <Veld v={v} zet={zet} k="korte_tekst" label="Korte tekst" rows={2} hulp="Voor het overzicht en het delen op sociale media." />
         <div className="space-y-1.5">
           <Label>Hoofdafbeelding</Label>
           <div className="flex gap-2"><Input value={v.afbeelding_url} onChange={(e) => zet("afbeelding_url", e.target.value)} placeholder="https://…" /><Button type="button" variant="outline" onClick={() => setMedia("afbeelding")}>Kiezen</Button></div>
         </div>
-        <Veld k="sort_order" label="Volgorde in het overzicht" />
+        <Veld v={v} zet={zet} k="sort_order" label="Volgorde in het overzicht" />
       </Card>
       <Card className="p-4 space-y-4">
         <h3 className="font-semibold">Verhaal</h3>
-        <Veld k="verhaal" label="Verhaal" rows={10} hulp="De eerste alinea is de intro onder de kop. Lege regel tussen alinea's." />
-        <Veld k="quote" label="Citaat" hulp="Eén zin van een gast of de begeleider, los uitgelicht." />
+        <Veld v={v} zet={zet} k="verhaal" label="Verhaal" rows={10} hulp="De eerste alinea is de intro onder de kop. Lege regel tussen alinea's." />
+        <Veld v={v} zet={zet} k="quote" label="Citaat" hulp="Eén zin van een gast of de begeleider, los uitgelicht." />
         <h3 className="font-semibold pt-2">Praktisch</h3>
-        <Veld k="inbegrepen" label="Inbegrepen" rows={5} hulp="Eén punt per regel." />
-        <Veld k="niet_inbegrepen" label="Niet inbegrepen" rows={3} hulp="Eén punt per regel. De boot staat er standaard al bij in de tekst." />
-        <Veld k="faq" label="Veelgestelde vragen" rows={8} hulp="De vraag op één regel, het antwoord eronder; een lege regel tussen de vragen." />
+        <Veld v={v} zet={zet} k="inbegrepen" label="Inbegrepen" rows={5} hulp="Eén punt per regel." />
+        <Veld v={v} zet={zet} k="niet_inbegrepen" label="Niet inbegrepen" rows={3} hulp="Eén punt per regel. De boot staat er standaard al bij in de tekst." />
+        <Veld v={v} zet={zet} k="faq" label="Veelgestelde vragen" rows={8} hulp="De vraag op één regel, het antwoord eronder; een lege regel tussen de vragen." />
         <h3 className="font-semibold pt-2">Het gezicht</h3>
-        <div className="grid grid-cols-2 gap-4"><Veld k="beg_naam" label="Naam" /><Veld k="beg_rol" label="Rol" /></div>
-        <Veld k="beg_tekst" label="Over" rows={3} />
+        <div className="grid grid-cols-2 gap-4"><Veld v={v} zet={zet} k="beg_naam" label="Naam" /><Veld v={v} zet={zet} k="beg_rol" label="Rol" /></div>
+        <Veld v={v} zet={zet} k="beg_tekst" label="Over" rows={3} />
         <div className="space-y-1.5">
           <Label>Foto</Label>
           <div className="flex gap-2"><Input value={v.beg_foto} onChange={(e) => zet("beg_foto", e.target.value)} placeholder="https://…" /><Button type="button" variant="outline" onClick={() => setMedia("foto")}>Kiezen</Button></div>
