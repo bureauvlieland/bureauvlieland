@@ -2828,6 +2828,7 @@ export type Database = {
           agreed_commission_agreement_id: string | null
           agreed_commission_at: string | null
           agreed_commission_terms: Json | null
+          agreements_deferred_until: string | null
           auth_user_id: string | null
           availability_notes: string | null
           bank_account_name: string | null
@@ -2888,6 +2889,7 @@ export type Database = {
           agreed_commission_agreement_id?: string | null
           agreed_commission_at?: string | null
           agreed_commission_terms?: Json | null
+          agreements_deferred_until?: string | null
           auth_user_id?: string | null
           availability_notes?: string | null
           bank_account_name?: string | null
@@ -2948,6 +2950,7 @@ export type Database = {
           agreed_commission_agreement_id?: string | null
           agreed_commission_at?: string | null
           agreed_commission_terms?: Json | null
+          agreements_deferred_until?: string | null
           auth_user_id?: string | null
           availability_notes?: string | null
           bank_account_name?: string | null

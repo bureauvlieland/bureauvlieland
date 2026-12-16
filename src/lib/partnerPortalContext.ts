@@ -23,6 +23,10 @@ export interface PartnerInfo {
   map_tenant_slug: string | null;
   /** Alleen voor logiespartners: de omschrijving onder een offerte. */
   accommodation_description?: string | null;
+  is_active?: boolean;
+  receives_wedding_referrals?: boolean;
+  /** Tot en met deze datum mag de partner zonder akkoord op openstaande afspraken verder (gezet door een beheerder). */
+  agreements_deferred_until?: string | null;
 }
 
 export interface PartnerPortalContextValue {

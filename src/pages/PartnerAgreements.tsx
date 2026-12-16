@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { EmptyState, Notice, Pill, type PillTone } from "@/components/system";
 import { useAcceptPartnerAgreement, useCurrentPartner, usePartnerPortalAgreements } from "@/hooks/usePartnerAgreements";
-import { AGREEMENT_STATE_LABEL, agreementsForPartner, type AgreementState } from "@/lib/partnerAgreements";
+import { AGREEMENT_STATE_LABEL, agreementGate, agreementsForPartner, type AgreementState } from "@/lib/partnerAgreements";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,6 +33,7 @@ function PartnerAgreementsContent() {
   const stand = useMemo(() => (partner ? agreementsForPartner(agreements, acceptances, partner) : []), [agreements, acceptances, partner]);
   const eerdere = useMemo(() => acceptances.filter((c) => !stand.some((s) => s.acceptance?.id === c.id)), [acceptances, stand]);
   const openCount = stand.filter((s) => s.state !== "accepted").length;
+  const gate = partner ? agreementGate(agreements, acceptances, partner, new Date().toISOString().slice(0, 10), { isImpersonating }) : null;
 
   return (
     <PartnerPage
@@ -43,6 +44,21 @@ function PartnerAgreementsContent() {
       status={openCount > 0 ? { label: openCount === 1 ? "1 afspraak wacht op uw akkoord" : `${openCount} afspraken wachten op uw akkoord`, tone: "warning" } : null}
       loading={partnerLaadt || isLoading}
     >
+      {gate?.blocked && (
+        <Notice tone="warning" title="Voordat u verder kunt">
+          <p>
+            Er {openCount === 1 ? "wacht een afspraak" : `wachten ${openCount} afspraken`} op uw akkoord. Lees de tekst en geef akkoord; daarna is de rest van het
+            portaal weer beschikbaar. Wilt u eerst overleggen? Neem contact op met Bureau Vlieland via{" "}
+            <a href="mailto:erwin@bureauvlieland.nl" className="underline">erwin@bureauvlieland.nl</a> of 0562 700 208.
+          </p>
+        </Notice>
+      )}
+      {gate && !gate.blocked && openCount > 0 && gate.deferredUntil && !isImpersonating && (
+        <Notice tone="info" title="Akkoord uitgesteld">
+          <p>Bureau Vlieland heeft uw akkoord uitgesteld tot en met {kort(gate.deferredUntil)}. Tot die datum kunt u het portaal gewoon gebruiken.</p>
+        </Notice>
+      )}
+
       {stand.length === 0 && <EmptyState icon={<ScrollText />} title="Geen afspraken" description="Er zijn op dit moment geen afspraken die voor u gelden." />}
 
       {stand.map((s) => {
