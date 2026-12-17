@@ -41,9 +41,9 @@ export function AdminAddCustomItemSheet({ isOpen, onClose, requestId, selectedDa
     (async () => {
       const { data } = await supabase
         .from("partners")
-        .select("id, name")
+        .select("id, name:display_name")
         .eq("is_active", true)
-        .order("name");
+        .order("display_name");
       setPartners((data as PartnerOpt[]) || []);
     })();
   }, [isOpen]);

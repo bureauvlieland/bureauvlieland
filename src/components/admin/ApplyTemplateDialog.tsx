@@ -92,7 +92,7 @@ export const ApplyTemplateDialog = ({
       if (partnerIds.length > 0) {
         const { data: partners } = await supabase
           .from("partners")
-          .select("id, name, email")
+          .select("id, name:display_name, email")
           .in("id", partnerIds);
 
         const partnerMap = new Map(partners?.map((p) => [p.id, p]) || []);

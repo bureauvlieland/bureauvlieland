@@ -2877,6 +2877,8 @@ export type Database = {
           uses_default_terms: boolean | null
           website_url: string | null
           wedding_referral_email: string | null
+          display_name: string
+          trade_name: string | null
         }
         Insert: {
           about_text?: string | null
@@ -2938,6 +2940,7 @@ export type Database = {
           uses_default_terms?: boolean | null
           website_url?: string | null
           wedding_referral_email?: string | null
+          trade_name?: string | null
         }
         Update: {
           about_text?: string | null
@@ -2999,6 +3002,7 @@ export type Database = {
           uses_default_terms?: boolean | null
           website_url?: string | null
           wedding_referral_email?: string | null
+          trade_name?: string | null
         }
         Relationships: []
       }
@@ -6451,6 +6455,7 @@ export type Database = {
           terms_pdf_path: string | null
           uses_default_terms: boolean | null
           website_url: string | null
+          legal_name: string | null
         }
         Insert: {
           about_text?: string | null
@@ -6471,6 +6476,7 @@ export type Database = {
           terms_pdf_path?: string | null
           uses_default_terms?: boolean | null
           website_url?: string | null
+          legal_name?: string | null
         }
         Update: {
           about_text?: string | null
@@ -6491,6 +6497,7 @@ export type Database = {
           terms_pdf_path?: string | null
           uses_default_terms?: boolean | null
           website_url?: string | null
+          legal_name?: string | null
         }
         Relationships: []
       }

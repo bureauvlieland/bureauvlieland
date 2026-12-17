@@ -400,7 +400,7 @@ const handler = async (req: Request): Promise<Response> => {
 
             const { data: partners } = await supabaseAdmin
               .from("partners")
-              .select("id, name, email, contact_email")
+              .select("id, display_name, email, contact_email")
               .in("id", uniqueProviderIds);
 
             if (partners && partners.length > 0) {
@@ -412,7 +412,7 @@ const handler = async (req: Request): Promise<Response> => {
                   await supabaseAdmin
                     .from("program_request_items")
                     .update({
-                      provider_name: partner.name,
+                      provider_name: partner.display_name,
                       provider_email: partner.contact_email || partner.email,
                     })
                     .eq("id", item.id);

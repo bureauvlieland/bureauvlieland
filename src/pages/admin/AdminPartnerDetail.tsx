@@ -161,6 +161,7 @@ const AdminPartnerDetail = () => {
   const [formData, setFormData] = useState({
     id: "",
     name: "",
+    trade_name: "",
     email: "",
     contact_email: "",
     phone: "",
@@ -226,6 +227,7 @@ const AdminPartnerDetail = () => {
       setFormData({
         id: data.id,
         name: data.name,
+        trade_name: data.trade_name || "",
         email: data.email,
         contact_email: (data as any).contact_email || "",
         phone: data.phone || "",
@@ -394,6 +396,7 @@ const AdminPartnerDetail = () => {
         const { error } = await supabase.from("partners").insert({
           id: formData.id,
           name: formData.name,
+          trade_name: formData.trade_name.trim() || null,
           email: formData.email,
           phone: formData.phone || null,
           kvk_number: formData.kvk_number || null,
@@ -460,6 +463,7 @@ const AdminPartnerDetail = () => {
           .from("partners")
           .update({
             name: formData.name,
+            trade_name: formData.trade_name.trim() || null,
             ...(emailChanged ? {} : { email: formData.email }),
             contact_email: formData.contact_email || null,
             phone: formData.phone || null,
@@ -710,6 +714,19 @@ const AdminPartnerDetail = () => {
                       className="pl-10"
                     />
                   </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="trade_name">Handelsnaam (publieksnaam)</Label>
+                  <Input
+                    id="trade_name"
+                    value={formData.trade_name}
+                    onChange={(e) => handleChange("trade_name", e.target.value)}
+                    placeholder="Leeg = de naam hierboven"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Gasten en klanten zien deze naam op de website en in hun programma. De naam hierboven is de juridische naam (KvK) en staat op facturen en in het portaal.
+                  </p>
                 </div>
 
                 <div className="space-y-2">

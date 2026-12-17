@@ -227,6 +227,16 @@ UPDATE public.building_blocks SET status = 'published', is_published = true WHER
 ALTER TABLE public.building_blocks ENABLE TRIGGER trg_prevent_partner_publish_building_blocks;
 ```
 
+Dezelfde valkuil zit op meer tabellen. Bekend (december 2026):
+`trg_prevent_partner_provider_id_change` op `building_blocks` (andere
+aanbieder), `protect_partner_purchase_invoice_fields` op
+`partner_purchase_invoices` (onder meer `partner_id`) en
+`protect_partner_accommodation_quote_fields` plus
+`trg_protect_partner_accommodation_quote_fields` op `accommodation_quotes`.
+Een datamigratie die zulke velden raakt, test je vooraf in een transactie
+met `ROLLBACK` tegen productie; zie
+`20261219120000_partners-isla-vlieland-samenvoegen.sql` voor een voorbeeld.
+
 ## Valkuil: cron-jobs, `verify_jwt` en de wachttijd van pg_net
 
 Elke cron-job die een edge function aanroept (`net.http_post` in

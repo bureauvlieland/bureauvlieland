@@ -70,9 +70,9 @@ export const AdminAddActivitySheet = ({
     const fetchPartners = async () => {
       const { data } = await supabase
         .from("partners")
-        .select("id, name, email")
+        .select("id, name:display_name, email")
         .eq("is_active", true)
-        .order("name");
+        .order("display_name");
       if (data) setPartners(data);
     };
     if (open) fetchPartners();

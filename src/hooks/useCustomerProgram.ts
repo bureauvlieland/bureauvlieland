@@ -435,7 +435,7 @@ export const useCustomerProgram = (token: string, options: UseCustomerProgramOpt
     // Fetch the block details
     const { data: blockRow, error } = await supabase
       .from("building_blocks")
-      .select(`${BUILDING_BLOCK_PUBLIC_COLUMNS}, provider:partners(id, name, email)` as "*")
+      .select(`${BUILDING_BLOCK_PUBLIC_COLUMNS}, provider:partners(id, name:display_name, email)` as "*")
       .eq("id", blockId)
       .single();
     const block = blockRow as (typeof blockRow & { provider?: { id: string; name: string; email?: string } | null }) | null;
