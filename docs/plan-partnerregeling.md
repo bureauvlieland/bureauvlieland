@@ -146,7 +146,7 @@ Zonder antwoord bouw ik niets dat van het antwoord afhangt.
 
 **Opzet**
 
-1. Migratie of plakken in de admin (voorstel 2)? Mijn voorkeur: migratie.
+1. Migratie of plakken in de admin (voorstel 2)? Besloten 18 december: migratie.
 2. Titels. Voorstel: "Partnerregeling Bureau Vlieland" en "Partnerregeling,
    bijlage A: activiteiten, catering en vervoer", "bijlage B: logies",
    "bijlage C: doorverwijzing van bruiloften en evenementen". Akkoord, of
