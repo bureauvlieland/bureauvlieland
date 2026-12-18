@@ -31,8 +31,9 @@ kleine letters ("partnerregeling, bijlage c: ...").
 
 Keuzes van Erwin (18 december 2026), bij de nummers onder Vragen: (1)
 migratie; (2) titels akkoord; (3) één ingangsdatum, 1 januari 2027; (4) niet
-zelf verrekenen tenzij schriftelijk afgesproken; (5) onbepaalde tijd tot
-wederopzegging, zonder opzegtermijn in de tekst; (6) tariefwijziging een
+zelf verrekenen tenzij schriftelijk afgesproken; (5) onbepaalde tijd,
+opzegtermijn twee maanden, en boekingen en doorverwijzingen van vóór het
+einde worden nagekomen ook als de uitvoering later valt; (6) tariefwijziging een
 maand vooraf; (7) meldplicht en controlerecht opnemen, toerekening 18
 maanden; (8) niet omzeilen, geen exclusiviteit en privacy alle drie; (9)
 definities akkoord; (10) boottochten zijn zeehondentochten en soortgelijke

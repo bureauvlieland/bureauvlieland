@@ -16,8 +16,8 @@
 -- alle drie concept zonder akkoorden.
 --
 -- Keuzes van Erwin (18 december 2026): ingang 1 januari 2027 voor alles;
--- niet zelf verrekenen tenzij schriftelijk afgesproken; onbepaalde tijd tot
--- wederopzegging; tariefwijziging 1 maand vooraf; meldplicht en controlerecht
+-- niet zelf verrekenen tenzij schriftelijk afgesproken; onbepaalde tijd met
+-- opzegtermijn twee maanden, gemaakte boekingen worden nagekomen; tariefwijziging 1 maand vooraf; meldplicht en controlerecht
 -- met toerekening 18 maanden (activiteiten en doorverwijzing, niet logies);
 -- niet omzeilen, privacy en geen exclusiviteit; boottochten zijn
 -- zeehondentochten en soortgelijke excursies, vervoer is taxi of bus;
@@ -77,7 +77,8 @@ Deze partnerregeling geldt tussen Bureau Vlieland en u als partner. Zij beschrij
 
 ## 7. Looptijd en opzegging
 
-- Deze regeling geldt voor onbepaalde tijd, tot een van beide partijen haar schriftelijk opzegt. Boekingen en doorverwijzingen van vóór het einde blijven onder de regeling vallen, inclusief de commissie of vergoeding die daaruit volgt.
+- Deze regeling geldt voor onbepaalde tijd. Beide partijen kunnen haar schriftelijk opzeggen met een opzegtermijn van twee maanden.
+- Boekingen en doorverwijzingen die vóór het einde van de regeling zijn gemaakt, worden nagekomen zoals afgesproken, ook als de uitvoering na het einde van de regeling valt. De commissie of vergoeding die daaruit volgt, blijft verschuldigd.
 - Na het seizoen van 2027 evalueren wij de regeling en de bijlagen samen.
 
 ## 8. Omgang met elkaar
