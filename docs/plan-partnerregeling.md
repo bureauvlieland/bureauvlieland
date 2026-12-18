@@ -426,10 +426,11 @@ staat, staat in de partnerregeling.
 
 ## 1. Hoe wij samenwerken
 
-- Bureau Vlieland brengt groepen met overnachting naar Vlieland en kiest per
-  groep de accommodatie die het beste past.
-- Bureau Vlieland factureert de groep en koopt het verblijf bij u in. U
-  factureert Bureau Vlieland en niet de groep.
+- Bureau Vlieland brengt groepen met overnachting naar Vlieland. Bureau
+  Vlieland vraagt bij een of meer accommodaties een offerte aan en legt die
+  aan de groep voor; de groep kiest zelf uit die offertes.
+- Kiest de groep uw offerte, dan factureert Bureau Vlieland de groep en
+  koopt het verblijf bij u in. U factureert Bureau Vlieland en niet de groep.
 - Bureau Vlieland geeft aantallen, kamerindeling en wijzigingen door volgens
   de afgesproken termijnen en vermeldt uw accommodatie in het programma.
 - [KEUZE vraag 12] Bij ontvangst van de groep noemt u Bureau Vlieland als
