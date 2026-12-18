@@ -1,7 +1,45 @@
 # Plan: één partnerregeling met bijlagen
 
-Status: onderzoek en voorstel 17 december 2026. Nog niets gebouwd. Erwin
-beslist per punt; daarna bouwen in kleine stappen.
+Status: onderzoek en voorstel 17 december 2026; keuzes van Erwin en bouw op
+18 december 2026 (zie Voortgang). Publiceren blijft handwerk in Systeem,
+Partnerafspraken en doet Erwin zelf.
+
+## Voortgang
+
+**18 december 2026.** Migratie
+`20261220100000_partnerregeling-kader-en-bijlagen.sql`: voegt het kader
+`partnerregeling` toe als concept (bereik alle partners, ingang 1 januari
+2027) en zet de drie bestaande concepten om in de bijlagen A, B en C, met
+nieuwe titel, samenvatting, tekst en ingang 1 januari 2027. De migratie
+raakt alleen rijen met status concept en versie 1; sleutels blijven
+`commissie-activiteiten`, `commissie-logies` en `wedding_referral`. Dezelfde
+migratie maakt een staffel van de soort evenement aan met de bedragen en
+ingangsdatum van de eerste bruiloftsstaffel (keuze 13), zodat de melding
+"rekent met de bruiloftsstaffel" verdwijnt en eerdere
+evenementsdoorverwijzingen hetzelfde bedrag houden. Geen wijziging in
+`src/lib`, edge functions of triggers. Test in
+`src/lib/__tests__/partnerAgreements.test.ts` ("partnerregeling met
+bijlagen"): het kader sorteert op titel vóór de bijlagen, een partner ziet
+het kader plus alleen de bijlagen van zijn soort, elk document heeft een
+eigen akkoord en de blokkade blijft tot alles akkoord is, de percentagevelden
+blijven aan de commissiesleutels hangen. De migratie is in productie in een
+teruggedraaide transactie geprobeerd (vier titels, één evenementenstaffel);
+productie is daarna ongewijzigd. Niet gedaan: de partnermailing
+(`partnermailing-januari-2027.html`) spreekt nog van "de afspraken per
+partnertype"; de waarschuwing in het doorverwijsdialoog toont de titel in
+kleine letters ("partnerregeling, bijlage c: ...").
+
+Keuzes van Erwin (18 december 2026), bij de nummers onder Vragen: (1)
+migratie; (2) titels akkoord; (3) één ingangsdatum, 1 januari 2027; (4) niet
+zelf verrekenen tenzij schriftelijk afgesproken; (5) onbepaalde tijd tot
+wederopzegging, zonder opzegtermijn in de tekst; (6) tariefwijziging een
+maand vooraf; (7) meldplicht en controlerecht opnemen, toerekening 18
+maanden; (8) niet omzeilen, geen exclusiviteit en privacy alle drie; (9)
+definities akkoord; (10) boottochten zijn zeehondentochten en soortgelijke
+excursies (15%), vervoer is taxi of bus (20%); (11) alle drie; (12) alle
+vier; (13) evenementen volgen de bruiloftsstaffel, staffel via de migratie;
+(14) bijlage C geldt ook voor alle eerdere doorverwijzingen; (15) alle vijf;
+(16) fiscale tekst ongewijzigd.
 
 ## Wat er nu is
 
@@ -210,9 +248,11 @@ Zonder antwoord bouw ik niets dat van het antwoord afhangt.
 
 ## Concepttekst kader
 
-Wat hieronder tussen [KEUZE] en [/KEUZE] staat, neem ik alleen op als u dat
-zegt. Wat tussen [IN TE VULLEN] staat, is van u. De rest is overgenomen of
-herschreven uit de bestaande teksten. U-vorm, geen gedachtestreepjes.
+Dit zijn de concepten van 17 december, voor de keuzes. De definitieve
+teksten staan in de migratie
+`20261220100000_partnerregeling-kader-en-bijlagen.sql`; bij verschil geldt
+de migratie. Wat hieronder tussen [KEUZE] en [/KEUZE] staat, is volgens de
+keuzes hierboven opgenomen of weggelaten; [IN TE VULLEN] is ingevuld.
 
 Sleutel `partnerregeling`, versie 1, geldt voor alle actieve partners,
 ingang [IN TE VULLEN].

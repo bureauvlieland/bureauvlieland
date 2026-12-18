@@ -122,6 +122,42 @@ describe("versies", () => {
   });
 });
 
+describe("partnerregeling met bijlagen (docs/plan-partnerregeling.md)", () => {
+  // De titels zijn zo gekozen dat het kader op titel vóór de bijlagen sorteert; portaal en admin sorteren op titel.
+  const kader = afspraak({ key: "partnerregeling", title: "Partnerregeling Bureau Vlieland", applies_to: "all", effective_from: "2027-01-01" });
+  const bijlageA = afspraak({ key: "commissie-activiteiten", title: "Partnerregeling, bijlage A: activiteiten, catering en vervoer", applies_to: "activity_partners", effective_from: "2027-01-01" });
+  const bijlageB = afspraak({ key: "commissie-logies", title: "Partnerregeling, bijlage B: logies", applies_to: "accommodation_partners", effective_from: "2027-01-01" });
+  const bijlageC = afspraak({ key: "wedding_referral", title: "Partnerregeling, bijlage C: doorverwijzing van bruiloften en evenementen", applies_to: "wedding_referral_partners", effective_from: "2027-01-01" });
+  const alle = [bijlageC, bijlageB, bijlageA, kader];
+
+  it("toont het kader eerst en daarna de bijlagen op letter", () => {
+    expect(currentAgreements(alle).map((a) => a.key)).toEqual(["partnerregeling", "commissie-activiteiten", "commissie-logies", "wedding_referral"]);
+  });
+
+  it("geeft elke partner het kader plus alleen de bijlagen van zijn soort, elk met een eigen akkoord", () => {
+    const beide: AgreementPartnerLike = { id: "beide", name: "Beide rollen", is_active: true, receives_wedding_referrals: false, partner_type: "both" };
+    const logies: AgreementPartnerLike = { id: "logies", name: "Hotel", is_active: true, receives_wedding_referrals: false, partner_type: "accommodation" };
+    const doorverwijzer: AgreementPartnerLike = { id: "paal50", name: "Paal 50", is_active: true, receives_wedding_referrals: true, partner_type: "activity_provider" };
+    expect(agreementsForPartner(alle, [], beide).map((s) => s.agreement.key)).toEqual(["partnerregeling", "commissie-activiteiten", "commissie-logies"]);
+    expect(agreementsForPartner(alle, [], logies).map((s) => s.agreement.key)).toEqual(["partnerregeling", "commissie-logies"]);
+    expect(agreementsForPartner(alle, [], doorverwijzer).map((s) => s.agreement.key)).toEqual(["partnerregeling", "commissie-activiteiten", "wedding_referral"]);
+
+    // Akkoord op het kader en bijlage A; bijlage C blijft open, dus het portaal blijft geblokkeerd.
+    const akkoorden = [akkoord(kader.id, "paal50", 1), akkoord(bijlageA.id, "paal50", 1)];
+    const stand = agreementsForPartner(alle, akkoorden, doorverwijzer);
+    expect(stand.map((s) => `${s.agreement.key}:${s.state}`)).toEqual(["partnerregeling:accepted", "commissie-activiteiten:accepted", "wedding_referral:open"]);
+    expect(agreementGate(alle, akkoorden, doorverwijzer, "2027-01-05").blocked).toBe(true);
+    expect(agreementGate(alle, [...akkoorden, akkoord(bijlageC.id, "paal50", 1)], doorverwijzer, "2027-01-05").blocked).toBe(false);
+  });
+
+  it("houdt de percentagevelden aan de sleutels van de commissiebijlagen", () => {
+    expect(isCommissionAgreementKey(bijlageA.key)).toBe(true);
+    expect(isCommissionAgreementKey(bijlageB.key)).toBe(true);
+    expect(isCommissionAgreementKey(kader.key)).toBe(false);
+    expect(isCommissionAgreementKey(bijlageC.key)).toBe(false);
+  });
+});
+
 describe("stand per partner", () => {
   const v1 = afspraak({ version: 1 });
   const v2 = afspraak({ version: 2, published_at: "2026-12-01T10:00:00Z" });
