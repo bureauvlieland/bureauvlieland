@@ -392,6 +392,11 @@ projecten al wel weg (`splitReferred`).
 
 ## Evenementen doorverwijzen (gebouwd 3 november)
 
+Aanvulling 18 december 2026: de doorverwijsregeling is bijlage C bij de
+partnerregeling geworden en dekt nu ook evenementen; de evenementenstaffel
+(gelijk aan de bruiloftsstaffel) komt met dezelfde migratie. Zie
+`docs/plan-partnerregeling.md`.
+
 Vraag van Erwin: een algemene aanvraag voor een evenement die via
 bureauvlieland.nl binnenkomt en geen bruiloft is, ook kunnen doorzetten naar
 een collega-partner (Paal 50), met een andere tekst in de mails. Gekozen:

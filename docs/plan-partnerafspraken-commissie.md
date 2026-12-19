@@ -8,6 +8,11 @@ herinnering na 14 dagen op 10 december, akkoord verplicht op 16 december
 
 ## Voortgang
 
+**Partnerregeling met bijlagen (18 december 2026).** De twee
+commissieafspraken zijn bijlagen A en B geworden bij één kader, de
+partnerregeling; zie `docs/plan-partnerregeling.md`. Sleutels, percentages
+en het doorzetten bij akkoord zijn ongewijzigd.
+
 **Fase 1 (9 december 2026).** Migratie
 `20261210100000_partnerafspraken-bereik-partnertype.sql`: `applies_to` kent
 `accommodation_partners` en `activity_partners`,
