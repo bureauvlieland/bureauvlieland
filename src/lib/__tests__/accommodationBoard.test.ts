@@ -6,6 +6,7 @@ import {
   getBoardDisplay,
   getBoardLabel,
   validateBoardSelection,
+  validateRoomConfiguration,
 } from "@/types/accommodation";
 
 describe("getBoardDisplay", () => {
@@ -78,5 +79,21 @@ describe("verzorging is nergens meer stil", () => {
     expect(read("supabase/functions/reconcile-admin-todos/index.ts")).toContain(
       "lodging_board_missing",
     );
+  });
+});
+
+describe("validateRoomConfiguration", () => {
+  it("weigert een offerte zonder kamers", () => {
+    expect(validateRoomConfiguration([])).toMatch(/Vul de kamers in/);
+    expect(validateRoomConfiguration(null)).toMatch(/Vul de kamers in/);
+  });
+
+  it("eist een kamertype en een aantal per kamer", () => {
+    expect(validateRoomConfiguration([{ type: " ", count: 2 }])).toMatch(/kamertype/);
+    expect(validateRoomConfiguration([{ type: "Comfort", count: 0 }])).toMatch(/minimaal 1/);
+  });
+
+  it("accepteert een ingevulde indeling", () => {
+    expect(validateRoomConfiguration([{ type: "Comfort", count: 4 }, { type: "Premium", count: 4 }])).toBeNull();
   });
 });

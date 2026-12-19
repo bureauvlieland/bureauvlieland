@@ -289,6 +289,25 @@ export function getBoardDisplay(value?: string | null): {
 }
 
 /**
+ * Validatie voor het partner-offerteformulier: de kamerindeling is verplicht.
+ * Zonder kamers ziet de klant alleen een totaalprijs en weet hij niet waarvoor
+ * is geoffreerd (hoeveel kamers, welke bezetting). Geeft de foutmelding terug
+ * of null als de invoer klopt.
+ */
+export function validateRoomConfiguration(
+  rooms?: Pick<RoomConfiguration, 'type' | 'count'>[] | null,
+): string | null {
+  if (!rooms || rooms.length === 0) {
+    return 'Vul de kamers in: welke kamertypes en hoeveel van elk';
+  }
+  if (rooms.some((r) => !r.type?.trim())) return 'Geef elke kamer een kamertype';
+  if (rooms.some((r) => !Number.isInteger(Number(r.count)) || Number(r.count) < 1)) {
+    return 'Vul bij elke kamer een aantal van minimaal 1 in';
+  }
+  return null;
+}
+
+/**
  * Validatie voor het partner-offerteformulier: verzorging is verplicht en bij
  * "Anders / in overleg" is een toelichting nodig. Geeft de foutmelding terug
  * of null als de invoer klopt.

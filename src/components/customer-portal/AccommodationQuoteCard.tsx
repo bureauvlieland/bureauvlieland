@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
-import { BedDouble, ExternalLink, FileText, ImageIcon, Mail, MapPin, Check, Navigation, X } from "lucide-react";
+import { ExternalLink, FileText, ImageIcon, Mail, MapPin, Check, Navigation, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/system";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import type { AccommodationQuote, RoomConfiguration } from "@/types/accommodatio
 import { calculateExtraTotal, type AccommodationQuoteExtra } from "@/types/accommodationExtras";
 import { presentQuotePartner, presentRoom, shortText, formatExtraMoment, describeDistances, matchFacilities } from "@/lib/accommodationQuotePresentation";
 import { AccommodationQuoteDetailSheet } from "./AccommodationQuoteDetailSheet";
+import { RoomsNotSpecified } from "./RoomsNotSpecified";
 
 interface AccommodationQuoteCardProps {
   quote: AccommodationQuote;
@@ -25,6 +26,8 @@ interface AccommodationQuoteCardProps {
   numberOfNights?: number | null;
   /** Gewenste faciliteiten uit de aanvraag (waarden uit FACILITIES). */
   facilitiesRequired?: string[] | null;
+  /** Gevraagde kamerindeling uit de aanvraag (summarizeRooms), bijv. "8 kamers · Tweepersoonskamer". */
+  requestedRooms?: string | null;
 }
 
 /**
@@ -34,7 +37,7 @@ interface AccommodationQuoteCardProps {
  * met dag en tijd. "Alle details" opent het detailvenster.
  */
 export const AccommodationQuoteCard = ({
-  quote, isExpired, validUntil, onSelect, onContact, formatPrice, extrasOverride, numberOfGuests, numberOfNights, facilitiesRequired,
+  quote, isExpired, validUntil, onSelect, onContact, formatPrice, extrasOverride, numberOfGuests, numberOfNights, facilitiesRequired, requestedRooms,
 }: AccommodationQuoteCardProps) => {
   const [detailOpen, setDetailOpen] = useState(false);
   const { data: extrasFromHook = [] } = useQuoteExtras(extrasOverride ? undefined : quote.id);
@@ -56,35 +59,43 @@ export const AccommodationQuoteCard = ({
 
   return (
     <div className={cn("rounded-lg border bg-card shadow-soft overflow-hidden", isExpired && "opacity-70")}>
-      {/* Foto's */}
+      {/* Foto's. Elke foto staat absoluut in een eigen vak: zo bepaalt de vaste
+          hoogte van de rij de maat en niet de foto zelf, die anders over de
+          tekst eronder heen zou lopen. */}
       {photos.length > 0 ? (
         <button
           type="button"
           onClick={() => setDetailOpen(true)}
-          className="w-full grid grid-cols-3 gap-1 h-44 sm:h-56 text-left"
+          className="relative block w-full h-44 sm:h-56 overflow-hidden bg-muted text-left"
           aria-label={`Foto's van ${quote.accommodation_name} bekijken`}
         >
-          <img
-            src={transformImageUrl(photos[0].url, { width: 900 })}
-            alt={photos[0].alt || quote.accommodation_name}
-            className={cn("h-full w-full object-cover", photos.length === 1 ? "col-span-3" : "col-span-2")}
-            loading="lazy"
-          />
-          {photos.length > 1 && (
-            <div className="grid grid-rows-2 gap-1 h-full min-h-0">
-              <img src={transformImageUrl(photos[1].url, { width: 400 })} alt={photos[1].alt || ""} className="h-full w-full object-cover min-h-0" loading="lazy" />
-              <div className="relative min-h-0">
-                {photos[2] ? (
-                  <img src={transformImageUrl(photos[2].url, { width: 400 })} alt={photos[2].alt || ""} className="h-full w-full object-cover" loading="lazy" />
-                ) : (
-                  <div className="h-full w-full bg-muted" />
-                )}
-                {morePhotos > 0 && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-primary/55 text-primary-foreground text-sm font-semibold">+{morePhotos} foto's</span>
-                )}
-              </div>
+          <div className="absolute inset-0 grid grid-cols-3 gap-1">
+            <div className={cn("relative overflow-hidden", photos.length === 1 ? "col-span-3" : "col-span-2")}>
+              <img
+                src={transformImageUrl(photos[0].url, { width: 900 })}
+                alt={photos[0].alt || quote.accommodation_name}
+                className="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+              />
             </div>
-          )}
+            {photos.length > 1 && (
+              <div className="grid grid-rows-2 gap-1">
+                <div className="relative overflow-hidden">
+                  <img src={transformImageUrl(photos[1].url, { width: 400 })} alt={photos[1].alt || ""} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                </div>
+                <div className="relative overflow-hidden">
+                  {photos[2] ? (
+                    <img src={transformImageUrl(photos[2].url, { width: 400 })} alt={photos[2].alt || ""} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                  ) : (
+                    <div className="absolute inset-0 bg-muted" />
+                  )}
+                  {morePhotos > 0 && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-primary/55 text-primary-foreground text-sm font-semibold">+{morePhotos} foto's</span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </button>
       ) : (
         <div className="h-24 bg-muted/60 flex items-center justify-center gap-2 text-sm text-muted-foreground px-4 text-center">
@@ -173,7 +184,7 @@ export const AccommodationQuoteCard = ({
                 </p>
               </div>
             )) : (
-              <p className="text-muted-foreground flex items-center gap-1.5"><BedDouble className="h-4 w-4" />Kamerverdeling volgt in de offerte</p>
+              <RoomsNotSpecified numberOfGuests={numberOfGuests} requestedRooms={requestedRooms} />
             )}
           </div>
           <div className="rounded-md border p-3 space-y-1.5 text-sm">
@@ -254,7 +265,9 @@ export const AccommodationQuoteCard = ({
         numberOfGuests={numberOfGuests}
         numberOfNights={numberOfNights}
         facilitiesRequired={facilitiesRequired}
+        requestedRooms={requestedRooms}
       />
     </div>
   );
 };
+
