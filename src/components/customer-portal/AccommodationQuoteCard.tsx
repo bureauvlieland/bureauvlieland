@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
-import { BedDouble, ExternalLink, FileText, ImageIcon, Mail, MapPin, Check, Navigation, X } from "lucide-react";
+import { ExternalLink, FileText, ImageIcon, Mail, MapPin, Check, Navigation, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/system";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import type { AccommodationQuote, RoomConfiguration } from "@/types/accommodatio
 import { calculateExtraTotal, type AccommodationQuoteExtra } from "@/types/accommodationExtras";
 import { presentQuotePartner, presentRoom, shortText, formatExtraMoment, describeDistances, matchFacilities } from "@/lib/accommodationQuotePresentation";
 import { AccommodationQuoteDetailSheet } from "./AccommodationQuoteDetailSheet";
+import { RoomsNotSpecified } from "./RoomsNotSpecified";
 
 interface AccommodationQuoteCardProps {
   quote: AccommodationQuote;
@@ -25,6 +26,8 @@ interface AccommodationQuoteCardProps {
   numberOfNights?: number | null;
   /** Gewenste faciliteiten uit de aanvraag (waarden uit FACILITIES). */
   facilitiesRequired?: string[] | null;
+  /** Gevraagde kamerindeling uit de aanvraag (summarizeRooms), bijv. "8 kamers · Tweepersoonskamer". */
+  requestedRooms?: string | null;
 }
 
 /**
@@ -34,7 +37,7 @@ interface AccommodationQuoteCardProps {
  * met dag en tijd. "Alle details" opent het detailvenster.
  */
 export const AccommodationQuoteCard = ({
-  quote, isExpired, validUntil, onSelect, onContact, formatPrice, extrasOverride, numberOfGuests, numberOfNights, facilitiesRequired,
+  quote, isExpired, validUntil, onSelect, onContact, formatPrice, extrasOverride, numberOfGuests, numberOfNights, facilitiesRequired, requestedRooms,
 }: AccommodationQuoteCardProps) => {
   const [detailOpen, setDetailOpen] = useState(false);
   const { data: extrasFromHook = [] } = useQuoteExtras(extrasOverride ? undefined : quote.id);
@@ -181,7 +184,7 @@ export const AccommodationQuoteCard = ({
                 </p>
               </div>
             )) : (
-              <p className="text-muted-foreground flex items-center gap-1.5"><BedDouble className="h-4 w-4" />Kamerverdeling volgt in de offerte</p>
+              <RoomsNotSpecified numberOfGuests={numberOfGuests} requestedRooms={requestedRooms} />
             )}
           </div>
           <div className="rounded-md border p-3 space-y-1.5 text-sm">
@@ -262,7 +265,9 @@ export const AccommodationQuoteCard = ({
         numberOfGuests={numberOfGuests}
         numberOfNights={numberOfNights}
         facilitiesRequired={facilitiesRequired}
+        requestedRooms={requestedRooms}
       />
     </div>
   );
 };
+

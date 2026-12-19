@@ -11,7 +11,7 @@ import { addDays, differenceInDays, format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import { formatStayPeriod, stayNights } from "@/lib/stayPeriod";
 import { Ban, BedDouble, Building2, Calendar, Check, Euro, FileText, Loader2, MapPin, Moon, Plus, Send, Trash2, Users, Utensils } from "lucide-react";
-import { ACCOMMODATION_TYPES, BOARD_TYPES, BUDGET_RANGES, LOCATION_PREFERENCES, ROOM_TYPES, getBoardLabel, validateBoardSelection } from "@/types/accommodation";
+import { ACCOMMODATION_TYPES, BOARD_TYPES, BUDGET_RANGES, LOCATION_PREFERENCES, ROOM_TYPES, getBoardLabel, validateBoardSelection, validateRoomConfiguration } from "@/types/accommodation";
 import type { RoomConfiguration } from "@/types/accommodation";
 import { InvoiceRegistrationDialog, type InvoiceTarget } from "./InvoiceRegistrationDialog";
 import { QuoteExtrasList } from "./QuoteExtrasList";
@@ -195,6 +195,7 @@ export const PartnerAccommodationQuoteSheet = ({
   const [validUntil, setValidUntil] = useState("");
   const [partnerNotes, setPartnerNotes] = useState("");
   const [roomConfiguration, setRoomConfiguration] = useState<RoomConfig[]>([]);
+  const [roomError, setRoomError] = useState<string | null>(null);
   const [quoteImages, setQuoteImages] = useState<{ url: string; alt?: string }[]>([]);
   const [quoteExternalUrl, setQuoteExternalUrl] = useState("");
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
@@ -319,12 +320,13 @@ export const PartnerAccommodationQuoteSheet = ({
   const headcountPppn = headcountReady ? recalculatePricePerPersonPerNight(headcountPriceNumber, request.number_of_guests, nights) : null;
   const pricePerPersonPerNight = priceTotal && !Number.isNaN(parseFloat(priceTotal)) ? parseFloat(priceTotal) / request.number_of_guests / nights : null;
 
+  const requestedRoomsLabel = [request.room_count ? `ongeveer ${request.room_count}` : null, ...roomTypeLabels].filter(Boolean).join(", ") || null;
   const requestFacts = [
     { label: "Periode", value: `${periodLong} (${nights === 1 ? "1 nacht" : `${nights} nachten`})`, icon: Calendar },
     { label: "Personen", value: `${request.number_of_guests}`, icon: Users },
     { label: "Soort", value: typeLabel, icon: BedDouble },
     ...(request.room_count || roomTypeLabels.length > 0
-      ? [{ label: "Kamers", value: [request.room_count ? `ongeveer ${request.room_count}` : null, ...roomTypeLabels].filter(Boolean).join(", "), icon: Building2 }]
+      ? [{ label: "Kamers", value: requestedRoomsLabel ?? "", icon: Building2 }]
       : []),
     ...(locationLabels.length > 0 ? [{ label: "Ligging", value: locationLabels.join(", "), icon: MapPin }] : []),
     ...(budgetLabel ? [{ label: "Budget", value: budgetLabel, icon: Euro }] : []),
@@ -401,6 +403,13 @@ export const PartnerAccommodationQuoteSheet = ({
       return;
     }
     setBoardError(null);
+    // Kamers zijn verplicht: anders weet de klant niet voor hoeveel kamers en welke bezetting is geoffreerd.
+    const roomValidation = validateRoomConfiguration(roomConfiguration);
+    if (roomValidation) {
+      setRoomError(roomValidation);
+      return;
+    }
+    setRoomError(null);
     setIsSubmitting(true);
     const success = await onSubmit({
       accommodationName: accommodationName.trim(),
@@ -710,8 +719,12 @@ export const PartnerAccommodationQuoteSheet = ({
                     </FormField>
                   </SheetSection>
 
-                  <SheetSection title="Kamers" help="Kies bij voorkeur een van uw kamertypes: de klant ziet dan de foto's, bedden en faciliteiten van die kamer. Handmatig invullen kan ook.">
-                    {renderRoomEditor(roomConfiguration, setRoomConfiguration)}
+                  <SheetSection title="Kamers" help={`Verplicht: welke kamertypes en hoeveel van elk, zodat de klant weet waarvoor u offreert${requestedRoomsLabel ? ` (gevraagd: ${requestedRoomsLabel})` : ""}. Kies bij voorkeur een van uw kamertypes: de klant ziet dan de foto's, bedden en faciliteiten van die kamer. Handmatig invullen kan ook.`}>
+                    {renderRoomEditor(roomConfiguration, (update) => {
+                      setRoomError(null);
+                      setRoomConfiguration(update);
+                    })}
+                    {roomError && <p className="text-sm font-medium text-destructive">{roomError}</p>}
                   </SheetSection>
 
                   <SheetSection title="Verzorging" help={requestBoardPreference ? `Voorkeur van de klant: ${getBoardLabel(requestBoardPreference)}.` : "Verplicht: zo weet de klant of ontbijt of pension in de prijs zit."}>

@@ -6,6 +6,7 @@ import { ResponsiveSheetContent } from "@/components/system";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { HotelGallery } from "./HotelGallery";
+import { RoomsNotSpecified } from "./RoomsNotSpecified";
 import { HotelLocationMap } from "./HotelLocationMap";
 import { getBoardDisplay } from "@/types/accommodation";
 import type { AccommodationQuote, RoomConfiguration } from "@/types/accommodation";
@@ -25,6 +26,7 @@ interface AccommodationQuoteDetailSheetProps {
   numberOfGuests?: number | null;
   numberOfNights?: number | null;
   facilitiesRequired?: string[] | null;
+  requestedRooms?: string | null;
 }
 
 /**
@@ -33,7 +35,7 @@ interface AccommodationQuoteDetailSheetProps {
  * Wordt geopend vanaf de keuzekaart ("Alle details").
  */
 export const AccommodationQuoteDetailSheet = ({
-  quote, extras, open, onOpenChange, onSelect, onContact, formatPrice, isExpired, numberOfGuests, numberOfNights, facilitiesRequired,
+  quote, extras, open, onOpenChange, onSelect, onContact, formatPrice, isExpired, numberOfGuests, numberOfNights, facilitiesRequired, requestedRooms,
 }: AccommodationQuoteDetailSheetProps) => {
   if (!quote) return null;
   const partner = presentQuotePartner(quote);
@@ -143,6 +145,12 @@ export const AccommodationQuoteDetailSheet = ({
             </div>
           )}
 
+          {rooms.length === 0 && (
+            <div className="space-y-2">
+              <p className="uppercase text-eyebrow text-muted-foreground">Kamers in deze offerte</p>
+              <RoomsNotSpecified numberOfGuests={numberOfGuests} requestedRooms={requestedRooms} />
+            </div>
+          )}
           {rooms.length > 0 && (
             <div className="space-y-2">
               <p className="uppercase text-eyebrow text-muted-foreground">Kamers in deze offerte</p>

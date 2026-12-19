@@ -508,6 +508,7 @@ export const AccommodationSection = ({
                   numberOfGuests={accommodation.number_of_guests}
                   numberOfNights={numberOfNights}
                   facilitiesRequired={accommodation?.facilities_required ?? null}
+                  requestedRooms={summarizeRooms(accommodation)}
                 />
               </div>
             );
