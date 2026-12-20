@@ -67,6 +67,7 @@ import {
   CheckCircle2,
   MessageSquare,
   RotateCcw,
+  RefreshCw,
   UtensilsCrossed,
 } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
@@ -80,6 +81,8 @@ import { ProjectCommunicationsCard } from "@/components/admin/ProjectCommunicati
 import { AdminAccommodationQuoteSheet } from "@/components/admin/AdminAccommodationQuoteSheet";
 import { AccommodationHeadcountReviewCard } from "@/components/admin/AccommodationHeadcountReviewCard";
 import { EditAccommodationGuestsDialog } from "@/components/admin/EditAccommodationGuestsDialog";
+import { ReRequestAccommodationQuotesDialog, type ReRequestQuotesPayload } from "@/components/admin/ReRequestAccommodationQuotesDialog";
+import { buildReRequestEmail, describeCurrentSetup, describeSetupChange, isResettableQuoteStatus } from "@/lib/accommodationQuoteReset";
 import { SendProjectEmailSheet } from "@/components/admin/SendProjectEmailSheet";
 import { AdminAccommodationChatSheet } from "@/components/admin/AdminAccommodationChatSheet";
 import { CompletionActions } from "@/components/admin/CompletionActions";
@@ -209,6 +212,7 @@ export default function AdminAccommodationDetail() {
   const [closeEmailDefaults, setCloseEmailDefaults] = useState({ subject: "", body: "" });
   const [showGuestDialog, setShowGuestDialog] = useState(false);
   const [showSetupDialog, setShowSetupDialog] = useState(false);
+  const [reRequestReason, setReRequestReason] = useState<string | null>(null);
 
   // Fetch accommodation request
   const { data: request, isLoading: requestLoading } = useQuery({
@@ -484,6 +488,92 @@ export default function AdminAccommodationDetail() {
     },
   });
 
+  /** Kamers en verzorging zoals ze nu op de aanvraag staan. */
+  const currentSetup = (): AccommodationSetup => ({
+    room_count: request?.room_count ?? null,
+    room_occupancy: request?.room_occupancy ?? null,
+    room_types: (request?.room_types as string[]) || [],
+    board_preference: request?.board_preference ?? null,
+  });
+
+  /**
+   * Zet offertes terug naar "wachtend" met een reden voor de partner; de
+   * ingediende versie gaat eerst naar de historie. Gedeeld door de
+   * gastenwijziging en het opnieuw uitvragen na een gewijzigde uitvraag.
+   */
+  const snapshotAndResetQuotes = async (quoteIds: string[], resetReason: string) => {
+    const quotesToReset = quotes?.filter((q) => quoteIds.includes(q.id)) || [];
+    for (const q of quotesToReset) {
+      if (!q.submitted_at) continue;
+      const { count } = await supabase
+        .from("accommodation_quote_history")
+        .select("id", { count: "exact", head: true })
+        .eq("quote_id", q.id);
+      await supabase.from("accommodation_quote_history").insert({
+        quote_id: q.id,
+        version: (count || 0) + 1,
+        price_total: q.price_total,
+        price_per_person_per_night: q.price_per_person_per_night,
+        room_configuration: q.room_configuration,
+        includes: q.includes,
+        conditions: q.conditions,
+        description: q.description,
+        number_of_guests: request?.number_of_guests,
+        submitted_at: q.submitted_at,
+        selected_at: q.selected_at,
+        forwarded_at: q.forwarded_at,
+      });
+    }
+    const { error } = await supabase
+      .from("accommodation_quotes")
+      .update({ status: "pending", submitted_at: null, selected_at: null, forwarded_at: null, reset_reason: resetReason, updated_at: new Date().toISOString() } as any)
+      .in("id", quoteIds);
+    if (error) throw error;
+  };
+
+  /** Mailt de partners van de gereset offertes en logt dat in de tijdlijn. */
+  const notifyResetPartners = async (quoteIds: string[], emailSubject: string, emailBody: string, logPrefix: string) => {
+    const resetQuotes = quotes?.filter((q) => quoteIds.includes(q.id)) || [];
+    const partnerIds = resetQuotes.map((q) => q.partner_id);
+    if (partnerIds.length === 0) return;
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) throw new Error("Niet ingelogd");
+    const response = await supabase.functions.invoke("send-accommodation-quote-request", {
+      body: { request_id: id, partner_ids: partnerIds, email_subject: emailSubject, email_body: emailBody },
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.error) throw new Error(response.error.message || "Mail naar partners mislukt");
+    const partnerNames = resetQuotes.map((q) => q.partner?.name || "Onbekend").join(", ");
+    await supabase.from("project_communications").insert({
+      accommodation_id: id,
+      request_id: request?.linked_program_id || null,
+      communication_type: "email",
+      direction: "outbound",
+      subject: emailSubject,
+      content: `${logPrefix}: ${partnerNames}. Offertes gereset naar "wachtend".`,
+      contact_name: partnerNames,
+    });
+  };
+
+  // Offertes opnieuw uitvragen na een gewijzigde uitvraag (kamers of verzorging)
+  const reRequestQuotesMutation = useMutation({
+    mutationFn: async ({ quoteIds, reason, emailSubject, emailBody }: ReRequestQuotesPayload) => {
+      await snapshotAndResetQuotes(quoteIds, reason);
+      await supabase.from("accommodation_requests").update({ status: "processing", updated_at: new Date().toISOString() }).eq("id", id);
+      await notifyResetPartners(quoteIds, emailSubject, emailBody, `Gewijzigde uitvraag (${reason}) gemeld aan`);
+    },
+    onSuccess: (_data, { quoteIds }) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-accommodation-request", id] });
+      queryClient.invalidateQueries({ queryKey: ["admin-accommodation-quotes", id] });
+      queryClient.invalidateQueries({ queryKey: ["project-communications"] });
+      toast({ title: "Offertes opnieuw uitgevraagd", description: `${quoteIds.length} partner${quoteIds.length === 1 ? "" : "s"} geïnformeerd; de oude offertes staan weer op "wachtend".` });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Opnieuw uitvragen mislukt", description: error.message || "Onbekende fout", variant: "destructive" });
+    },
+  });
+
   // Update guests mutation
   const updateGuestsMutation = useMutation({
     mutationFn: async ({ newGuests, selectedQuoteIds }: { newGuests: number; selectedQuoteIds: string[] }) => {
@@ -492,34 +582,7 @@ export default function AdminAccommodationDetail() {
         await supabase.from("program_requests").update({ number_of_people: newGuests, updated_at: new Date().toISOString() }).eq("id", linkedProgram.id);
       }
       if (selectedQuoteIds.length > 0) {
-        // Save version history snapshots before resetting
-        const quotesToReset = quotes?.filter((q) => selectedQuoteIds.includes(q.id)) || [];
-        for (const q of quotesToReset) {
-          if (q.submitted_at) {
-            // Count existing versions for this quote
-            const { count } = await supabase
-              .from("accommodation_quote_history")
-              .select("id", { count: "exact", head: true })
-              .eq("quote_id", q.id);
-            await supabase.from("accommodation_quote_history").insert({
-              quote_id: q.id,
-              version: (count || 0) + 1,
-              price_total: q.price_total,
-              price_per_person_per_night: q.price_per_person_per_night,
-              room_configuration: q.room_configuration,
-              includes: q.includes,
-              conditions: q.conditions,
-              description: q.description,
-              number_of_guests: request?.number_of_guests,
-              submitted_at: q.submitted_at,
-              selected_at: q.selected_at,
-              forwarded_at: q.forwarded_at,
-            });
-          }
-        }
-        // Reset quotes including forwarded_at, set reset_reason
-        const resetReason = `Aantal gasten gewijzigd: ${request?.number_of_guests} → ${newGuests}`;
-        await supabase.from("accommodation_quotes").update({ status: "pending", submitted_at: null, selected_at: null, forwarded_at: null, reset_reason: resetReason, updated_at: new Date().toISOString() } as any).in("id", selectedQuoteIds);
+        await snapshotAndResetQuotes(selectedQuoteIds, `Aantal gasten gewijzigd: ${request?.number_of_guests} → ${newGuests}`);
       }
       if (linkedProgram) {
         const resetPartnerNames = quotes
@@ -535,42 +598,9 @@ export default function AdminAccommodationDetail() {
 
       // Send notification to partners whose quotes were reset
       if (selectedQuoteIds.length > 0) {
-        const resetPartnerIds = quotes
-          ?.filter((q) => selectedQuoteIds.includes(q.id))
-          .map((q) => q.partner_id) || [];
-
-        if (resetPartnerIds.length > 0) {
-          const { data: sessionData } = await supabase.auth.getSession();
-          const token = sessionData?.session?.access_token;
-          if (token) {
-            const emailSubject = `Wijziging aantal gasten — ${request?.customer_name || "Klant"}`;
-            const emailBody = `Hoi,\n\nHet aantal gasten voor de aanvraag van **${request?.customer_name || "de klant"}** is gewijzigd van ${request?.number_of_guests} naar ${newGuests} personen.\n\n**Aankomst:** ${request?.arrival_date ? format(new Date(request.arrival_date), "d MMMM yyyy", { locale: nl }) : "—"}\n**Vertrek:** ${request?.departure_date ? format(new Date(request.departure_date), "d MMMM yyyy", { locale: nl }) : "—"}\n**Aantal gasten (nieuw):** ${newGuests}\n\nWillen jullie een aangepaste offerte indienen via het partnerportaal?`;
-            await supabase.functions.invoke("send-accommodation-quote-request", {
-              body: {
-                request_id: id,
-                partner_ids: resetPartnerIds,
-                email_subject: emailSubject,
-                email_body: emailBody,
-              },
-              headers: { Authorization: `Bearer ${token}` },
-            });
-
-            // Log to communications timeline
-            const resetPartnerNames = quotes
-              ?.filter((q) => resetPartnerIds.includes(q.partner_id))
-              .map((q) => q.partner?.name || "Onbekend")
-              .join(", ") || "";
-            await supabase.from("project_communications").insert({
-              accommodation_id: id,
-              request_id: request?.linked_program_id || null,
-              communication_type: "email",
-              direction: "outbound",
-              subject: emailSubject,
-              content: `Gastenwijziging (${request?.number_of_guests} → ${newGuests}) gemeld aan: ${resetPartnerNames}. Offertes gereset naar "wachtend".`,
-              contact_name: resetPartnerNames,
-            });
-          }
-        }
+        const emailSubject = `Wijziging aantal gasten — ${request?.customer_name || "Klant"}`;
+        const emailBody = `Hoi,\n\nHet aantal gasten voor de aanvraag van **${request?.customer_name || "de klant"}** is gewijzigd van ${request?.number_of_guests} naar ${newGuests} personen.\n\n**Aankomst:** ${request?.arrival_date ? format(new Date(request.arrival_date), "d MMMM yyyy", { locale: nl }) : "—"}\n**Vertrek:** ${request?.departure_date ? format(new Date(request.departure_date), "d MMMM yyyy", { locale: nl }) : "—"}\n**Aantal gasten (nieuw):** ${newGuests}\n\nWillen jullie een aangepaste offerte indienen via het partnerportaal?`;
+        await notifyResetPartners(selectedQuoteIds, emailSubject, emailBody, `Gastenwijziging (${request?.number_of_guests} → ${newGuests}) gemeld aan`);
       }
     },
     onSuccess: () => {
@@ -657,6 +687,15 @@ export default function AdminAccommodationDetail() {
       queryClient.invalidateQueries({ queryKey: ["admin-accommodation-request", id] });
       queryClient.invalidateQueries({ queryKey: ["project-communications", undefined, id] });
       toast({ title: "Kamers & verzorging opgeslagen" });
+
+      // Lopende offertes zijn op de oude uitvraag gebaseerd: bied aan ze opnieuw uit te vragen.
+      const changeReason = describeSetupChange(
+        currentSetup(),
+        setup,
+      );
+      if (changeReason && (quotes || []).some((q) => isResettableQuoteStatus(q.status))) {
+        setReRequestReason(changeReason);
+      }
       return true;
     } catch (err: any) {
       toast({
@@ -838,6 +877,17 @@ export default function AdminAccommodationDetail() {
                     </Button>
                   </div>
                 </div>
+
+                {(quotes || []).some((q) => isResettableQuoteStatus(q.status)) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setReRequestReason(describeCurrentSetup(currentSetup()))}
+                  >
+                    <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                    Offertes opnieuw uitvragen
+                  </Button>
+                )}
 
                 {/* Inline preferences */}
                 <div className="flex flex-wrap gap-1.5">
@@ -1513,6 +1563,30 @@ export default function AdminAccommodationDetail() {
         numberOfGuests={request?.number_of_guests ?? null}
         onSave={handleSaveSetup}
       />
+
+      {request && (() => {
+        const setupNow = currentSetup();
+        const mail = buildReRequestEmail({
+          customerName: request.customer_name,
+          customerCompany: request.customer_company,
+          periodLine: formatStayPeriod(request, { style: "long" }),
+          nights,
+          numberOfGuests: request.number_of_guests,
+          setup: setupNow,
+          reason: reRequestReason ?? "",
+        });
+        return (
+          <ReRequestAccommodationQuotesDialog
+            isOpen={reRequestReason !== null}
+            onClose={() => setReRequestReason(null)}
+            quotes={(quotes || []).map((q) => ({ quoteId: q.id, partnerName: q.partner?.name || "Onbekend", status: q.status }))}
+            defaultReason={reRequestReason ?? ""}
+            defaultEmailSubject={mail.subject}
+            defaultEmailBody={mail.body}
+            onConfirm={(payload) => reRequestQuotesMutation.mutateAsync(payload)}
+          />
+        );
+      })()}
 
       {request && (
         <AdminGuestDetailsDialog
