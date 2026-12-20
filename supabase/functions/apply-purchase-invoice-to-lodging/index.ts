@@ -240,7 +240,7 @@ Deno.serve(async (req) => {
           accommodation_id: quote.request_id,
           communication_type: "note",
           direction: "internal",
-          audience: "internal",
+          audience: "admin",
           subject: `Inkoopfactuur ${payload.invoice_number || ""} toegepast op logies-offerte`,
           content: summary.join(" · "),
           contact_name: partner?.name || null,
