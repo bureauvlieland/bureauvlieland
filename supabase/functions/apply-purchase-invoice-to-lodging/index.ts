@@ -212,11 +212,19 @@ Deno.serve(async (req) => {
     // Zonder factuurnummer op de offerte ziet de commissie-werklijst de factuur
     // als "los" én de logies-regel als "ontbrekend" → dubbeltelling.
     if (payload.invoice_number) {
+      // Het pdf-pad van de inkoopfactuur gaat mee, anders ziet de partner op
+      // Facturatie "pdf ontbreekt" terwijl de pdf bij de factuur zit.
+      const { data: invoiceRow } = await supabase
+        .from("partner_purchase_invoices")
+        .select("file_path, invoice_date")
+        .eq("id", payload.purchase_invoice_id)
+        .maybeSingle();
       const { error: linkErr } = await supabase
         .from("accommodation_quotes")
         .update({
           invoiced_number: payload.invoice_number,
-          invoiced_date: new Date().toISOString().slice(0, 10),
+          invoiced_date: invoiceRow?.invoice_date ?? new Date().toISOString().slice(0, 10),
+          invoiced_file_path: invoiceRow?.file_path ?? null,
           purchase_invoice_id: payload.purchase_invoice_id,
           updated_at: new Date().toISOString(),
         })

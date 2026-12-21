@@ -10,6 +10,7 @@ import { PartnerAgreementsBanner } from "@/components/partner-portal/PartnerAgre
 import { PartnerCompletenessBanner } from "@/components/partner-portal/PartnerCompletenessBanner";
 import { usePartnerCompleteness } from "@/hooks/usePartnerCompleteness";
 import { usePartnerPortal } from "@/hooks/usePartnerPortal";
+import { usePartnerInvoiceRoute } from "@/hooks/usePartnerInvoiceRoute";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { buildPartnerOverviewRows, ARCHIVE_STATUSES, type PartnerRowKind } from "@/lib/getPartnerProjectsOverview";
@@ -23,9 +24,12 @@ export type DashboardTab = "werkbank" | "projecten";
 /** De banners die bij de werkbank horen; op de referentiepagina alleen de pdf-banner (de rest leest de database). */
 const WerkbankBanners = ({ data, isDemo, partnerId }: { data: PartnerDashboardData; isDemo: boolean; partnerId: string }) => {
   const { completeness } = usePartnerCompleteness({ partnerId: isDemo ? null : partnerId });
+  // Alleen als partners zelf registreren (noodrem) vragen we hen om de pdf;
+  // in de mailroute mailen ze de pdf en registreert het bureau de factuur ermee.
+  const askPartnerForPdf = usePartnerInvoiceRoute() === "register";
   return (
     <>
-      <MissingPdfBanner count={countMissingPdf(data)} />
+      {askPartnerForPdf && <MissingPdfBanner count={countMissingPdf(data)} />}
       {completeness && <PartnerCompletenessBanner completeness={completeness} />}
       {!isDemo && <PartnerAgreementsBanner />}
     </>
