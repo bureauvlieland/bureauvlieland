@@ -172,7 +172,13 @@ const PartnerFinanceContent = () => {
 
   const toBeInvoicedCount = toBeInvoicedItems.length + toBeInvoicedAccommodations.length;
   const invoicedCount = invoicedItems.length + invoicedAccommodations.length;
-  const missingPdf = invoicedItems.filter((i) => !i.invoiced_file_path).length + invoicedAccommodations.filter((q) => !q.invoiced_file_path).length;
+  // Alleen als partners zelf registreren (noodrem) vragen we hen om de pdf. In
+  // de mailroute mailt de partner de pdf en registreert het bureau de factuur
+  // ermee; een ontbrekende pdf is dan onze zaak, niet die van de partner.
+  const askPartnerForPdf = invoiceRoute === "register";
+  const missingPdf = askPartnerForPdf
+    ? invoicedItems.filter((i) => !i.invoiced_file_path).length + invoicedAccommodations.filter((q) => !q.invoiced_file_path).length
+    : 0;
   const commissionLabel = data.partner.accommodation_commission_percentage ? `${activityCommission}% op onderdelen, ${accommodationCommission}% op logies` : `${activityCommission}%`;
 
   // Jaarcijfers (sinds fase 1 hier, niet meer op de werkbank).
@@ -423,13 +429,13 @@ const PartnerFinanceContent = () => {
                       <>
                         {customerPaidPill(item.invoiced_billed_to)}
                         {commissionPill(item.commission_status)}
-                        {!item.invoiced_file_path && missingPdfPill}
+                        {askPartnerForPdf && !item.invoiced_file_path && missingPdfPill}
                       </>
                     }
                     amount={item.invoiced_amount}
                     amountLabel={`factuur ${item.invoiced_number}`}
                     note={item.commission_amount ? <p className="text-xs text-muted-foreground">commissie {formatEuro(item.commission_amount)}</p> : undefined}
-                    actions={!item.invoiced_file_path ? pdfButton(() => setUploadPdfTarget({ kind: "item", item })) : undefined}
+                    actions={askPartnerForPdf && !item.invoiced_file_path ? pdfButton(() => setUploadPdfTarget({ kind: "item", item })) : undefined}
                   />
                 );
               })}
@@ -443,13 +449,13 @@ const PartnerFinanceContent = () => {
                     <>
                       {customerPaidPill(q.invoiced_billed_to)}
                       {commissionPill(q.commission_status)}
-                      {!q.invoiced_file_path && missingPdfPill}
+                      {askPartnerForPdf && !q.invoiced_file_path && missingPdfPill}
                     </>
                   }
                   amount={q.invoiced_amount}
                   amountLabel={`factuur ${q.invoiced_number}`}
                   note={q.commission_amount ? <p className="text-xs text-muted-foreground">commissie {formatEuro(q.commission_amount)}</p> : undefined}
-                  actions={!q.invoiced_file_path && partnerToken ? pdfButton(() => setUploadPdfTarget({ kind: "accommodation", quote: q, partnerToken })) : undefined}
+                  actions={askPartnerForPdf && !q.invoiced_file_path && partnerToken ? pdfButton(() => setUploadPdfTarget({ kind: "accommodation", quote: q, partnerToken })) : undefined}
                 />
               ))}
             </>
