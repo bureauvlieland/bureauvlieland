@@ -198,6 +198,11 @@ export interface CurrentPartner {
   partner_type: string | null;
   /** Tot en met deze datum mag de partner zonder akkoord verder (gezet door een beheerder). */
   agreements_deferred_until: string | null;
+  /** Eigen percentages; leeg = volgt de standaard. De pagina Afspraken toont een afwijking vóór het akkoord. */
+  commission_percentage: number | null;
+  accommodation_commission_percentage: number | null;
+  fb_commission_percentage: number | null;
+  extras_commission_percentage: number | null;
 }
 
 /**
@@ -223,7 +228,8 @@ export function useCurrentPartner() {
         if (actief) setState({ partner: null, isImpersonating: false, userEmail: "", isLoading: false });
         return;
       }
-      const kolommen = "id, name, email, is_active, receives_wedding_referrals, partner_type, agreements_deferred_until";
+      const kolommen =
+        "id, name, email, is_active, receives_wedding_referrals, partner_type, agreements_deferred_until, commission_percentage, accommodation_commission_percentage, fb_commission_percentage, extras_commission_percentage";
       if (impersonate) {
         const { data: isAdmin } = await supabase.rpc("is_admin", { _user_id: session.user.id });
         if (isAdmin) {

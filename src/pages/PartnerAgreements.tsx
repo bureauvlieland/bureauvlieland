@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { EmptyState, Notice, Pill, type PillTone } from "@/components/system";
 import { useAcceptPartnerAgreement, useCurrentPartner, usePartnerPortalAgreements } from "@/hooks/usePartnerAgreements";
-import { AGREEMENT_STATE_LABEL, agreementGate, agreementsForPartner, type AgreementState } from "@/lib/partnerAgreements";
+import { AGREEMENT_STATE_LABEL, agreementGate, agreementsForPartner, compareCommissionTerms, parseCommissionTerms, type AgreementState } from "@/lib/partnerAgreements";
 import { cn } from "@/lib/utils";
 
 /**
@@ -63,6 +63,7 @@ function PartnerAgreementsContent() {
 
       {stand.map((s) => {
         const isOpen = open[s.agreement.id] ?? s.state !== "accepted";
+        const afwijkend = partner ? compareCommissionTerms(parseCommissionTerms(s.agreement.commission_terms), partner).filter((l) => l.status === "deviates") : [];
         return (
           <article key={s.agreement.id} className={cn("rounded-lg border bg-card p-4", s.state !== "accepted" && "border-warning/40")}>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -88,6 +89,14 @@ function PartnerAgreementsContent() {
                 <div className="rounded-md border bg-muted/20 p-4">
                   <MarkdownText>{s.agreement.body_markdown}</MarkdownText>
                 </div>
+                {afwijkend.length > 0 && (
+                  <Notice tone="info" title="Uw eigen afspraak gaat voor">
+                    <p>
+                      Voor {partner?.name} geldt een apart percentage, vastgelegd in uw partnerprofiel. Dat gaat voor op de percentages in deze tekst:{" "}
+                      {afwijkend.map((l) => `${l.label.toLowerCase()} ${l.profile}% in plaats van ${l.agreed}%`).join(", ")}. Met uw akkoord verandert daar niets aan.
+                    </p>
+                  </Notice>
+                )}
                 {s.state === "accepted" && s.acceptance ? (
                   <Notice tone="success" title="Akkoord gegeven">
                     <p>

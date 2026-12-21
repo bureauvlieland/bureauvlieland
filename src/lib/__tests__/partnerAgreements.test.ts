@@ -7,6 +7,7 @@ import {
   agreementsForPartner,
   commissionTermsSummary,
   compareAgreedCommission,
+  compareCommissionTerms,
   isCommissionAgreementKey,
   parseCommissionTerms,
   appliesToPartner,
@@ -313,5 +314,23 @@ describe("commissiepercentages in een afspraak", () => {
 
   it("zonder geaccepteerde afspraak is er niets te vergelijken", () => {
     expect(compareAgreedCommission({ commission_percentage: 20 })).toEqual([]);
+  });
+
+  it("f&b leest het eigen f&b-veld en valt pas daarna terug op extra's", () => {
+    const terms = { lodging: 15, fb: 8 };
+    expect(compareCommissionTerms(terms, { accommodation_commission_percentage: 10, fb_commission_percentage: 0, extras_commission_percentage: 8 }).map((l) => [l.kind, l.profile, l.status])).toEqual([
+      ["lodging", 10, "deviates"],
+      ["fb", 0, "deviates"],
+    ]);
+    expect(compareCommissionTerms(terms, { fb_commission_percentage: null, extras_commission_percentage: 8 }).map((l) => [l.kind, l.status])).toEqual([
+      ["lodging", "default"],
+      ["fb", "match"],
+    ]);
+  });
+
+  it("vóór het akkoord: WestCord ziet 10 en 8 in plaats van de 15 en 8 uit bijlage B", () => {
+    const lines = compareCommissionTerms({ lodging: 15, fb: 8 }, { accommodation_commission_percentage: 10, fb_commission_percentage: 8 });
+    expect(lines.filter((l) => l.status === "deviates").map((l) => `${l.label.toLowerCase()} ${l.profile}% in plaats van ${l.agreed}%`)).toEqual(["logies 10% in plaats van 15%"]);
+    expect(compareCommissionTerms(null, { accommodation_commission_percentage: 10 })).toEqual([]);
   });
 });
