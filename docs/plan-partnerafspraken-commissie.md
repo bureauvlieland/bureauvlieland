@@ -8,6 +8,16 @@ herinnering na 14 dagen op 10 december, akkoord verplicht op 16 december
 
 ## Voortgang
 
+**Logies standaard 10 procent (21 december 2026).** Migratie
+`20261221100000_commissie-logies-standaard-10.sql`: de periode 2027 in
+`commission_defaults` gaat voor logies van 15 naar 10 (activiteiten 20 en
+f&b 8 blijven), bijlage B krijgt versie 2 met 10 procent en
+`commission_terms {lodging 10, fb 8}`, direct gepubliceerd zonder mail
+(niemand had versie 1 geaccepteerd), en de profielen van Seeduyn en De
+Wadden worden weer leeg. Reden: de vier grootste hotels (WestCord drie keer,
+Badhotel Bruin) zaten al op 10, en Island Events kon bijlage B met 15 niet
+accepteren. Enige afwijking die overblijft: Badhotel Bruin 0 procent f&b.
+
 **Eigen afspraak zichtbaar vóór het akkoord (21 december 2026).** Island
 Events (WestCord) kon niet akkoord gaan op bijlage B omdat daar 15 procent
 logies staat terwijl hun afspraak 10 en 8 is, en het profiel achter de

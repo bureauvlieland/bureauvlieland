@@ -454,7 +454,8 @@ veerdienst. [/KEUZE]
 ## Concepttekst bijlage B: logies
 
 Sleutel `commissie-logies` (blijft), versie 1, geldt voor logiespartners,
-ingang 1 januari 2027, percentages in de sheet: logies 15, f&b 8.
+ingang 1 januari 2027, percentages in de sheet: logies 15, f&b 8 (sinds
+21 december versie 2 met logies 10, zie plan-partnerafspraken-commissie.md).
 
 Samenvatting: "Eerste versie als bijlage bij de partnerregeling: de
 commissie en de grondslag voor logies en f&b, met ingang van 1 januari 2027."
