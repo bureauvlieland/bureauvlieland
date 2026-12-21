@@ -8,6 +8,13 @@ herinnering na 14 dagen op 10 december, akkoord verplicht op 16 december
 
 ## Voortgang
 
+**Percentages altijd zichtbaar bij de bijlage (21 december 2026).** Vraag
+Erwin: bij Neptunus stond niets, omdat de notitie alleen bij een afwijking
+verscheen. De pagina Afspraken toont nu onder elke commissiebijlage het
+blok "Wat voor <partner> geldt" met per soort het percentage dat geldt:
+"gelijk aan de bijlage" of "eigen afspraak, vastgelegd in uw partnerprofiel;
+de bijlage noemt N%".
+
 **Logies standaard 10 procent (21 december 2026).** Migratie
 `20261221130000_commissie-logies-standaard-10.sql`: de periode 2027 in
 `commission_defaults` gaat voor logies van 15 naar 10 (activiteiten 20 en
