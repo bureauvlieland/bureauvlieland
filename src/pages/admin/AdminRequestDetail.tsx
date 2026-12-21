@@ -535,6 +535,7 @@ const AdminRequestDetail = () => {
 
   const [aiProgramOpen, setAiProgramOpen] = useState(false);
   const [editDetailsOpen, setEditDetailsOpen] = useState(false);
+  const [requestNotesOpen, setRequestNotesOpen] = useState(false);
   const [headcountNotifyState, setHeadcountNotifyState] = useState<
     { open: boolean; oldPeople: number; newPeople: number } | null
   >(null);
@@ -2059,16 +2060,23 @@ const AdminRequestDetail = () => {
                         </div>
                       );
                     })()}
-                    {request.general_notes && (
-                      <div className="border-t pt-2">
-                        <p className="text-[10px] uppercase tracking-wide text-slate-500">Notities</p>
-                        <p className="text-sm text-slate-700 whitespace-pre-line">{request.general_notes}</p>
-                      </div>
-                    )}
-                    {request.program_description && (
-                      <div className="border-t pt-2">
-                        <p className="text-[10px] uppercase tracking-wide text-slate-500">Omschrijving</p>
-                        <p className="text-sm text-slate-700 italic whitespace-pre-line line-clamp-6">"{request.program_description}"</p>
+                    {(request.general_notes || request.program_description) && (
+                      <div className="border-t pt-2 space-y-2">
+                        {request.general_notes && (
+                          <div>
+                            <p className="text-[10px] uppercase tracking-wide text-slate-500">Notities</p>
+                            <p className="text-sm text-slate-700 whitespace-pre-line line-clamp-4">{request.general_notes}</p>
+                          </div>
+                        )}
+                        {request.program_description && (
+                          <div>
+                            <p className="text-[10px] uppercase tracking-wide text-slate-500">Omschrijving</p>
+                            <p className="text-sm text-slate-700 italic whitespace-pre-line line-clamp-3">"{request.program_description}"</p>
+                          </div>
+                        )}
+                        <Button variant="secondary" size="sm" className="h-7 w-full text-xs" onClick={() => setRequestNotesOpen(true)}>
+                          <FileText className="h-3.5 w-3.5 mr-1" /> Volledige aanvraag lezen
+                        </Button>
                       </div>
                     )}
                     {(hasCatering || (request as any).guest_names || (request as any).dietary_notes) && (
@@ -2080,6 +2088,41 @@ const AdminRequestDetail = () => {
                     )}
                   </PopoverContent>
                 </Popover>
+
+                <Dialog open={requestNotesOpen} onOpenChange={setRequestNotesOpen}>
+                  <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
+                    <DialogHeader>
+                      <DialogTitle>Aanvraag van de klant</DialogTitle>
+                      <DialogDescription>
+                        {request.customer_name}{request.customer_company ? ` · ${request.customer_company}` : ""} · {request.number_of_people} personen
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex-1 min-h-0 overflow-y-auto -mx-6 px-6 space-y-5">
+                      {request.general_notes && (
+                        <section>
+                          <p className="text-[10px] uppercase tracking-wide text-slate-500 font-medium mb-1.5">Notities</p>
+                          <div className="rounded-md border bg-slate-50 p-4 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap break-words">
+                            {request.general_notes}
+                          </div>
+                        </section>
+                      )}
+                      {request.program_description && (
+                        <section>
+                          <p className="text-[10px] uppercase tracking-wide text-slate-500 font-medium mb-1.5">Omschrijving</p>
+                          <div className="rounded-md border bg-slate-50 p-4 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap break-words">
+                            {request.program_description}
+                          </div>
+                        </section>
+                      )}
+                    </div>
+                    <DialogFooter className="gap-2 sm:gap-0">
+                      <Button variant="outline" onClick={() => { setRequestNotesOpen(false); setEditDetailsOpen(true); }}>
+                        <Pencil className="h-4 w-4 mr-2" /> Bewerken
+                      </Button>
+                      <Button onClick={() => setRequestNotesOpen(false)}>Sluiten</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
 
                 {/* Logies */}
                 <Popover>
