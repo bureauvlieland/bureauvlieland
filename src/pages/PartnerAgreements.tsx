@@ -63,7 +63,8 @@ function PartnerAgreementsContent() {
 
       {stand.map((s) => {
         const isOpen = open[s.agreement.id] ?? s.state !== "accepted";
-        const afwijkend = partner ? compareCommissionTerms(parseCommissionTerms(s.agreement.commission_terms), partner).filter((l) => l.status === "deviates") : [];
+        const percentages = partner ? compareCommissionTerms(parseCommissionTerms(s.agreement.commission_terms), partner) : [];
+        const afwijkend = percentages.some((l) => l.status === "deviates");
         return (
           <article key={s.agreement.id} className={cn("rounded-lg border bg-card p-4", s.state !== "accepted" && "border-warning/40")}>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -89,11 +90,22 @@ function PartnerAgreementsContent() {
                 <div className="rounded-md border bg-muted/20 p-4">
                   <MarkdownText>{s.agreement.body_markdown}</MarkdownText>
                 </div>
-                {afwijkend.length > 0 && (
-                  <Notice tone="info" title="Uw eigen afspraak gaat voor">
-                    <p>
-                      Voor {partner?.name} geldt een apart percentage, vastgelegd in uw partnerprofiel. Dat gaat voor op de percentages in deze tekst:{" "}
-                      {afwijkend.map((l) => `${l.label.toLowerCase()} ${l.profile}% in plaats van ${l.agreed}%`).join(", ")}. Met uw akkoord verandert daar niets aan.
+                {percentages.length > 0 && (
+                  <Notice tone="info" title={`Wat voor ${partner?.name} geldt`}>
+                    <ul className="space-y-1">
+                      {percentages.map((l) => (
+                        <li key={l.kind}>
+                          <span className="font-medium">{l.label}: {l.profile ?? l.agreed}%</span>
+                          {l.status === "deviates"
+                            ? ` eigen afspraak, vastgelegd in uw partnerprofiel; de bijlage noemt ${l.agreed}%.`
+                            : " gelijk aan de bijlage."}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2">
+                      {afwijkend
+                        ? "Een eigen afspraak in uw partnerprofiel gaat voor op de percentages in deze tekst. Met uw akkoord verandert daar niets aan."
+                        : "Dit zijn de percentages uit deze bijlage; er is geen aparte afspraak met u gemaakt."}
                     </p>
                   </Notice>
                 )}
