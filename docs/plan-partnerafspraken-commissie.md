@@ -8,6 +8,21 @@ herinnering na 14 dagen op 10 december, akkoord verplicht op 16 december
 
 ## Voortgang
 
+**Eigen afspraak zichtbaar vóór het akkoord (21 december 2026).** Island
+Events (WestCord) kon niet akkoord gaan op bijlage B omdat daar 15 procent
+logies staat terwijl hun afspraak 10 en 8 is, en het profiel achter de
+akkoordpoort zit. De pagina Afspraken in het portaal vergelijkt nu de
+`commission_terms` van elke afspraak met het profiel van de partner
+(`compareCommissionTerms` in `src/lib/partnerAgreements.ts`, getest;
+`useCurrentPartner` laadt de vier percentagevelden mee) en toont onder de
+tekst de notitie "Uw eigen afspraak gaat voor" met per soort het eigen
+percentage in plaats van dat uit de bijlage. De vergelijking leest voor f&b
+nu `fb_commission_percentage` (fase 3) en valt pas daarna terug op extra's;
+`compareAgreedCommission` in de admin en bij Account gebruikt dezelfde
+functie. Profielen van WestCord (Seeduyn en De Wadden), Badhotel Bruin en
+De Bazuin zijn op 20 december gezet met migratie
+`20261220140000_commissie-partnerafspraken-dec-2026.sql`.
+
 **Partnerregeling met bijlagen (18 december 2026).** De twee
 commissieafspraken zijn bijlagen A en B geworden bij één kader, de
 partnerregeling; zie `docs/plan-partnerregeling.md`. Sleutels, percentages

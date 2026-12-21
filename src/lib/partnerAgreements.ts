@@ -344,10 +344,14 @@ export function commissionTermsSummary(terms: CommissionTerms | null | undefined
     .join(", ");
 }
 
-export interface AgreedCommissionPartnerLike {
+export interface CommissionProfileLike {
   commission_percentage?: number | null;
   accommodation_commission_percentage?: number | null;
   extras_commission_percentage?: number | null;
+  fb_commission_percentage?: number | null;
+}
+
+export interface AgreedCommissionPartnerLike extends CommissionProfileLike {
   agreed_commission_terms?: unknown;
   agreed_commission_at?: string | null;
   agreed_commission_agreement_id?: string | null;
@@ -364,23 +368,27 @@ export interface AgreedCommissionLine {
   status: AgreedCommissionStatus;
 }
 
-function profileValue(partner: AgreedCommissionPartnerLike, kind: CommissionTermKind): number | null {
+/**
+ * Het gevulde profielveld voor deze soort; dezelfde terugval als
+ * `commissionRates.ts`: f&b valt terug op extra's. Null = volgt de standaard.
+ */
+function profileValue(partner: CommissionProfileLike, kind: CommissionTermKind): number | null {
   const v = kind === "activity"
     ? partner.commission_percentage
     : kind === "lodging"
       ? partner.accommodation_commission_percentage
-      : partner.extras_commission_percentage;
+      : partner.fb_commission_percentage ?? partner.extras_commission_percentage;
   return v == null ? null : Number(v);
 }
 
 /**
- * Vergelijkt de geaccepteerde percentages met het profiel. Het profiel gaat
- * voor bij het rekenen; een leeg veld volgt de standaard, die vanaf de
+ * Vergelijkt de percentages van een afspraak met het profiel. Het profiel
+ * gaat voor bij het rekenen; een leeg veld volgt de standaard, die vanaf de
  * ingangsdatum gelijk is aan de afspraak. Alleen een gevuld, afwijkend veld
- * is "deviates".
+ * is "deviates". Het portaal gebruikt dit vóór het akkoord, zodat een
+ * partner met een eigen afspraak ziet dat die voorgaat op de bijlage.
  */
-export function compareAgreedCommission(partner: AgreedCommissionPartnerLike): AgreedCommissionLine[] {
-  const terms = parseCommissionTerms(partner.agreed_commission_terms);
+export function compareCommissionTerms(terms: CommissionTerms | null | undefined, partner: CommissionProfileLike): AgreedCommissionLine[] {
   if (!terms) return [];
   return COMMISSION_TERM_KINDS.filter((k) => terms[k] != null).map((kind) => {
     const agreed = terms[kind] as number;
@@ -388,4 +396,9 @@ export function compareAgreedCommission(partner: AgreedCommissionPartnerLike): A
     const status: AgreedCommissionStatus = profile === null ? "default" : profile === agreed ? "match" : "deviates";
     return { kind, label: COMMISSION_TERM_LABEL[kind], agreed, profile, status };
   });
+}
+
+/** De geaccepteerde percentages (`agreed_commission_terms`) tegen het profiel. */
+export function compareAgreedCommission(partner: AgreedCommissionPartnerLike): AgreedCommissionLine[] {
+  return compareCommissionTerms(parseCommissionTerms(partner.agreed_commission_terms), partner);
 }
