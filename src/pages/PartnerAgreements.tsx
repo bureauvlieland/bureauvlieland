@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { EmptyState, Notice, Pill, type PillTone } from "@/components/system";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { useAcceptPartnerAgreement, useCurrentPartner, usePartnerPortalAgreements } from "@/hooks/usePartnerAgreements";
 import { AGREEMENT_STATE_LABEL, agreementGate, agreementsForPartner, compareCommissionTerms, parseCommissionTerms, type AgreementState } from "@/lib/partnerAgreements";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,8 @@ function PartnerAgreementsContent() {
   const { partner, isImpersonating, isLoading: partnerLaadt } = useCurrentPartner();
   const { agreements, acceptances, isLoading } = usePartnerPortalAgreements(partner?.id ?? null);
   const accepteer = useAcceptPartnerAgreement();
+  const { getDefaultCommissionRate } = useAppSettings();
+  const vandaag = new Date().toISOString().slice(0, 10);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [gelezen, setGelezen] = useState<Record<string, boolean>>({});
 
@@ -63,7 +66,9 @@ function PartnerAgreementsContent() {
 
       {stand.map((s) => {
         const isOpen = open[s.agreement.id] ?? s.state !== "accepted";
-        const percentages = partner ? compareCommissionTerms(parseCommissionTerms(s.agreement.commission_terms), partner) : [];
+        const percentages = partner
+          ? compareCommissionTerms(parseCommissionTerms(s.agreement.commission_terms), partner, (kind) => getDefaultCommissionRate(kind, s.agreement.effective_from))
+          : [];
         const afwijkend = percentages.some((l) => l.status === "deviates");
         return (
           <article key={s.agreement.id} className={cn("rounded-lg border bg-card p-4", s.state !== "accepted" && "border-warning/40")}>
@@ -93,18 +98,26 @@ function PartnerAgreementsContent() {
                 {percentages.length > 0 && (
                   <Notice tone="info" title={`Wat voor ${partner?.name} geldt`}>
                     <ul className="space-y-1">
-                      {percentages.map((l) => (
-                        <li key={l.kind}>
-                          <span className="font-medium">{l.label}: {l.profile ?? l.agreed}%</span>
-                          {l.status === "deviates"
-                            ? ` eigen afspraak, vastgelegd in uw partnerprofiel; de bijlage noemt ${l.agreed}%.`
-                            : " gelijk aan de bijlage."}
-                        </li>
-                      ))}
+                      {percentages.map((l) => {
+                        const nu = l.profile ?? getDefaultCommissionRate(l.kind);
+                        const straks = l.paid ?? l.agreed;
+                        const toekomst = s.agreement.effective_from > vandaag;
+                        return (
+                          <li key={l.kind}>
+                            <span className="font-medium">
+                              {l.label}: {toekomst ? `vanaf ${kort(s.agreement.effective_from)} ` : ""}{straks}%
+                            </span>
+                            {l.status === "deviates"
+                              ? ` met u afgesproken; normaal betaalt u volgens deze bijlage ${l.agreed}%.`
+                              : " gelijk aan de bijlage."}
+                            {toekomst && nu !== straks ? ` Tot die datum geldt ${nu}%.` : ""}
+                          </li>
+                        );
+                      })}
                     </ul>
                     <p className="mt-2">
                       {afwijkend
-                        ? "Een eigen afspraak in uw partnerprofiel gaat voor op de percentages in deze tekst. Met uw akkoord verandert daar niets aan."
+                        ? "Wat met u is afgesproken gaat voor op de percentages in deze tekst. Met uw akkoord verandert daar niets aan; de bijlage beschrijft de norm. Een wijziging spreekt u met Bureau Vlieland af."
                         : "Dit zijn de percentages uit deze bijlage; er is geen aparte afspraak met u gemaakt."}
                     </p>
                   </Notice>

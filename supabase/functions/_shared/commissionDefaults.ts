@@ -104,6 +104,17 @@ export function defaultCommissionRate(
 }
 
 /**
+ * De eerstvolgende periode die ná vandaag ingaat, of null als er geen
+ * aangekondigde wijziging is. Het portaal toont zo "nu 10%, vanaf 1 januari
+ * 2027 20%" bij een partner zonder eigen percentage.
+ */
+export function nextCommissionPeriod(defaults: CommissionDefaults, today: string): CommissionDefaultPeriod | null {
+  const list = defaults.length > 0 ? defaults : LEGACY_COMMISSION_DEFAULTS;
+  const date = toDateOnly(today) ?? today;
+  return list.find((p) => p.from > date) ?? null;
+}
+
+/**
  * Is de periode die geldt een latere dan de eerste? Dan is het percentage
  * "nieuw" en wil de werklijst dat laten zien.
  */

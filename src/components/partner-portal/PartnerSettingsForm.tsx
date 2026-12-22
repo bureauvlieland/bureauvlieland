@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FactList, FormField, LoadingState, Notice } from "@/components/system";
+import { FormField, LoadingState, Notice } from "@/components/system";
 import { KeyRound, Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useAppSettings } from "@/hooks/useAppSettings";
-import { AgreedCommissionSummary } from "@/components/admin/AgreedCommissionSummary";
 import { PartnerTermsUpload } from "./PartnerTermsUpload";
 import { PartnerUnavailabilityManager } from "./PartnerUnavailabilityManager";
 import { SheetSection } from "./SheetSection";
@@ -19,7 +17,7 @@ import { reportError } from "@/lib/errorReporting";
  * Instellingen (partnerportaal fase 4, besluit 7): één formulier in secties
  * op `FormField` met één opslaanknop in een vaste voet (bedrijf, contact,
  * bank, beschikbaarheid, accommodatie). Daaronder de onderdelen met een
- * eigen actie: niet-beschikbare periodes, de commissie als `FactList`, de
+ * eigen actie: niet-beschikbare periodes, een verwijzing naar Afspraken voor de commissie, de
  * voorwaarden en het wachtwoord.
  */
 interface PartnerDetails {
@@ -45,6 +43,7 @@ interface PartnerDetails {
   availability_notes: string | null;
   accommodation_description: string | null;
   extras_commission_percentage?: number | null;
+  standard_commission_percentage?: number | null;
   agreed_commission_terms?: unknown;
   agreed_commission_at?: string | null;
   agreed_commission_agreement_id?: string | null;
@@ -66,8 +65,8 @@ const EMPTY_FORM = {
 
 export const PartnerSettingsForm = () => {
   const { toast } = useToast();
-  const { getDefaultCommissionRate } = useAppSettings();
   const [searchParams] = useSearchParams();
+  const urlSuffix = searchParams.toString() ? `?${searchParams.toString()}` : "";
   const [partner, setPartner] = useState<PartnerDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -283,19 +282,9 @@ export const PartnerSettingsForm = () => {
 
       <PartnerUnavailabilityManager partnerId={partner.id} />
 
-      <FactList
-        title="Commissie"
-        summary="Neem contact op met Bureau Vlieland om een percentage aan te passen."
-        items={[
-          ...(isActivity
-            ? [{ label: "Activiteiten", value: partner.commission_percentage != null ? `${partner.commission_percentage}%` : `${getDefaultCommissionRate("activity")}% (standaard)` }]
-            : []),
-          ...(isAccommodation
-            ? [{ label: "Logies", value: partner.accommodation_commission_percentage != null ? `${partner.accommodation_commission_percentage}%` : `${getDefaultCommissionRate("lodging")}% (standaard)` }]
-            : []),
-        ]}
-      />
-      <AgreedCommissionSummary partner={partner} forPartner className="-mt-2 space-y-1 text-xs text-muted-foreground" />
+      <p className="text-sm text-muted-foreground">
+        Uw commissiepercentages en wat daarover met u is afgesproken staan bij <Link to={`/partner/afspraken${urlSuffix}`} className="underline">Afspraken</Link>.
+      </p>
 
       <PartnerTermsUpload partnerId={partner.id} termsPdfPath={partner.terms_pdf_path} termsUploadedAt={partner.terms_uploaded_at} usesDefaultTerms={partner.uses_default_terms ?? false} onUpdate={fetchPartner} />
 

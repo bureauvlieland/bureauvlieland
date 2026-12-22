@@ -203,6 +203,7 @@ export interface CurrentPartner {
   accommodation_commission_percentage: number | null;
   fb_commission_percentage: number | null;
   extras_commission_percentage: number | null;
+  standard_commission_percentage: number | null;
 }
 
 /**
@@ -229,7 +230,7 @@ export function useCurrentPartner() {
         return;
       }
       const kolommen =
-        "id, name, email, is_active, receives_wedding_referrals, partner_type, agreements_deferred_until, commission_percentage, accommodation_commission_percentage, fb_commission_percentage, extras_commission_percentage";
+        "id, name, email, is_active, receives_wedding_referrals, partner_type, agreements_deferred_until, commission_percentage, accommodation_commission_percentage, fb_commission_percentage, extras_commission_percentage, standard_commission_percentage";
       if (impersonate) {
         const { data: isAdmin } = await supabase.rpc("is_admin", { _user_id: session.user.id });
         if (isAdmin) {

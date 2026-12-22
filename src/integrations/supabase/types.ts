@@ -2842,6 +2842,7 @@ export type Database = {
           email: string
           extras_commission_percentage: number | null
           fb_commission_percentage: number | null
+          standard_commission_percentage: number | null
           facilities: string[]
           check_in_time: string | null
           check_out_time: string | null
@@ -2905,6 +2906,7 @@ export type Database = {
           email: string
           extras_commission_percentage?: number | null
           fb_commission_percentage?: number | null
+          standard_commission_percentage?: number | null
           facilities?: string[]
           check_in_time?: string | null
           check_out_time?: string | null
@@ -2967,6 +2969,7 @@ export type Database = {
           email?: string
           extras_commission_percentage?: number | null
           fb_commission_percentage?: number | null
+          standard_commission_percentage?: number | null
           facilities?: string[]
           check_in_time?: string | null
           check_out_time?: string | null

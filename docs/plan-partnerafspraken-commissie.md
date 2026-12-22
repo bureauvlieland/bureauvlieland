@@ -8,6 +8,36 @@ herinnering na 14 dagen op 10 december, akkoord verplicht op 16 december
 
 ## Voortgang
 
+**Normtarief en de ingestelde commissie geldt (22 december 2026).** Besluit
+Erwin: de bijlage is de norm (20 procent, 15 voor boottochten en catering,
+25 bij exclusiviteit), maar wat een partner werkelijk betaalt staat in het
+profiel en de bestaande 10 procent loopt door tot het januarigesprek. De
+partner moet zien "normaal betaalt u 15%, met u is 10% afgesproken".
+Migratie `20261222100000_commissie-normtarief-en-ingestelde-commissie.sql`:
+`partners.standard_commission_percentage` (normtarief activiteiten volgens
+bijlage A, leeg = het algemene percentage; alleen een beheerder, in de
+admin een keuzelijst onder "Commissie activiteiten"; rekent nergens mee),
+alle actieve activiteitenpartners zonder eigen percentage krijgen 10 in
+het profiel (Bureau Vlieland zelf niet; 0 en 15 blijven staan), Neptunus
+krijgt normtarief 15 (overig bootvervoer), net als de boot- en
+cateringpartners Zeehondentochten, Rederij Noordgat, Vliehors Expres, Isla
+Vlieland, Eetwinkeltje van Renee, Havenpaviljoen De Dining, Gerrit de
+Oesterman, TSM Horeca, Old Salt Gin en Brouwerij Fortuna (niet Vlieland
+Outdoor Center), en de akkoordtrigger maakt geen
+taak `commission_agreement_mismatch` meer: afwijken van de bijlage is nu de
+regel. `compareCommissionTerms` neemt het normtarief als `agreed` voor
+activiteiten (getest). Het portaal: de pagina Afspraken toont per soort
+"vanaf 1 januari 2027 10% met u afgesproken; normaal betaalt u volgens deze
+bijlage 15%" en, zolang de bijlage nog niet ingaat, "Tot die datum geldt
+10%"; Instellingen toont "10% (afgesproken; normaal 15%)" of bij een leeg
+veld "10% (standaard), vanaf 1 januari 2027 20%" (`nextCommissionPeriod`
+in `commissionDefaults.ts`, getest). Daarnaast een raster in Instellingen,
+Commissies, onder de standaardperiodes: `PartnerCommissionGrid` met per
+actieve partner activiteiten, normtarief, logies, f&b en extra's, leeg =
+standaard met de standaard van vandaag als placeholder, opslaan per
+gewijzigde rij (logica in `lib/partnerCommissionGrid.ts`, getest; bekeken
+met nagespeelde Supabase-antwoorden in Playwright).
+
 **Percentages altijd zichtbaar bij de bijlage (21 december 2026).** Vraag
 Erwin: bij Neptunus stond niets, omdat de notitie alleen bij een afwijking
 verscheen. De pagina Afspraken toont nu onder elke commissiebijlage het
@@ -553,3 +583,20 @@ van voor 1 januari 2027 het oude percentage houden.
 
 - De sleutels krijgen een liggend streepje; de normalisatie in de sheet is
   daarvoor verruimd (fase 1).
+
+**22 december 2026, later.** Erwin: de norm vanaf 1 januari 2027 is activiteiten
+20%, boottochten en vervoer 15%, logies 15%, extra's en f&b 10%. Het raster
+bepaalt wat betaald wordt en Afspraken toont het verschil; de commissieregels
+op de instellingenpagina van het portaal zijn daarom weg (alleen nog een
+verwijzing naar Afspraken). Migratie
+`20261222120000_commissie-norm-2027-en-raster.sql`: standaardperiode 2027
+naar 20/15/10 (leeg in het raster = de norm), bijlage A versie 2 (vervoer
+onder de 15%, naast boottochten en catering), bijlage B versie 3 (15% logies,
+10% f&b; versie 2 van gisteren wordt zo overgeslagen, niemand had
+geaccepteerd), alle actieve logiespartners expliciet op 10 logies en 8 f&b
+(wat zij nu betalen; bestaande waarden blijven), normtarief 15 ook voor Taxi
+van Koot, TUKTUK en De Bazuin. `compareCommissionTerms` krijgt een derde
+argument voor de standaard van de bijlageperiode, zodat een leeg profiel met
+de juiste standaard wordt vergeleken (`paid`). Erwin bevestigde: catering blijft
+15%. Doeksen en Bagagevervoer op het algemene tarief gelaten.
+
