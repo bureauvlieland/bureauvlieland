@@ -368,6 +368,8 @@ export interface AgreedCommissionLine {
   agreed: number;
   /** Het gevulde profielveld; null = het profiel volgt de standaard. */
   profile: number | null;
+  /** Wat de partner betaalt: het profiel, of anders de standaard. */
+  paid: number | null;
   status: AgreedCommissionStatus;
 }
 
@@ -391,14 +393,25 @@ function profileValue(partner: CommissionProfileLike, kind: CommissionTermKind):
  * is "deviates". Het portaal gebruikt dit vóór het akkoord, zodat een
  * partner met een eigen afspraak ziet dat die voorgaat op de bijlage.
  */
-export function compareCommissionTerms(terms: CommissionTerms | null | undefined, partner: CommissionProfileLike): AgreedCommissionLine[] {
+/**
+ * Vergelijkt de norm uit een bijlage met wat de partner werkelijk betaalt.
+ * `paid` is het profiel, of anders `standaard(kind)` (de standaardperiode die
+ * voor de bijlage geldt); zonder beide blijft de status "default".
+ */
+export function compareCommissionTerms(
+  terms: CommissionTerms | null | undefined,
+  partner: CommissionProfileLike,
+  standaard?: (kind: CommissionTermKind) => number | null | undefined,
+): AgreedCommissionLine[] {
   if (!terms) return [];
   return COMMISSION_TERM_KINDS.filter((k) => terms[k] != null).map((kind) => {
     const norm = kind === "activity" && partner.standard_commission_percentage != null ? Number(partner.standard_commission_percentage) : null;
     const agreed = norm ?? (terms[kind] as number);
     const profile = profileValue(partner, kind);
-    const status: AgreedCommissionStatus = profile === null ? "default" : profile === agreed ? "match" : "deviates";
-    return { kind, label: COMMISSION_TERM_LABEL[kind], agreed, profile, status };
+    const fallback = standaard?.(kind);
+    const paid = profile ?? (fallback == null ? null : Number(fallback));
+    const status: AgreedCommissionStatus = paid === null ? "default" : paid === agreed ? "match" : "deviates";
+    return { kind, label: COMMISSION_TERM_LABEL[kind], agreed, profile, paid, status };
   });
 }
 

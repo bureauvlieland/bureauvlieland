@@ -583,3 +583,21 @@ van voor 1 januari 2027 het oude percentage houden.
 
 - De sleutels krijgen een liggend streepje; de normalisatie in de sheet is
   daarvoor verruimd (fase 1).
+
+**22 december 2026, later.** Erwin: de norm vanaf 1 januari 2027 is activiteiten
+20%, boottochten en vervoer 15%, logies 15%, extra's en f&b 10%. Het raster
+bepaalt wat betaald wordt en Afspraken toont het verschil; de commissieregels
+op de instellingenpagina van het portaal zijn daarom weg (alleen nog een
+verwijzing naar Afspraken). Migratie
+`20261222120000_commissie-norm-2027-en-raster.sql`: standaardperiode 2027
+naar 20/15/10 (leeg in het raster = de norm), bijlage A versie 2 (vervoer
+onder de 15%, naast boottochten en catering), bijlage B versie 3 (15% logies,
+10% f&b; versie 2 van gisteren wordt zo overgeslagen, niemand had
+geaccepteerd), alle actieve logiespartners expliciet op 10 logies en 8 f&b
+(wat zij nu betalen; bestaande waarden blijven), normtarief 15 ook voor Taxi
+van Koot, TUKTUK en De Bazuin. `compareCommissionTerms` krijgt een derde
+argument voor de standaard van de bijlageperiode, zodat een leeg profiel met
+de juiste standaard wordt vergeleken (`paid`). Open: catering staat in
+bijlage A op 15%, Erwin noemde alleen boottochten en vervoer; Doeksen en
+Bagagevervoer op het algemene tarief gelaten.
+

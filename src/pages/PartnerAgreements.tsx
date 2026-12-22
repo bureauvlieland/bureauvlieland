@@ -66,7 +66,9 @@ function PartnerAgreementsContent() {
 
       {stand.map((s) => {
         const isOpen = open[s.agreement.id] ?? s.state !== "accepted";
-        const percentages = partner ? compareCommissionTerms(parseCommissionTerms(s.agreement.commission_terms), partner) : [];
+        const percentages = partner
+          ? compareCommissionTerms(parseCommissionTerms(s.agreement.commission_terms), partner, (kind) => getDefaultCommissionRate(kind, s.agreement.effective_from))
+          : [];
         const afwijkend = percentages.some((l) => l.status === "deviates");
         return (
           <article key={s.agreement.id} className={cn("rounded-lg border bg-card p-4", s.state !== "accepted" && "border-warning/40")}>
@@ -98,7 +100,7 @@ function PartnerAgreementsContent() {
                     <ul className="space-y-1">
                       {percentages.map((l) => {
                         const nu = l.profile ?? getDefaultCommissionRate(l.kind);
-                        const straks = l.profile ?? l.agreed;
+                        const straks = l.paid ?? l.agreed;
                         const toekomst = s.agreement.effective_from > vandaag;
                         return (
                           <li key={l.kind}>
@@ -106,7 +108,7 @@ function PartnerAgreementsContent() {
                               {l.label}: {toekomst ? `vanaf ${kort(s.agreement.effective_from)} ` : ""}{straks}%
                             </span>
                             {l.status === "deviates"
-                              ? ` met u afgesproken en vastgelegd in uw partnerprofiel; normaal betaalt u volgens deze bijlage ${l.agreed}%.`
+                              ? ` met u afgesproken; normaal betaalt u volgens deze bijlage ${l.agreed}%.`
                               : " gelijk aan de bijlage."}
                             {toekomst && nu !== straks ? ` Tot die datum geldt ${nu}%.` : ""}
                           </li>
@@ -115,7 +117,7 @@ function PartnerAgreementsContent() {
                     </ul>
                     <p className="mt-2">
                       {afwijkend
-                        ? "Wat met u is afgesproken gaat voor op de percentages in deze tekst. Met uw akkoord verandert daar niets aan; de bijlage beschrijft de norm."
+                        ? "Wat met u is afgesproken gaat voor op de percentages in deze tekst. Met uw akkoord verandert daar niets aan; de bijlage beschrijft de norm. Een wijziging spreekt u met Bureau Vlieland af."
                         : "Dit zijn de percentages uit deze bijlage; er is geen aparte afspraak met u gemaakt."}
                     </p>
                   </Notice>

@@ -336,7 +336,16 @@ describe("commissiepercentages in een afspraak", () => {
 
   it("het normtarief van de partner vervangt het algemene percentage voor activiteiten", () => {
     const lines = compareCommissionTerms({ activity: 20 }, { commission_percentage: 10, standard_commission_percentage: 15 });
-    expect(lines).toEqual([{ kind: "activity", label: "Activiteiten", agreed: 15, profile: 10, status: "deviates" }]);
+    expect(lines).toEqual([{ kind: "activity", label: "Activiteiten", agreed: 15, profile: 10, paid: 10, status: "deviates" }]);
     expect(compareCommissionTerms({ activity: 20, lodging: 10 }, { standard_commission_percentage: 15 }).map((l) => l.agreed)).toEqual([15, 10]);
+  });
+
+  it("zonder eigen percentage telt de standaard van de bijlageperiode als wat de partner betaalt", () => {
+    const standaard = (kind: string) => ({ activity: 20, lodging: 15, fb: 10 })[kind] ?? null;
+    const lines = compareCommissionTerms({ lodging: 15, fb: 10 }, { accommodation_commission_percentage: null, fb_commission_percentage: 8 }, standaard);
+    expect(lines.map((l) => [l.kind, l.paid, l.status])).toEqual([
+      ["lodging", 15, "match"],
+      ["fb", 8, "deviates"],
+    ]);
   });
 });

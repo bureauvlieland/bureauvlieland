@@ -1,17 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FactList, FormField, LoadingState, Notice } from "@/components/system";
+import { FormField, LoadingState, Notice } from "@/components/system";
 import { KeyRound, Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useAppSettings } from "@/hooks/useAppSettings";
-import { nextCommissionPeriod, type CommissionDefaultKind } from "@/lib/commissionDefaults";
-import { format, parseISO } from "date-fns";
-import { nl } from "date-fns/locale";
-import { AgreedCommissionSummary } from "@/components/admin/AgreedCommissionSummary";
 import { PartnerTermsUpload } from "./PartnerTermsUpload";
 import { PartnerUnavailabilityManager } from "./PartnerUnavailabilityManager";
 import { SheetSection } from "./SheetSection";
@@ -22,7 +17,7 @@ import { reportError } from "@/lib/errorReporting";
  * Instellingen (partnerportaal fase 4, besluit 7): één formulier in secties
  * op `FormField` met één opslaanknop in een vaste voet (bedrijf, contact,
  * bank, beschikbaarheid, accommodatie). Daaronder de onderdelen met een
- * eigen actie: niet-beschikbare periodes, de commissie als `FactList`, de
+ * eigen actie: niet-beschikbare periodes, een verwijzing naar Afspraken voor de commissie, de
  * voorwaarden en het wachtwoord.
  */
 interface PartnerDetails {
@@ -70,21 +65,8 @@ const EMPTY_FORM = {
 
 export const PartnerSettingsForm = () => {
   const { toast } = useToast();
-  const { getDefaultCommissionRate, commissionDefaults } = useAppSettings();
-  /** "10% (standaard), vanaf 1 januari 2027 20%": de standaard van vandaag en de aangekondigde wijziging. */
-  const standaardTekst = (kind: CommissionDefaultKind) => {
-    const nu = getDefaultCommissionRate(kind);
-    const volgende = nextCommissionPeriod(commissionDefaults, new Date().toISOString().slice(0, 10));
-    const straks = volgende ? volgende[kind] : nu;
-    return straks === nu ? `${nu}% (standaard)` : `${nu}% (standaard), vanaf ${format(parseISO(volgende!.from), "d MMMM yyyy", { locale: nl })} ${straks}%`;
-  };
-  /** "10% (afgesproken; normaal 15%)": het eigen percentage naast de norm uit de bijlage of de komende standaard. */
-  const afspraakTekst = (kind: CommissionDefaultKind, eigen: number, norm: number | null | undefined) => {
-    const volgende = nextCommissionPeriod(commissionDefaults, new Date().toISOString().slice(0, 10));
-    const normaal = norm ?? (volgende ? volgende[kind] : getDefaultCommissionRate(kind));
-    return Number(eigen) === Number(normaal) ? `${eigen}%` : `${eigen}% (afgesproken; normaal ${normaal}%)`;
-  };
   const [searchParams] = useSearchParams();
+  const urlSuffix = searchParams.toString() ? `?${searchParams.toString()}` : "";
   const [partner, setPartner] = useState<PartnerDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -300,19 +282,9 @@ export const PartnerSettingsForm = () => {
 
       <PartnerUnavailabilityManager partnerId={partner.id} />
 
-      <FactList
-        title="Commissie"
-        summary="Neem contact op met Bureau Vlieland om een percentage aan te passen."
-        items={[
-          ...(isActivity
-            ? [{ label: "Activiteiten", value: partner.commission_percentage != null ? afspraakTekst("activity", partner.commission_percentage, partner.standard_commission_percentage) : standaardTekst("activity") }]
-            : []),
-          ...(isAccommodation
-            ? [{ label: "Logies", value: partner.accommodation_commission_percentage != null ? afspraakTekst("lodging", partner.accommodation_commission_percentage, null) : standaardTekst("lodging") }]
-            : []),
-        ]}
-      />
-      <AgreedCommissionSummary partner={partner} forPartner className="-mt-2 space-y-1 text-xs text-muted-foreground" />
+      <p className="text-sm text-muted-foreground">
+        Uw commissiepercentages en wat daarover met u is afgesproken staan bij <Link to={`/partner/afspraken${urlSuffix}`} className="underline">Afspraken</Link>.
+      </p>
 
       <PartnerTermsUpload partnerId={partner.id} termsPdfPath={partner.terms_pdf_path} termsUploadedAt={partner.terms_uploaded_at} usesDefaultTerms={partner.uses_default_terms ?? false} onUpdate={fetchPartner} />
 

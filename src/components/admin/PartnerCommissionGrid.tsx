@@ -24,7 +24,7 @@ import { parsePct, rowUpdate, type CommissionGridDraft as Draft, type Commission
 
 const NORM_OPTIONS = [
   { value: "default", label: "Algemeen" },
-  { value: "15", label: "Boot en catering 15%" },
+  { value: "15", label: "Boot, catering, vervoer 15%" },
   { value: "25", label: "Exclusiviteit 25%" },
 ];
 

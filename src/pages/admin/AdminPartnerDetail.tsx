@@ -141,7 +141,7 @@ const ACCOMMODATION_QUOTE_STATUS: Record<string, { label: string; variant: "defa
 /** Normtarieven uit bijlage A (activiteiten, catering en vervoer). */
 const STANDARD_COMMISSION_OPTIONS = [
   { value: "default", label: "Algemeen (percentage uit de afspraak, nu 20%)" },
-  { value: "15", label: "Boottochten en catering: 15%" },
+  { value: "15", label: "Boottochten, catering en vervoer: 15%" },
   { value: "25", label: "Exclusiviteit voor een categorie: 25%" },
 ];
 
