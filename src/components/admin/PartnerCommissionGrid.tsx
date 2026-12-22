@@ -44,6 +44,7 @@ export function PartnerCommissionGrid() {
   const { getDefaultCommissionRate, commissionDefaults } = useAppSettings();
   const vandaag = new Date().toISOString().slice(0, 10);
   const volgende = nextCommissionPeriod(commissionDefaults, vandaag);
+  const standaard = (a: number, l: number, f: number) => `activiteiten ${a}%, logies ${l}%, f&b ${f}%`;
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["partner-commission-grid"],
@@ -106,10 +107,9 @@ export function PartnerCommissionGrid() {
       <div>
         <p className="text-base font-medium">Commissie per partner</p>
         <p className="text-sm text-muted-foreground">
-          Wat elke partner werkelijk betaalt. Leeg = de standaard (vandaag {getDefaultCommissionRate("activity")} / {getDefaultCommissionRate("lodging")} /{" "}
-          {getDefaultCommissionRate("fb")}
-          {volgende ? `, vanaf ${format(new Date(volgende.from), "d MMMM yyyy", { locale: nl })} ${volgende.activity} / ${volgende.lodging} / ${volgende.fb}` : ""}). Het normtarief is wat de partner volgens
-          bijlage A normaal zou betalen; het rekent niet mee, het portaal toont het naast de afspraak.
+          Wat elke partner werkelijk betaalt. Een leeg veld volgt de standaard: nu {standaard(getDefaultCommissionRate("activity"), getDefaultCommissionRate("lodging"), getDefaultCommissionRate("fb"))}
+          {volgende ? `, vanaf ${format(new Date(volgende.from), "d MMMM yyyy", { locale: nl })} ${standaard(volgende.activity, volgende.lodging, volgende.fb)}` : ""}. Het
+          normtarief is wat de partner volgens bijlage A normaal zou betalen; het rekent niet mee, het portaal toont het bij Afspraken naast de afspraak.
         </p>
       </div>
       <div className="overflow-x-auto rounded-md border">
