@@ -15,7 +15,7 @@
 --    profiel, zodat de ingestelde commissie na 1 januari blijft gelden in
 --    plaats van de 20 uit de standaardperiode. Bureau Vlieland zelf en
 --    partners met een percentage (0 of 15) blijven zoals ze staan.
--- 3. Neptunus is overig bootvervoer: normtarief 15.
+-- 3. Neptunus (overig bootvervoer) en de boot- en cateringpartners: normtarief 15.
 -- 4. De akkoordtrigger maakt geen taak "Profiel wijkt af van afspraak" meer:
 --    een profiel dat afwijkt van de bijlage is nu de regel, geen fout. De
 --    percentages van het akkoord worden nog wel in het profiel vastgelegd.
@@ -77,9 +77,14 @@ UPDATE public.partners
    AND commission_percentage IS NULL
    AND id <> 'bureau';
 
+-- Boottochten en catering (Erwin, 22 december): Neptunus plus de boot- en
+-- cateringpartners; Vlieland Outdoor Center hoort er niet bij.
 UPDATE public.partners
    SET standard_commission_percentage = 15, updated_at = now()
- WHERE id = 'waddenrecreatiebedrijf-neptunus';
+ WHERE id IN (
+   'waddenrecreatiebedrijf-neptunus', 'zeehonden', 'rederij-noordgat', 'vliehors-expres', 'trattoria-oliva',
+   'eetwinkeltje-van-renee', 'havenpaviljoen-de-dining', 'gerrit-de-oesterman', 'tsm-horeca-bv', 'old-salt-gin', 'fortuna'
+ );
 
 SET LOCAL session_replication_role = origin;
 

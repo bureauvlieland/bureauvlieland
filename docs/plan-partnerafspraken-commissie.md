@@ -19,7 +19,11 @@ bijlage A, leeg = het algemene percentage; alleen een beheerder, in de
 admin een keuzelijst onder "Commissie activiteiten"; rekent nergens mee),
 alle actieve activiteitenpartners zonder eigen percentage krijgen 10 in
 het profiel (Bureau Vlieland zelf niet; 0 en 15 blijven staan), Neptunus
-krijgt normtarief 15 (overig bootvervoer), en de akkoordtrigger maakt geen
+krijgt normtarief 15 (overig bootvervoer), net als de boot- en
+cateringpartners Zeehondentochten, Rederij Noordgat, Vliehors Expres, Isla
+Vlieland, Eetwinkeltje van Renee, Havenpaviljoen De Dining, Gerrit de
+Oesterman, TSM Horeca, Old Salt Gin en Brouwerij Fortuna (niet Vlieland
+Outdoor Center), en de akkoordtrigger maakt geen
 taak `commission_agreement_mismatch` meer: afwijken van de bijlage is nu de
 regel. `compareCommissionTerms` neemt het normtarief als `agreed` voor
 activiteiten (getest). Het portaal: de pagina Afspraken toont per soort
@@ -27,7 +31,12 @@ activiteiten (getest). Het portaal: de pagina Afspraken toont per soort
 bijlage 15%" en, zolang de bijlage nog niet ingaat, "Tot die datum geldt
 10%"; Instellingen toont "10% (afgesproken; normaal 15%)" of bij een leeg
 veld "10% (standaard), vanaf 1 januari 2027 20%" (`nextCommissionPeriod`
-in `commissionDefaults.ts`, getest).
+in `commissionDefaults.ts`, getest). Daarnaast een raster in Instellingen,
+Commissies, onder de standaardperiodes: `PartnerCommissionGrid` met per
+actieve partner activiteiten, normtarief, logies, f&b en extra's, leeg =
+standaard met de standaard van vandaag als placeholder, opslaan per
+gewijzigde rij (logica in `lib/partnerCommissionGrid.ts`, getest). Niet
+visueel gecontroleerd: de admin zit niet in de visuele regressie.
 
 **Percentages altijd zichtbaar bij de bijlage (21 december 2026).** Vraag
 Erwin: bij Neptunus stond niets, omdat de notitie alleen bij een afwijking

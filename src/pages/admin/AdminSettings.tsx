@@ -25,6 +25,7 @@ import type { FeeTier, AppSetting, TodoAgeThresholdsConfig } from "@/types/appSe
 import { formatFeeTierRange } from "@/lib/appSettings";
 import { TodoThresholdsEditor } from "@/components/admin/TodoThresholdsEditor";
 import { CommissionDefaultsEditor } from "@/components/admin/CommissionDefaultsEditor";
+import { PartnerCommissionGrid } from "@/components/admin/PartnerCommissionGrid";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { PricingStructurePanel } from "@/components/admin/PricingStructurePanel";
@@ -354,6 +355,12 @@ export default function AdminSettings() {
                       </div>
                     </div>
                   ))}
+                  {categoryKey === "commission" && (
+                    <>
+                      <Separator className="my-4" />
+                      <PartnerCommissionGrid />
+                    </>
+                  )}
                 </CardContent>
               </Card>
             );
