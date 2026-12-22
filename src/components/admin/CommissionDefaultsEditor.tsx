@@ -85,10 +85,10 @@ export const CommissionDefaultsEditor = ({ value, onSave, isSaving }: Commission
 
   return (
     <div className="space-y-3">
-      <p className="text-[11px] text-muted-foreground">
-        Het partnerprofiel gaat altijd voor. Deze percentages gelden alleen voor partners zonder eigen percentage.
-        De boekingsdatum van het onderdeel (klantakkoord, anders de aanvraag) bepaalt welke periode telt,
-        niet de uitvoerings- of factuurdatum.
+      <p className="text-sm text-muted-foreground">
+        Per ingangsdatum het percentage voor activiteiten, logies en f&b. Het partnerprofiel gaat altijd voor; deze percentages gelden alleen voor
+        partners zonder eigen percentage. De boekingsdatum van het onderdeel (klantakkoord, anders de aanvraag) bepaalt welke periode telt, niet de
+        uitvoerings- of factuurdatum.
       </p>
 
       <div className="rounded-md border">

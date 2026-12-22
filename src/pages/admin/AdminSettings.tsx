@@ -29,6 +29,7 @@ import { PartnerCommissionGrid } from "@/components/admin/PartnerCommissionGrid"
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { PricingStructurePanel } from "@/components/admin/PricingStructurePanel";
+import { euro, formatSettingNumber, settingUnit } from "@/lib/settingUnits";
 
 export default function AdminSettings() {
   const { rawSettings, isLoading, updateSetting, feeTiers } = useAppSettings();
@@ -169,7 +170,7 @@ export default function AdminSettings() {
                 </div>
               ) : (
                 <Badge variant="secondary" className="font-mono">
-                  €{tier.fee}
+                  {euro.format(tier.fee)}
                 </Badge>
               )}
             </div>
@@ -197,28 +198,29 @@ export default function AdminSettings() {
       );
     }
 
-    // Number or percentage settings
+    // Getallen: de eenheid volgt uit de instelling (euro, procent, dagen of een aantal)
     if (setting.value_type === "number") {
-      const isPercentage = setting.category === "vat" || setting.category === "commission";
-      
+      const unit = settingUnit(setting);
+
       if (isEditing) {
         return (
           <div className="flex items-center gap-2">
-            {!isPercentage && <span>€</span>}
+            {unit === "eur" && <span className="text-sm text-muted-foreground">€</span>}
             <Input
               type="number"
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
               className="w-32"
             />
-            {isPercentage && <span>%</span>}
+            {unit === "pct" && <span className="text-sm text-muted-foreground">%</span>}
+            {unit === "days" && <span className="text-sm text-muted-foreground">dagen</span>}
           </div>
         );
       }
 
       return (
         <Badge variant="secondary" className="font-mono text-base">
-          {isPercentage ? `${setting.value}%` : `€${setting.value}`}
+          {formatSettingNumber(setting.value, unit)}
         </Badge>
       );
     }
@@ -264,7 +266,7 @@ export default function AdminSettings() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="p-6 space-y-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Instellingen</h1>
           <p className="text-muted-foreground">
@@ -289,9 +291,9 @@ export default function AdminSettings() {
                   <CardDescription>
                     {categoryKey === "features" && "Schakel functies in of uit voor de publieke website"}
                     {categoryKey === "bureau" && "Bedrijfsgegevens die op facturen, e-mails en in juridische documenten verschijnen"}
-                    {categoryKey === "pricing" && "Coördinatiefee staffel gebaseerd op groepsgrootte"}
+                    {categoryKey === "pricing" && "Toeristenbelasting, bijdragen, de coördinatiefee per groepsgrootte en de drempels voor een nieuw klantakkoord"}
                     {categoryKey === "vat" && "BTW tarieven voor verschillende diensten"}
-                    {categoryKey === "commission" && "Standaardpercentages voor partners zonder eigen percentage in het profiel"}
+                    {categoryKey === "commission" && "Toleranties en signalen bij het matchen van inkoopfacturen, de standaardpercentages per periode en de commissie per partner"}
                     {categoryKey === "reminders" && "Automatische herinnerings-e-mails instellen"}
                     {categoryKey === "system" && "Algemene systeeminstellingen"}
                   </CardDescription>
@@ -305,7 +307,7 @@ export default function AdminSettings() {
                           <Label className="text-base font-medium">
                             {setting.label}
                           </Label>
-                          {setting.description && (
+                          {setting.description && setting.id !== "commission_defaults" && (
                             <p className="text-sm text-muted-foreground">
                               {setting.description}
                             </p>

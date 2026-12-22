@@ -600,3 +600,11 @@ argument voor de standaard van de bijlageperiode, zodat een leeg profiel met
 de juiste standaard wordt vergeleken (`paid`). Erwin bevestigde: catering blijft
 15%. Doeksen en Bagagevervoer op het algemene tarief gelaten.
 
+**22 december 2026, instellingenpagina.** Na de merge: de uitleg boven het
+raster benoemt de norm per soort; de pagina krijgt de gebruikelijke marge
+(`p-6`); numerieke instellingen tonen hun eigen eenheid (`lib/settingUnits.ts`,
+getest: euro, procent, dagen of een aantal, afgeleid van id, label en
+categorie) in plaats van een euroteken voor alles buiten btw en commissie;
+de kaartomschrijvingen van Prijzen en Commissies dekken de inhoud; de
+omschrijving van de standaardpercentages stond dubbel.
+
