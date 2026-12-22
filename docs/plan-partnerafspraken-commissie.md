@@ -597,7 +597,6 @@ geaccepteerd), alle actieve logiespartners expliciet op 10 logies en 8 f&b
 (wat zij nu betalen; bestaande waarden blijven), normtarief 15 ook voor Taxi
 van Koot, TUKTUK en De Bazuin. `compareCommissionTerms` krijgt een derde
 argument voor de standaard van de bijlageperiode, zodat een leeg profiel met
-de juiste standaard wordt vergeleken (`paid`). Open: catering staat in
-bijlage A op 15%, Erwin noemde alleen boottochten en vervoer; Doeksen en
-Bagagevervoer op het algemene tarief gelaten.
+de juiste standaard wordt vergeleken (`paid`). Erwin bevestigde: catering blijft
+15%. Doeksen en Bagagevervoer op het algemene tarief gelaten.
 
