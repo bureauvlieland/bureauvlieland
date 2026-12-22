@@ -90,38 +90,38 @@ function PartnerAgreementsContent() {
                 </Button>
               </div>
             </div>
+            {percentages.length > 0 && (
+              <Notice tone="info" className="mt-4" title={`Wat voor ${partner?.name} geldt`}>
+                <ul className="space-y-1">
+                  {percentages.map((l) => {
+                    const nu = l.profile ?? getDefaultCommissionRate(l.kind);
+                    const straks = l.paid ?? l.agreed;
+                    const toekomst = s.agreement.effective_from > vandaag;
+                    return (
+                      <li key={l.kind}>
+                        <span className="font-medium">
+                          {l.label}: {toekomst ? `vanaf ${kort(s.agreement.effective_from)} ` : ""}{straks}%
+                        </span>
+                        {l.status === "deviates"
+                          ? ` met u afgesproken; normaal betaalt u volgens deze bijlage ${l.agreed}%.`
+                          : " gelijk aan de bijlage."}
+                        {toekomst && nu !== straks ? ` Tot die datum geldt ${nu}%.` : ""}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-2">
+                  {afwijkend
+                    ? "Wat met u is afgesproken gaat voor op de percentages in deze tekst. Met uw akkoord verandert daar niets aan; de bijlage beschrijft de norm. Een wijziging spreekt u met Bureau Vlieland af."
+                    : "Dit zijn de percentages uit deze bijlage; er is geen aparte afspraak met u gemaakt."}
+                </p>
+              </Notice>
+            )}
             {isOpen && (
               <div className="mt-4 space-y-4">
                 <div className="rounded-md border bg-muted/20 p-4">
                   <MarkdownText>{s.agreement.body_markdown}</MarkdownText>
                 </div>
-                {percentages.length > 0 && (
-                  <Notice tone="info" title={`Wat voor ${partner?.name} geldt`}>
-                    <ul className="space-y-1">
-                      {percentages.map((l) => {
-                        const nu = l.profile ?? getDefaultCommissionRate(l.kind);
-                        const straks = l.paid ?? l.agreed;
-                        const toekomst = s.agreement.effective_from > vandaag;
-                        return (
-                          <li key={l.kind}>
-                            <span className="font-medium">
-                              {l.label}: {toekomst ? `vanaf ${kort(s.agreement.effective_from)} ` : ""}{straks}%
-                            </span>
-                            {l.status === "deviates"
-                              ? ` met u afgesproken; normaal betaalt u volgens deze bijlage ${l.agreed}%.`
-                              : " gelijk aan de bijlage."}
-                            {toekomst && nu !== straks ? ` Tot die datum geldt ${nu}%.` : ""}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <p className="mt-2">
-                      {afwijkend
-                        ? "Wat met u is afgesproken gaat voor op de percentages in deze tekst. Met uw akkoord verandert daar niets aan; de bijlage beschrijft de norm. Een wijziging spreekt u met Bureau Vlieland af."
-                        : "Dit zijn de percentages uit deze bijlage; er is geen aparte afspraak met u gemaakt."}
-                    </p>
-                  </Notice>
-                )}
                 {s.state === "accepted" && s.acceptance ? (
                   <Notice tone="success" title="Akkoord gegeven">
                     <p>
