@@ -35,8 +35,8 @@ in `commissionDefaults.ts`, getest). Daarnaast een raster in Instellingen,
 Commissies, onder de standaardperiodes: `PartnerCommissionGrid` met per
 actieve partner activiteiten, normtarief, logies, f&b en extra's, leeg =
 standaard met de standaard van vandaag als placeholder, opslaan per
-gewijzigde rij (logica in `lib/partnerCommissionGrid.ts`, getest). Niet
-visueel gecontroleerd: de admin zit niet in de visuele regressie.
+gewijzigde rij (logica in `lib/partnerCommissionGrid.ts`, getest; bekeken
+met nagespeelde Supabase-antwoorden in Playwright).
 
 **Percentages altijd zichtbaar bij de bijlage (21 december 2026).** Vraag
 Erwin: bij Neptunus stond niets, omdat de notitie alleen bij een afwijking

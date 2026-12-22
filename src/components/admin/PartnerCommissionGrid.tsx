@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { nextCommissionPeriod } from "@/lib/commissionDefaults";
+import { format } from "date-fns";
+import { nl } from "date-fns/locale";
 import { reportError } from "@/lib/errorReporting";
 import { toast } from "sonner";
 import { parsePct, rowUpdate, type CommissionGridDraft as Draft, type CommissionGridRow as Row } from "@/lib/partnerCommissionGrid";
@@ -97,7 +99,7 @@ export function PartnerCommissionGrid() {
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Partners laden…</p>;
 
-  const kolom = "grid grid-cols-[minmax(12rem,1.4fr)_5.5rem_8.5rem_5.5rem_5.5rem_5.5rem_5.5rem] items-center gap-2 px-3 py-2";
+  const kolom = "grid grid-cols-[minmax(12rem,1.4fr)_5.5rem_11rem_5.5rem_5.5rem_5.5rem_5.5rem] items-center gap-2 px-3 py-2";
 
   return (
     <div className="space-y-3">
@@ -106,7 +108,7 @@ export function PartnerCommissionGrid() {
         <p className="text-sm text-muted-foreground">
           Wat elke partner werkelijk betaalt. Leeg = de standaard (vandaag {getDefaultCommissionRate("activity")} / {getDefaultCommissionRate("lodging")} /{" "}
           {getDefaultCommissionRate("fb")}
-          {volgende ? `, vanaf ${volgende.from} ${volgende.activity} / ${volgende.lodging} / ${volgende.fb}` : ""}). Het normtarief is wat de partner volgens
+          {volgende ? `, vanaf ${format(new Date(volgende.from), "d MMMM yyyy", { locale: nl })} ${volgende.activity} / ${volgende.lodging} / ${volgende.fb}` : ""}). Het normtarief is wat de partner volgens
           bijlage A normaal zou betalen; het rekent niet mee, het portaal toont het naast de afspraak.
         </p>
       </div>
