@@ -94,6 +94,7 @@ interface Partner {
   receives_wedding_referrals: boolean;
   wedding_referral_email: string | null;
   extras_commission_percentage?: number | null;
+  standard_commission_percentage?: number | null;
   agreed_commission_terms?: unknown;
   agreed_commission_at?: string | null;
   agreed_commission_agreement_id?: string | null;
@@ -136,6 +137,13 @@ const ACCOMMODATION_QUOTE_STATUS: Record<string, { label: string; variant: "defa
   declined: { label: "Afgewezen", variant: "destructive" },
   cancelled: { label: "Geannuleerd", variant: "outline" },
 };
+
+/** Normtarieven uit bijlage A (activiteiten, catering en vervoer). */
+const STANDARD_COMMISSION_OPTIONS = [
+  { value: "default", label: "Algemeen (percentage uit de afspraak, nu 20%)" },
+  { value: "15", label: "Boottochten en catering: 15%" },
+  { value: "25", label: "Exclusiviteit voor een categorie: 25%" },
+];
 
 const PARTNER_TYPE_OPTIONS = [
   { value: "activity_provider", label: "Activiteiten partner" },
@@ -180,6 +188,7 @@ const AdminPartnerDetail = () => {
     accommodation_commission_percentage: null as number | null,
     extras_commission_percentage: null as number | null,
     fb_commission_percentage: null as number | null,
+    standard_commission_percentage: null as number | null,
     map_tenant_slug: "",
     map_return_origin: "",
     map_api_key: "",
@@ -246,6 +255,7 @@ const AdminPartnerDetail = () => {
         accommodation_commission_percentage: data.accommodation_commission_percentage ?? null,
         extras_commission_percentage: (data as any).extras_commission_percentage ?? null,
         fb_commission_percentage: data.fb_commission_percentage ?? null,
+        standard_commission_percentage: data.standard_commission_percentage ?? null,
         map_tenant_slug: (data as any).map_tenant_slug || "",
         map_return_origin: (data as any).map_return_origin || "",
         map_api_key: (data as any).map_api_key || "",
@@ -423,6 +433,7 @@ const AdminPartnerDetail = () => {
             formData.partner_type === "accommodation" || formData.partner_type === "both"
               ? formData.fb_commission_percentage
               : null,
+           standard_commission_percentage: formData.standard_commission_percentage,
            map_tenant_slug: formData.map_tenant_slug || null,
            map_return_origin: formData.map_return_origin || null,
            map_api_key: formData.map_api_key || null,
@@ -491,6 +502,7 @@ const AdminPartnerDetail = () => {
               formData.partner_type === "accommodation" || formData.partner_type === "both"
                 ? formData.fb_commission_percentage
                 : null,
+            standard_commission_percentage: formData.standard_commission_percentage,
             map_tenant_slug: formData.map_tenant_slug || null,
             map_return_origin: formData.map_return_origin || null,
             map_api_key: formData.map_api_key || null,
@@ -900,6 +912,32 @@ const AdminPartnerDetail = () => {
                       ({getDefaultCommissionRate("activity")}% vandaag, per boekingsdatum uit de instellingen).
                     </p>
                   </div>
+
+                  {/* Normtarief bijlage A: docs/plan-partnerafspraken-commissie.md, 22 december 2026 */}
+                  {(formData.partner_type === "activity_provider" || formData.partner_type === "both") && (
+                    <div className="space-y-2">
+                      <Label htmlFor="standard_commission">Normtarief volgens bijlage A</Label>
+                      <Select
+                        value={formData.standard_commission_percentage == null ? "default" : String(formData.standard_commission_percentage)}
+                        onValueChange={(value) => handleChange("standard_commission_percentage", value === "default" ? null : Number(value))}
+                      >
+                        <SelectTrigger id="standard_commission" className="w-80">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {STANDARD_COMMISSION_OPTIONS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-slate-500">
+                        Wat deze partner volgens de bijlage normaal zou betalen. Rekent niet mee; het portaal toont "normaal betaalt u X%, met u is Y%
+                        afgesproken" naast het percentage hierboven.
+                      </p>
+                    </div>
+                  )}
 
                   {/* Accommodation commission - conditional */}
                   {(formData.partner_type === "accommodation" || formData.partner_type === "both") && (

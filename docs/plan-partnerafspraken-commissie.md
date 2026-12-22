@@ -8,6 +8,27 @@ herinnering na 14 dagen op 10 december, akkoord verplicht op 16 december
 
 ## Voortgang
 
+**Normtarief en de ingestelde commissie geldt (22 december 2026).** Besluit
+Erwin: de bijlage is de norm (20 procent, 15 voor boottochten en catering,
+25 bij exclusiviteit), maar wat een partner werkelijk betaalt staat in het
+profiel en de bestaande 10 procent loopt door tot het januarigesprek. De
+partner moet zien "normaal betaalt u 15%, met u is 10% afgesproken".
+Migratie `20261222100000_commissie-normtarief-en-ingestelde-commissie.sql`:
+`partners.standard_commission_percentage` (normtarief activiteiten volgens
+bijlage A, leeg = het algemene percentage; alleen een beheerder, in de
+admin een keuzelijst onder "Commissie activiteiten"; rekent nergens mee),
+alle actieve activiteitenpartners zonder eigen percentage krijgen 10 in
+het profiel (Bureau Vlieland zelf niet; 0 en 15 blijven staan), Neptunus
+krijgt normtarief 15 (overig bootvervoer), en de akkoordtrigger maakt geen
+taak `commission_agreement_mismatch` meer: afwijken van de bijlage is nu de
+regel. `compareCommissionTerms` neemt het normtarief als `agreed` voor
+activiteiten (getest). Het portaal: de pagina Afspraken toont per soort
+"vanaf 1 januari 2027 10% met u afgesproken; normaal betaalt u volgens deze
+bijlage 15%" en, zolang de bijlage nog niet ingaat, "Tot die datum geldt
+10%"; Instellingen toont "10% (afgesproken; normaal 15%)" of bij een leeg
+veld "10% (standaard), vanaf 1 januari 2027 20%" (`nextCommissionPeriod`
+in `commissionDefaults.ts`, getest).
+
 **Percentages altijd zichtbaar bij de bijlage (21 december 2026).** Vraag
 Erwin: bij Neptunus stond niets, omdat de notitie alleen bij een afwijking
 verscheen. De pagina Afspraken toont nu onder elke commissiebijlage het

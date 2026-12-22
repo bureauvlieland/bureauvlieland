@@ -349,6 +349,8 @@ export interface CommissionProfileLike {
   accommodation_commission_percentage?: number | null;
   extras_commission_percentage?: number | null;
   fb_commission_percentage?: number | null;
+  /** Normtarief activiteiten volgens de bijlage voor deze partner (bv. 15 voor bootvervoer); leeg = het algemene percentage. */
+  standard_commission_percentage?: number | null;
 }
 
 export interface AgreedCommissionPartnerLike extends CommissionProfileLike {
@@ -362,6 +364,7 @@ export type AgreedCommissionStatus = "match" | "deviates" | "default";
 export interface AgreedCommissionLine {
   kind: CommissionTermKind;
   label: string;
+  /** Het normtarief: het partnerspecifieke normtarief voor activiteiten, anders het percentage uit de afspraak. */
   agreed: number;
   /** Het gevulde profielveld; null = het profiel volgt de standaard. */
   profile: number | null;
@@ -391,7 +394,8 @@ function profileValue(partner: CommissionProfileLike, kind: CommissionTermKind):
 export function compareCommissionTerms(terms: CommissionTerms | null | undefined, partner: CommissionProfileLike): AgreedCommissionLine[] {
   if (!terms) return [];
   return COMMISSION_TERM_KINDS.filter((k) => terms[k] != null).map((kind) => {
-    const agreed = terms[kind] as number;
+    const norm = kind === "activity" && partner.standard_commission_percentage != null ? Number(partner.standard_commission_percentage) : null;
+    const agreed = norm ?? (terms[kind] as number);
     const profile = profileValue(partner, kind);
     const status: AgreedCommissionStatus = profile === null ? "default" : profile === agreed ? "match" : "deviates";
     return { kind, label: COMMISSION_TERM_LABEL[kind], agreed, profile, status };

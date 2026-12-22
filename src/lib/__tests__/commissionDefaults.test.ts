@@ -4,6 +4,7 @@ import {
   defaultCommissionRate,
   isLaterPeriod,
   LEGACY_COMMISSION_DEFAULTS,
+  nextCommissionPeriod,
   parseCommissionDefaults,
   toDateOnly,
 } from "@/lib/commissionDefaults";
@@ -86,5 +87,20 @@ describe("getCommissionRate met peildatum", () => {
   it("zonder context blijft de oude standaard van 10 gelden", () => {
     expect(getCommissionRate(null, "activity")).toBe(10);
     expect(getCommissionRate({}, "extras")).toBe(10);
+  });
+});
+
+describe("nextCommissionPeriod", () => {
+  const defaults = [
+    { from: "2000-01-01", activity: 10, lodging: 10, fb: 10 },
+    { from: "2027-01-01", activity: 20, lodging: 10, fb: 8 },
+  ];
+  it("geeft de eerstvolgende periode na vandaag", () => {
+    expect(nextCommissionPeriod(defaults, "2026-12-22")?.from).toBe("2027-01-01");
+    expect(nextCommissionPeriod(defaults, "2026-12-31")?.activity).toBe(20);
+  });
+  it("is null zodra de laatste periode is ingegaan", () => {
+    expect(nextCommissionPeriod(defaults, "2027-01-01")).toBeNull();
+    expect(nextCommissionPeriod([], "2026-12-22")).toBeNull();
   });
 });

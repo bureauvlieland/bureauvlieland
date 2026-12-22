@@ -8,6 +8,9 @@ import { KeyRound, Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { nextCommissionPeriod, type CommissionDefaultKind } from "@/lib/commissionDefaults";
+import { format, parseISO } from "date-fns";
+import { nl } from "date-fns/locale";
 import { AgreedCommissionSummary } from "@/components/admin/AgreedCommissionSummary";
 import { PartnerTermsUpload } from "./PartnerTermsUpload";
 import { PartnerUnavailabilityManager } from "./PartnerUnavailabilityManager";
@@ -45,6 +48,7 @@ interface PartnerDetails {
   availability_notes: string | null;
   accommodation_description: string | null;
   extras_commission_percentage?: number | null;
+  standard_commission_percentage?: number | null;
   agreed_commission_terms?: unknown;
   agreed_commission_at?: string | null;
   agreed_commission_agreement_id?: string | null;
@@ -66,7 +70,20 @@ const EMPTY_FORM = {
 
 export const PartnerSettingsForm = () => {
   const { toast } = useToast();
-  const { getDefaultCommissionRate } = useAppSettings();
+  const { getDefaultCommissionRate, commissionDefaults } = useAppSettings();
+  /** "10% (standaard), vanaf 1 januari 2027 20%": de standaard van vandaag en de aangekondigde wijziging. */
+  const standaardTekst = (kind: CommissionDefaultKind) => {
+    const nu = getDefaultCommissionRate(kind);
+    const volgende = nextCommissionPeriod(commissionDefaults, new Date().toISOString().slice(0, 10));
+    const straks = volgende ? volgende[kind] : nu;
+    return straks === nu ? `${nu}% (standaard)` : `${nu}% (standaard), vanaf ${format(parseISO(volgende!.from), "d MMMM yyyy", { locale: nl })} ${straks}%`;
+  };
+  /** "10% (afgesproken; normaal 15%)": het eigen percentage naast de norm uit de bijlage of de komende standaard. */
+  const afspraakTekst = (kind: CommissionDefaultKind, eigen: number, norm: number | null | undefined) => {
+    const volgende = nextCommissionPeriod(commissionDefaults, new Date().toISOString().slice(0, 10));
+    const normaal = norm ?? (volgende ? volgende[kind] : getDefaultCommissionRate(kind));
+    return Number(eigen) === Number(normaal) ? `${eigen}%` : `${eigen}% (afgesproken; normaal ${normaal}%)`;
+  };
   const [searchParams] = useSearchParams();
   const [partner, setPartner] = useState<PartnerDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -288,10 +305,10 @@ export const PartnerSettingsForm = () => {
         summary="Neem contact op met Bureau Vlieland om een percentage aan te passen."
         items={[
           ...(isActivity
-            ? [{ label: "Activiteiten", value: partner.commission_percentage != null ? `${partner.commission_percentage}%` : `${getDefaultCommissionRate("activity")}% (standaard)` }]
+            ? [{ label: "Activiteiten", value: partner.commission_percentage != null ? afspraakTekst("activity", partner.commission_percentage, partner.standard_commission_percentage) : standaardTekst("activity") }]
             : []),
           ...(isAccommodation
-            ? [{ label: "Logies", value: partner.accommodation_commission_percentage != null ? `${partner.accommodation_commission_percentage}%` : `${getDefaultCommissionRate("lodging")}% (standaard)` }]
+            ? [{ label: "Logies", value: partner.accommodation_commission_percentage != null ? afspraakTekst("lodging", partner.accommodation_commission_percentage, null) : standaardTekst("lodging") }]
             : []),
         ]}
       />
