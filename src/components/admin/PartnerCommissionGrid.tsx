@@ -107,9 +107,11 @@ export function PartnerCommissionGrid() {
       <div>
         <p className="text-base font-medium">Commissie per partner</p>
         <p className="text-sm text-muted-foreground">
-          Wat elke partner werkelijk betaalt. Een leeg veld volgt de standaard: nu {standaard(getDefaultCommissionRate("activity"), getDefaultCommissionRate("lodging"), getDefaultCommissionRate("fb"))}
-          {volgende ? `, vanaf ${format(new Date(volgende.from), "d MMMM yyyy", { locale: nl })} ${standaard(volgende.activity, volgende.lodging, volgende.fb)}` : ""}. Het
-          normtarief is wat de partner volgens bijlage A normaal zou betalen; het rekent niet mee, het portaal toont het bij Afspraken naast de afspraak.
+          Wat elke partner werkelijk betaalt; dit rekent mee.
+          {volgende
+            ? ` De norm vanaf ${format(new Date(volgende.from), "d MMMM yyyy", { locale: nl })} (bijlage A en B): activiteiten ${volgende.activity}%, boottochten, catering en vervoer 15%, logies ${volgende.lodging}%, extra's en f&b ${volgende.fb}%. Een leeg veld volgt die norm; tot die datum geldt voor een leeg veld ${standaard(getDefaultCommissionRate("activity"), getDefaultCommissionRate("lodging"), getDefaultCommissionRate("fb"))}.`
+            : ` Een leeg veld volgt de standaard: ${standaard(getDefaultCommissionRate("activity"), getDefaultCommissionRate("lodging"), getDefaultCommissionRate("fb"))}.`}{" "}
+          De kolom Normtarief zegt welke categorie uit bijlage A voor de partner geldt; het rekent niet mee. Het portaal toont bij Afspraken het verschil tussen de norm en wat is afgesproken.
         </p>
       </div>
       <div className="overflow-x-auto rounded-md border">
