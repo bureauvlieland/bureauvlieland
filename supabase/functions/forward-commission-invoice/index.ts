@@ -3,6 +3,7 @@ import { getRecipientEmail, getSubjectPrefix, formatCurrencyNL } from "../_share
 import { logEmail } from "../_shared/email-logger.ts";
 
 import { extractMessageIds } from "../_shared/mailjet-send.ts";
+import { base64FromString, buildInvoiceUbl, loadUblSupplier } from "../_shared/ublInvoice.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -150,15 +151,48 @@ Deno.serve(async (req) => {
       Subject: emailSubject,
       HTMLPart: htmlContent,
     };
-    if (pdfBase64) {
-      emailMessage.Attachments = [
-        {
-          ContentType: "application/pdf",
-          Filename: `Commissiefactuur-${invoice.invoice_number}.pdf`,
-          Base64Content: pdfBase64,
-        },
-      ];
-    }
+    // UBL erbij: daaraan ziet Snelstart dat dit een verkoopfactuur is en wie
+    // de klant is. Alleen een PDF werd soms als inkoop of op de verkeerde
+    // klant geboekt.
+    const isCredit = Boolean(invoice.credits_invoice_id) || Number(invoice.amount_incl_vat) < 0;
+    const amountExcl = Math.abs(Number(invoice.amount_excl_vat) || 0);
+    const ublXml = buildInvoiceUbl({
+      invoiceNumber: invoice.invoice_number,
+      issueDate: String(invoice.invoice_date),
+      dueDate: invoice.due_date,
+      isCredit,
+      supplier: await loadUblSupplier(supabase),
+      customer: {
+        name: partnerLabel,
+        street: invoice.recipient_address_street,
+        postalCode: invoice.recipient_address_postal,
+        city: invoice.recipient_address_city,
+        kvk: invoice.recipient_kvk_number || partner?.kvk_number,
+        email: invoice.recipient_email,
+      },
+      lines: [{
+        description: `${isCredit ? "Creditnota commissie" : "Commissiefactuur"} ${invoice.invoice_number}`,
+        quantity: 1,
+        unit_price_excl_vat: amountExcl,
+        vat_rate: Number(invoice.vat_rate) || 0,
+        amount_excl_vat: amountExcl,
+        vat_amount: Math.abs(Number(invoice.vat_amount) || 0),
+      }],
+    });
+    emailMessage.Attachments = [
+      ...(pdfBase64
+        ? [{
+            ContentType: "application/pdf",
+            Filename: `Commissiefactuur-${invoice.invoice_number}.pdf`,
+            Base64Content: pdfBase64,
+          }]
+        : []),
+      {
+        ContentType: "application/xml",
+        Filename: `Commissiefactuur-${invoice.invoice_number}.xml`,
+        Base64Content: base64FromString(ublXml),
+      },
+    ];
 
     if (!MAILJET_API_KEY || !MAILJET_SECRET_KEY) {
       return new Response(JSON.stringify({ error: "Email service not configured" }), {

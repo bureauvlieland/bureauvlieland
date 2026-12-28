@@ -3,6 +3,16 @@ import { getRecipientEmail, getSubjectPrefix, buildReplyTo, formatCurrencyNL } f
 import { logEmail } from "../_shared/email-logger.ts";
 
 import { extractMessageIds } from "../_shared/mailjet-send.ts";
+import {
+  base64FromString,
+  buildInvoiceUbl,
+  customerFromProject,
+  fmt,
+  groupLinesByVatRate,
+  loadUblSupplier,
+  round2,
+  type UblLine,
+} from "../_shared/ublInvoice.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -15,27 +25,6 @@ const invoiceTypeLabels: Record<string, string> = {
   partial: "Deelfactuur",
   final: "Eindfactuur",
   credit: "Creditnota",
-};
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
-const fmt = (n: number) => round2(n).toFixed(2);
-
-// Escape XML special characters
-const xmlEscape = (s: string | null | undefined): string => {
-  if (s === null || s === undefined) return "";
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-};
-
-// Add N days to a YYYY-MM-DD date string
-const addDays = (isoDate: string, days: number): string => {
-  const d = new Date(isoDate);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
 };
 
 // Read app_settings value (json) and unwrap to plain string/number
@@ -52,177 +41,7 @@ const readSetting = async (
   return fallback;
 };
 
-interface SupplierInfo {
-  legalName: string;
-  street: string;
-  postalCode: string;
-  city: string;
-  country: string;
-  kvk: string;
-  vatNumber: string;
-  iban: string;
-  paymentTermDays: number;
-}
-
-interface BillingLineRow {
-  description: string;
-  quantity: number;
-  unit_price_excl_vat: number;
-  vat_rate: number;
-  amount_excl_vat: number;
-  vat_amount: number;
-}
-
-interface UblParams {
-  invoice: any;
-  request: any;
-  supplier: SupplierInfo;
-  lines: BillingLineRow[];
-  isCredit: boolean;
-}
-
-function buildUblXml({ invoice, request, supplier, lines, isCredit }: UblParams): string {
-  const docTag = isCredit ? "CreditNote" : "Invoice";
-  const lineTag = isCredit ? "CreditNoteLine" : "InvoiceLine";
-  const qtyTag = isCredit ? "CreditedQuantity" : "InvoicedQuantity";
-
-  // Group VAT amounts by rate
-  const vatByRate = new Map<number, { taxable: number; tax: number }>();
-  for (const l of lines) {
-    const cur = vatByRate.get(l.vat_rate) || { taxable: 0, tax: 0 };
-    cur.taxable = round2(cur.taxable + Number(l.amount_excl_vat || 0));
-    cur.tax = round2(cur.tax + Number(l.vat_amount || 0));
-    vatByRate.set(l.vat_rate, cur);
-  }
-
-  const totalExcl = round2(lines.reduce((s, l) => s + Number(l.amount_excl_vat || 0), 0));
-  const totalTax = round2(lines.reduce((s, l) => s + Number(l.vat_amount || 0), 0));
-  const totalIncl = round2(totalExcl + totalTax);
-
-  const issueDate = String(invoice.invoice_date).slice(0, 10);
-  const dueDate = addDays(issueDate, supplier.paymentTermDays);
-
-  const customerName = request.customer_company || request.customer_name || "Onbekend";
-  const customerEmail = request.customer_email || "";
-
-  // Build TaxSubtotal blocks
-  const taxSubtotals = Array.from(vatByRate.entries())
-    .map(([rate, { taxable, tax }]) => {
-      const category = rate === 0 ? "E" : "S"; // E = exempt, S = standard
-      return `
-    <cac:TaxSubtotal>
-      <cbc:TaxableAmount currencyID="EUR">${fmt(taxable)}</cbc:TaxableAmount>
-      <cbc:TaxAmount currencyID="EUR">${fmt(tax)}</cbc:TaxAmount>
-      <cac:TaxCategory>
-        <cbc:ID>${category}</cbc:ID>
-        <cbc:Percent>${fmt(rate)}</cbc:Percent>
-        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-      </cac:TaxCategory>
-    </cac:TaxSubtotal>`;
-    })
-    .join("");
-
-  // Build line entries
-  const lineXml = lines
-    .map((l, idx) => {
-      const category = l.vat_rate === 0 ? "E" : "S";
-      const lineExcl = fmt(round2(Number(l.amount_excl_vat || 0)));
-      const unitPrice = fmt(round2(Number(l.unit_price_excl_vat || 0)));
-      const qty = fmt(round2(Number(l.quantity || 1)));
-      return `
-  <cac:${lineTag}>
-    <cbc:ID>${idx + 1}</cbc:ID>
-    <cbc:${qtyTag} unitCode="EA">${qty}</cbc:${qtyTag}>
-    <cbc:LineExtensionAmount currencyID="EUR">${lineExcl}</cbc:LineExtensionAmount>
-    <cac:Item>
-      <cbc:Name>${xmlEscape(l.description || "Dienst")}</cbc:Name>
-      <cac:ClassifiedTaxCategory>
-        <cbc:ID>${category}</cbc:ID>
-        <cbc:Percent>${fmt(l.vat_rate)}</cbc:Percent>
-        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-      </cac:ClassifiedTaxCategory>
-    </cac:Item>
-    <cac:Price>
-      <cbc:PriceAmount currencyID="EUR">${unitPrice}</cbc:PriceAmount>
-    </cac:Price>
-  </cac:${lineTag}>`;
-    })
-    .join("");
-
-  const note = invoice.description ? `\n  <cbc:Note>${xmlEscape(invoice.description)}</cbc:Note>` : "";
-  const projectRef = request.reference_number
-    ? `\n  <cac:OrderReference><cbc:ID>${xmlEscape(request.reference_number)}</cbc:ID></cac:OrderReference>`
-    : "";
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<${docTag} xmlns="urn:oasis:names:specification:ubl:schema:xsd:${docTag}-2"
-  xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
-  xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
-  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:nen.nl:nlcius:v1.0</cbc:CustomizationID>
-  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
-  <cbc:ID>${xmlEscape(invoice.invoice_number)}</cbc:ID>
-  <cbc:IssueDate>${issueDate}</cbc:IssueDate>
-  <cbc:DueDate>${dueDate}</cbc:DueDate>
-  <cbc:${isCredit ? "CreditNoteTypeCode" : "InvoiceTypeCode"}>${isCredit ? "381" : "380"}</cbc:${isCredit ? "CreditNoteTypeCode" : "InvoiceTypeCode"}>${note}
-  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>${projectRef}
-  <cac:AccountingSupplierParty>
-    <cac:Party>
-      <cbc:EndpointID schemeID="0106">${xmlEscape(supplier.kvk)}</cbc:EndpointID>
-      <cac:PartyIdentification><cbc:ID schemeID="0106">${xmlEscape(supplier.kvk)}</cbc:ID></cac:PartyIdentification>
-      <cac:PartyName><cbc:Name>${xmlEscape(supplier.legalName)}</cbc:Name></cac:PartyName>
-      <cac:PostalAddress>
-        <cbc:StreetName>${xmlEscape(supplier.street)}</cbc:StreetName>
-        <cbc:CityName>${xmlEscape(supplier.city)}</cbc:CityName>
-        <cbc:PostalZone>${xmlEscape(supplier.postalCode)}</cbc:PostalZone>
-        <cac:Country><cbc:IdentificationCode>${xmlEscape(supplier.country)}</cbc:IdentificationCode></cac:Country>
-      </cac:PostalAddress>
-      <cac:PartyTaxScheme>
-        <cbc:CompanyID>${xmlEscape(supplier.vatNumber)}</cbc:CompanyID>
-        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-      </cac:PartyTaxScheme>
-      <cac:PartyLegalEntity>
-        <cbc:RegistrationName>${xmlEscape(supplier.legalName)}</cbc:RegistrationName>
-        <cbc:CompanyID schemeID="0106">${xmlEscape(supplier.kvk)}</cbc:CompanyID>
-      </cac:PartyLegalEntity>
-    </cac:Party>
-  </cac:AccountingSupplierParty>
-  <cac:AccountingCustomerParty>
-    <cac:Party>
-      ${customerEmail ? `<cbc:EndpointID schemeID="EM">${xmlEscape(customerEmail)}</cbc:EndpointID>` : ""}
-      <cac:PartyName><cbc:Name>${xmlEscape(customerName)}</cbc:Name></cac:PartyName>
-      <cac:PartyLegalEntity>
-        <cbc:RegistrationName>${xmlEscape(customerName)}</cbc:RegistrationName>
-      </cac:PartyLegalEntity>
-      ${customerEmail ? `<cac:Contact><cbc:ElectronicMail>${xmlEscape(customerEmail)}</cbc:ElectronicMail></cac:Contact>` : ""}
-    </cac:Party>
-  </cac:AccountingCustomerParty>
-  <cac:PaymentMeans>
-    <cbc:PaymentMeansCode>30</cbc:PaymentMeansCode>
-    <cbc:PaymentID>${xmlEscape(invoice.invoice_number)}</cbc:PaymentID>
-    ${supplier.iban ? `<cac:PayeeFinancialAccount><cbc:ID>${xmlEscape(supplier.iban)}</cbc:ID></cac:PayeeFinancialAccount>` : ""}
-  </cac:PaymentMeans>
-  <cac:PaymentTerms>
-    <cbc:Note>Betaling binnen ${supplier.paymentTermDays} dagen</cbc:Note>
-  </cac:PaymentTerms>
-  <cac:TaxTotal>
-    <cbc:TaxAmount currencyID="EUR">${fmt(totalTax)}</cbc:TaxAmount>${taxSubtotals}
-  </cac:TaxTotal>
-  <cac:LegalMonetaryTotal>
-    <cbc:LineExtensionAmount currencyID="EUR">${fmt(totalExcl)}</cbc:LineExtensionAmount>
-    <cbc:TaxExclusiveAmount currencyID="EUR">${fmt(totalExcl)}</cbc:TaxExclusiveAmount>
-    <cbc:TaxInclusiveAmount currencyID="EUR">${fmt(totalIncl)}</cbc:TaxInclusiveAmount>
-    <cbc:PayableAmount currencyID="EUR">${fmt(totalIncl)}</cbc:PayableAmount>
-  </cac:LegalMonetaryTotal>${lineXml}
-</${docTag}>`;
-}
-
-// base64-encode a UTF-8 string for Mailjet attachment
-function base64FromString(s: string): string {
-  const bytes = new TextEncoder().encode(s);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary);
-}
+type BillingLineRow = UblLine;
 
 Deno.serve(async (req) => {
   let mailjetMessageId: string | null = null;
@@ -288,7 +107,7 @@ Deno.serve(async (req) => {
       .from("bureau_invoices")
       .select(`
         *,
-        program_requests!inner(id, reference_number, customer_name, customer_company, customer_email)
+        program_requests!inner(id, reference_number, customer_name, customer_company, customer_email, billing_company_name, billing_kvk_number, billing_vat_number, billing_address_street, billing_address_postal, billing_address_city, billing_country, billing_contact_email)
       `)
       .eq("id", invoiceId)
       .single();
@@ -304,17 +123,7 @@ Deno.serve(async (req) => {
     const snelstartEmail = await readSetting(supabase, "snelstart_email", "bureauvlieland@boekhouding.nl");
 
     // Bureau company info for UBL
-    const supplier: SupplierInfo = {
-      legalName: await readSetting(supabase, "bureau_legal_name", "Bureau Vlieland"),
-      street: await readSetting(supabase, "bureau_street", ""),
-      postalCode: await readSetting(supabase, "bureau_postal_code", ""),
-      city: await readSetting(supabase, "bureau_city", ""),
-      country: "NL",
-      kvk: await readSetting(supabase, "bureau_kvk_number", ""),
-      vatNumber: await readSetting(supabase, "bureau_vat_number", ""),
-      iban: await readSetting(supabase, "bureau_iban", ""),
-      paymentTermDays: Number(await readSetting(supabase, "bureau_payment_term_days", "14")) || 14,
-    };
+    const supplier = await loadUblSupplier(supabase);
 
     // Bevroren factuurregels (bureau_invoice_lines, fase 3): de UBL-regels
     // komen daaruit. Groepsregels (item_group) dragen geen btw; hun subregels
@@ -462,12 +271,17 @@ Deno.serve(async (req) => {
 
     // Amounts above are already absolute; UBL CreditNote semantics flip the sign for credits.
 
-    const ublXml = buildUblXml({
-      invoice,
-      request: invoice.program_requests,
-      supplier,
-      lines,
+    // Snelstart krijgt één regel per btw-tarief; de specificatie staat in de PDF.
+    const ublXml = buildInvoiceUbl({
+      invoiceNumber: invoice.invoice_number,
+      issueDate: String(invoice.invoice_date),
+      dueDate: invoice.due_date ?? null,
+      note: invoice.description,
+      orderReference: invoice.program_requests.reference_number,
       isCredit,
+      supplier,
+      customer: customerFromProject(invoice.program_requests),
+      lines: groupLinesByVatRate(lines, `${typeLabelForLine} ${invoice.invoice_number}`),
     });
     const ublBase64 = base64FromString(ublXml);
 
