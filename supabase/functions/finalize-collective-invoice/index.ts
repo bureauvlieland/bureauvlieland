@@ -5,6 +5,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 import { extractMessageIds } from "../_shared/mailjet-send.ts";
+import { ublFilenameFor } from "../_shared/ublAttachment.ts";
 import { collectiveInvoiceTotals } from "../_shared/collectiveInvoiceTotals.ts";
 import { getRecipientEmail, getSubjectPrefix } from "../_shared/email-templates.ts";
 import { logEmail } from "../_shared/email-logger.ts";
@@ -307,6 +308,26 @@ Deno.serve(async (req) => {
               Filename: inbox.attachment_filename || `${body.invoice.invoice_number}.pdf`,
               Base64Content: b64,
             }];
+          }
+        }
+
+        // UBL van de partner erbij als die er is: Snelstart leest de XML
+        // direct in en hoeft de PDF niet te scannen.
+        if (inbox.ubl_path) {
+          const { data: ublData } = await adminClient.storage
+            .from("partner-invoices")
+            .download(inbox.ubl_path);
+          if (ublData) {
+            const ab = await ublData.arrayBuffer();
+            const b64 = btoa(new Uint8Array(ab).reduce((d, b) => d + String.fromCharCode(b), ""));
+            emailMessage.Attachments = [
+              ...((emailMessage.Attachments as unknown[] | undefined) ?? []),
+              {
+                ContentType: "application/xml",
+                Filename: ublFilenameFor(inbox.attachment_filename, body.invoice.invoice_number),
+                Base64Content: b64,
+              },
+            ];
           }
         }
 

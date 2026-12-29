@@ -2,6 +2,7 @@
 // Mailjet Parse format: attachments arrive as top-level keys "Attachment1", "Attachment2",
 // "InlineAttachment1", etc. with base64 content. The "Parts" map describes them.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { looksLikeUblXml, ublForPdf } from "../_shared/ublAttachment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,6 +50,13 @@ interface ExtractedPdf {
   source: string;
 }
 
+/** UBL-XML die de partner naast de PDF meestuurt; gaat mee naar Snelstart. */
+interface ExtractedUbl {
+  filename: string;
+  bytes: Uint8Array;
+  source: string;
+}
+
 interface PartDescriptor {
   ContentType?: string;
   "Content-Type"?: string;
@@ -83,9 +91,11 @@ function filenameFromContentType(ct: string): string {
  */
 function extractPdfs(payload: Record<string, unknown>): {
   pdfs: ExtractedPdf[];
+  ubls: ExtractedUbl[];
   inventory: Array<{ filename: string; contentType: string; source: string }>;
 } {
   const pdfs: ExtractedPdf[] = [];
+  const ubls: ExtractedUbl[] = [];
   const inventory: Array<{ filename: string; contentType: string; source: string }> = [];
   const consumed = new Set<string>();
 
@@ -126,6 +136,13 @@ function extractPdfs(payload: Record<string, unknown>): {
         source: `Parts→${ref}`,
       });
       consumed.add(ref);
+    } else if (looksLikeUblXml(bytes)) {
+      ubls.push({
+        filename: filename || `factuur-${ubls.length + 1}.xml`,
+        bytes,
+        source: `Parts→${ref}`,
+      });
+      consumed.add(ref);
     }
   }
 
@@ -151,10 +168,14 @@ function extractPdfs(payload: Record<string, unknown>): {
         source: "Top-level",
       });
       consumed.add(key);
+    } else if (looksLikeUblXml(bytes)) {
+      ubls.push({ filename: `bijlage-${key}.xml`, bytes, source: `Top-level[${key}]` });
+      inventory.push({ filename: `(${key})`, contentType: "application/xml (UBL, auto-detected)", source: "Top-level" });
+      consumed.add(key);
     }
   }
 
-  return { pdfs, inventory };
+  return { pdfs, ubls, inventory };
 }
 
 Deno.serve(async (req) => {
@@ -194,8 +215,8 @@ Deno.serve(async (req) => {
       `Attachment keys: [${attachmentKeys.join(", ")}], All keys: [${payloadKeys.join(", ")}]`,
     );
 
-    const { pdfs, inventory } = extractPdfs(payload);
-    console.log(`Found ${pdfs.length} PDF(s). Inventory:`, JSON.stringify(inventory));
+    const { pdfs, ubls, inventory } = extractPdfs(payload);
+    console.log(`Found ${pdfs.length} PDF(s), ${ubls.length} UBL(s). Inventory:`, JSON.stringify(inventory));
 
     // Sanitized payload snapshot (truncate base64 attachments)
     const rawForLog: Record<string, unknown> = {};
@@ -234,10 +255,24 @@ Deno.serve(async (req) => {
 
     const inboxIds: string[] = [];
 
+    // De UBL één keer opslaan; meerdere PDF's uit dezelfde mail kunnen naar
+    // hetzelfde bestand wijzen. Mislukt de upload, dan gaat de PDF gewoon door.
+    const ublPaths = new Map<ExtractedUbl, string>();
+    for (const u of ubls) {
+      const safe = u.filename.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.xml$/i, "") + ".xml";
+      const ublPath = `inkomend/${Date.now()}_${safe}`;
+      const { error: ublErr } = await supabase.storage
+        .from("partner-invoices")
+        .upload(ublPath, u.bytes, { contentType: "application/xml", upsert: false });
+      if (ublErr) console.error("UBL upload error:", ublErr);
+      else ublPaths.set(u, ublPath);
+    }
+
     for (const pdf of pdfs) {
       const filename = pdf.filename.replace(/[^a-zA-Z0-9._-]/g, "_");
       const ts = Date.now();
       const path = `inkomend/${ts}_${filename}`;
+      const ubl = ublForPdf(pdf.filename, ubls.filter((u) => ublPaths.has(u)));
 
       const { error: upErr } = await supabase.storage
         .from("partner-invoices")
@@ -258,6 +293,8 @@ Deno.serve(async (req) => {
           attachment_path: path,
           attachment_filename: filename,
           attachment_size: pdf.bytes.byteLength,
+          ubl_path: ubl ? ublPaths.get(ubl) : null,
+          ubl_filename: ubl ? ubl.filename : null,
           scan_status: "pending",
           raw_payload: rawForLog,
         })

@@ -4498,6 +4498,8 @@ export type Database = {
           scan_status: string
           status: string
           subject: string | null
+          ubl_filename: string | null
+          ubl_path: string | null
           updated_at: string
         }
         Insert: {
@@ -4519,6 +4521,8 @@ export type Database = {
           scan_status?: string
           status?: string
           subject?: string | null
+          ubl_filename?: string | null
+          ubl_path?: string | null
           updated_at?: string
         }
         Update: {
@@ -4540,6 +4544,8 @@ export type Database = {
           scan_status?: string
           status?: string
           subject?: string | null
+          ubl_filename?: string | null
+          ubl_path?: string | null
           updated_at?: string
         }
         Relationships: [

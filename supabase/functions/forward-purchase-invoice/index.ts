@@ -2,6 +2,7 @@ import { isCustomerBilled } from "../_shared/invoiceBilledTo.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRecipientEmail, getSubjectPrefix, buildReplyTo, formatCurrencyNL } from "../_shared/email-templates.ts";
 import { logEmail } from "../_shared/email-logger.ts";
+import { ublFilenameFor } from "../_shared/ublAttachment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -239,6 +240,52 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Heeft de partner een UBL (e-factuur als XML) meegestuurd, dan gaat die
+    // mee: Snelstart leest de XML direct in en hoeft de PDF niet te scannen.
+    // De UBL hangt aan het inbox-item; zoek dat via de factuur of via de PDF.
+    let includedUbl = false;
+    try {
+      let inboxRow: { ubl_path: string | null; ubl_filename: string | null } | null = null;
+      const { data: byInvoice } = await supabase
+        .from("purchase_invoice_inbox")
+        .select("ubl_path, ubl_filename")
+        .eq("processed_invoice_id", invoiceId)
+        .not("ubl_path", "is", null)
+        .limit(1)
+        .maybeSingle();
+      inboxRow = byInvoice ?? null;
+      if (!inboxRow && invoice.file_path) {
+        const { data: byFile } = await supabase
+          .from("purchase_invoice_inbox")
+          .select("ubl_path, ubl_filename")
+          .eq("attachment_path", invoice.file_path)
+          .not("ubl_path", "is", null)
+          .limit(1)
+          .maybeSingle();
+        inboxRow = byFile ?? null;
+      }
+      if (inboxRow?.ubl_path) {
+        const { data: ublData, error: ublErr } = await supabase.storage
+          .from("partner-invoices")
+          .download(inboxRow.ubl_path);
+        if (!ublErr && ublData) {
+          const ab = await ublData.arrayBuffer();
+          const b64 = btoa(new Uint8Array(ab).reduce((d, b) => d + String.fromCharCode(b), ""));
+          emailMessage.Attachments = [
+            ...(emailMessage.Attachments ?? []),
+            {
+              ContentType: "application/xml",
+              Filename: ublFilenameFor(invoice.file_path?.split("/").pop(), `Inkoopfactuur-${invoice.invoice_number}`),
+              Base64Content: b64,
+            },
+          ];
+          includedUbl = true;
+        }
+      }
+    } catch (ublError) {
+      console.error("Error attaching UBL:", ublError);
+    }
+
     // Send email via Mailjet
     if (!MAILJET_API_KEY || !MAILJET_SECRET_KEY) {
       console.error("Mailjet credentials not configured");
@@ -301,6 +348,7 @@ Deno.serve(async (req) => {
         send_method: "mailjet",
         invoiceId: invoice.id,
         includedPdf: includePdf && !!invoice.file_path,
+        includedUbl,
       },
     });
 

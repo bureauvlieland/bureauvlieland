@@ -215,6 +215,11 @@ export default function AdminPurchaseInvoiceInbox() {
                     <div className="text-xs text-muted-foreground">
                       📎 {item.attachment_filename}
                       {item.attachment_size && ` (${Math.round(item.attachment_size / 1024)} KB)`}
+                      {item.ubl_filename && (
+                        <span title="De partner stuurde een UBL (e-factuur als XML) mee; die gaat mee naar Snelstart.">
+                          {" · "}UBL: {item.ubl_filename}
+                        </span>
+                      )}
                     </div>
                   )}
 

@@ -37,6 +37,9 @@ export interface PurchaseInvoiceInboxItem {
   attachment_path: string | null;
   attachment_filename: string | null;
   attachment_size: number | null;
+  /** UBL-XML die de partner naast de PDF meestuurde; gaat mee naar Snelstart. */
+  ubl_path?: string | null;
+  ubl_filename?: string | null;
   scan_result: InboxScanResult | null;
   scan_status: InboxScanStatus;
   scan_error: string | null;
