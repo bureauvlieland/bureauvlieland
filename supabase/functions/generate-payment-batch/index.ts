@@ -1,6 +1,11 @@
 import { isCustomerBilled } from "../_shared/invoiceBilledTo.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { findDuplicateGroupsInSelection } from "../_shared/purchaseInvoiceDuplicateRules.ts";
+import {
+  PAYMENT_BATCHES_DISABLED_MESSAGE,
+  PAYMENT_BATCHES_ENABLED_SETTING_ID,
+  isPaymentBatchGenerationEnabled,
+} from "../_shared/paymentBatchFeature.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -99,6 +104,22 @@ Deno.serve(async (req) => {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // Schakelaar "Betaalbatches genereren" (Instellingen > Functies).
+    // Betaalbestanden maken we in SnelStart; staat de schakelaar uit, dan
+    // weigeren we hier, vóór enige validatie of insert, zodat ook een
+    // rechtstreekse aanroep geen batch kan maken.
+    const { data: featureSetting } = await supabase
+      .from("app_settings")
+      .select("value")
+      .eq("id", PAYMENT_BATCHES_ENABLED_SETTING_ID)
+      .maybeSingle();
+    if (!isPaymentBatchGenerationEnabled(featureSetting?.value)) {
+      return new Response(
+        JSON.stringify({ error: PAYMENT_BATCHES_DISABLED_MESSAGE, code: "payment_batches_disabled" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
     const body = await req.json();
