@@ -2,6 +2,11 @@ import { isCustomerBilled } from "../_shared/invoiceBilledTo.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRecipientEmail, getSubjectPrefix, buildReplyTo, formatCurrencyNL } from "../_shared/email-templates.ts";
 import { logEmail } from "../_shared/email-logger.ts";
+import {
+  partnersSharingKvkWithoutRelatiecode,
+  snelstartSupplierLabel,
+  snelstartSupplierWarnings,
+} from "../_shared/snelstartSupplier.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,7 +76,7 @@ Deno.serve(async (req) => {
       .from("partner_purchase_invoices")
       .select(`
         *,
-        partners!inner(id, name, email),
+        partners!inner(id, name, email, kvk_number, iban, snelstart_relatiecode, snelstart_iban),
         program_requests(id, reference_number, customer_name, customer_company)
       `)
       .eq("id", invoiceId)
@@ -122,6 +127,36 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Leverancier in SnelStart: het vaste nummer van de partner gaat mee, en
+    // bij een afwijkend IBAN of een gedeeld KvK-nummer zonder nummer komt er
+    // een waarschuwing in de mail. Zie _shared/snelstartSupplier.ts.
+    const supplierLabel = snelstartSupplierLabel(invoice.partners);
+    let sameKvkOthers: string[] = [];
+    if (invoice.partners.kvk_number) {
+      const { data: sameKvk } = await supabase
+        .from("partners")
+        .select("id, name, kvk_number, snelstart_relatiecode")
+        .eq("kvk_number", invoice.partners.kvk_number);
+      sameKvkOthers = partnersSharingKvkWithoutRelatiecode(sameKvk ?? []).get(invoice.partners.id) ?? [];
+    }
+    const supplierWarnings = snelstartSupplierWarnings(invoice.partners, sameKvkOthers);
+    const supplierRowHtml = `
+          <tr>
+            <td style="padding: 8px 0; color: #666;">Leverancier in SnelStart:</td>
+            <td style="padding: 8px 0; font-weight: bold;">${
+              supplierLabel
+                ? `nr. ${supplierLabel}`
+                : `<span style="color: #666; font-weight: normal;">niet ingesteld</span>`
+            }</td>
+          </tr>`;
+    const supplierWarningHtml = supplierWarnings.length
+      ? `
+        <div style="background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 12px; border-radius: 8px; margin: 0 0 16px;">
+          <strong>Let op bij het boeken</strong>
+          ${supplierWarnings.map((w) => `<div style="margin-top: 4px;">${w}</div>`).join("")}
+        </div>`
+      : "";
+
     // Get Snelstart email from settings
     const { data: settingsData } = await supabase
       .from("app_settings")
@@ -145,12 +180,12 @@ Deno.serve(async (req) => {
     const htmlContent = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #1a365d;">Inkoopfactuur partner</h2>
-        
+        ${supplierWarningHtml}
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
           <tr>
             <td style="padding: 8px 0; color: #666; width: 150px;">Leverancier:</td>
             <td style="padding: 8px 0; font-weight: bold;">${invoice.partners.name}</td>
-          </tr>
+          </tr>${supplierRowHtml}
           <tr>
             <td style="padding: 8px 0; color: #666;">Factuurnummer:</td>
             <td style="padding: 8px 0; font-weight: bold;">${invoice.invoice_number}</td>
@@ -301,6 +336,8 @@ Deno.serve(async (req) => {
         send_method: "mailjet",
         invoiceId: invoice.id,
         includedPdf: includePdf && !!invoice.file_path,
+        snelstartRelatiecode: invoice.partners.snelstart_relatiecode ?? null,
+        snelstartSupplierWarnings: supplierWarnings,
       },
     });
 

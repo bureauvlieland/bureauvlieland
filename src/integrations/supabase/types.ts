@@ -2869,6 +2869,8 @@ export type Database = {
           password_set_at: string | null
           extra_ibans: string[]
           pays_by_direct_debit: boolean
+          snelstart_iban: string | null
+          snelstart_relatiecode: number | null
           phone: string | null
           receives_wedding_referrals: boolean
           reference_number: string | null
@@ -2933,6 +2935,8 @@ export type Database = {
           password_set_at?: string | null
           extra_ibans?: string[]
           pays_by_direct_debit?: boolean
+          snelstart_iban?: string | null
+          snelstart_relatiecode?: number | null
           phone?: string | null
           receives_wedding_referrals?: boolean
           reference_number?: string | null
@@ -2996,6 +3000,8 @@ export type Database = {
           password_set_at?: string | null
           extra_ibans?: string[]
           pays_by_direct_debit?: boolean
+          snelstart_iban?: string | null
+          snelstart_relatiecode?: number | null
           phone?: string | null
           receives_wedding_referrals?: boolean
           reference_number?: string | null

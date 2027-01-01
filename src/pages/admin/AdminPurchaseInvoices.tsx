@@ -49,7 +49,8 @@ import { DuplicateCandidatesBanner } from "@/components/admin/purchase-invoices/
 import { InvoiceConsistencyPanel } from "@/components/admin/purchase-invoices/InvoiceConsistencyPanel";
 import { UploadInvoicePdfDialog } from "@/components/admin/UploadInvoicePdfDialog";
 import { MissingPdfReminderButton } from "@/components/admin/MissingPdfReminderButton";
-import { Plus, Landmark, Split, UserRound } from "lucide-react";
+import { Plus, Landmark, Split, UserRound, AlertTriangle } from "lucide-react";
+import { partnersSharingKvkWithoutRelatiecode, snelstartSupplierWarnings } from "@/lib/snelstartSupplier";
 import { isCustomerBilled } from "@/lib/invoiceBilledTo";
 import { DistributeLinesDialog } from "@/components/admin/purchase-invoices/DistributeLinesDialog";
 import { Pill } from "@/components/system";
@@ -153,6 +154,26 @@ export default function AdminPurchaseInvoices() {
   // nog niets met de factuur deed: niet doorgestuurd, niet betaald, niet in een batch.
   const canToggleBilledTo = (invoice: PurchaseInvoiceWithRelations) =>
     !invoice.payment_batch_id && invoice.status !== "forwarded" && invoice.status !== "paid";
+
+  // SnelStart-leverancierscontrole: gedeeld KvK zonder vast leveranciersnummer,
+  // of een partner-IBAN dat afwijkt van de leverancierskaart in SnelStart.
+  const { data: supplierPartners } = useQuery({
+    queryKey: ["partners-snelstart-supplier"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("partners")
+        .select("id, name, kvk_number, iban, snelstart_relatiecode, snelstart_iban");
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+  const sharedKvk = partnersSharingKvkWithoutRelatiecode(supplierPartners ?? []);
+  const supplierWarningsFor = (invoice: PurchaseInvoiceWithRelations): string[] => {
+    const p = invoice.partner;
+    if (!p) return [];
+    return snelstartSupplierWarnings(p, sharedKvk.get(p.id) ?? []);
+  };
 
   const getStatusBadge = (invoice: PurchaseInvoiceWithRelations) => {
     // De gast betaalde rechtstreeks: er is niets door te sturen of te betalen.
@@ -500,7 +521,25 @@ export default function AdminPurchaseInvoices() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{invoice.partner?.name}</TableCell>
+                      <TableCell>
+                        {invoice.partner?.name}
+                        {(() => {
+                          const warnings = supplierWarningsFor(invoice);
+                          if (warnings.length === 0) return null;
+                          return (
+                            <div className="mt-1">
+                              <Badge
+                                variant="outline"
+                                className="bg-amber-50 text-amber-700 border-amber-200 text-xs"
+                                title={warnings.join("\n")}
+                              >
+                                <AlertTriangle className="h-3 w-3 mr-1" />
+                                SnelStart-leverancier controleren
+                              </Badge>
+                            </div>
+                          );
+                        })()}
+                      </TableCell>
                       <TableCell>
                         {invoice.request_id ? (
                           <>
