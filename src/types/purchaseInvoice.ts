@@ -53,6 +53,11 @@ export interface PurchaseInvoiceWithRelations extends PurchaseInvoice {
     pays_by_direct_debit?: boolean;
     /** Activiteitenpercentage; grondslag voor de commissie van een losse inkoopfactuur. */
     commission_percentage?: number | null;
+    /** Voor de SnelStart-leverancierscontrole (src/lib/snelstartSupplier.ts). */
+    kvk_number?: string | null;
+    iban?: string | null;
+    snelstart_relatiecode?: number | null;
+    snelstart_iban?: string | null;
   };
   /** De commissiefactuur waar deze losse inkoopfactuur op staat. */
   commission_invoice?: { id: string; status: string | null } | null;

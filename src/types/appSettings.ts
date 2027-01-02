@@ -47,6 +47,8 @@ export interface AppSettingsMap {
   customer_portal_enabled: boolean;
   /** Noodrem: de oude registratiedialogen in het partnerportaal weer tonen (plan-inkoopfacturen-via-inbox.md). */
   partner_invoice_registration_enabled: boolean;
+  /** Mogen ING-betaalbatches gegenereerd worden? Standaard uit: betaalbestanden maak je in SnelStart. */
+  payment_batches_enabled: boolean;
   reminder_days_partner_quote: number;
   reminder_days_customer_quote: number;
   reminder_days_customer_request: number;

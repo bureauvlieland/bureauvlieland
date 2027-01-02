@@ -16,6 +16,12 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { invalidIbans, parseIbanList } from "@/lib/ibanList";
+import { useQuery } from "@tanstack/react-query";
+import {
+  parseRelatiecode,
+  partnersSharingKvkWithoutRelatiecode,
+  snelstartSupplierWarnings,
+} from "@/lib/snelstartSupplier";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -75,6 +81,8 @@ interface Partner {
   bic: string | null;
   pays_by_direct_debit: boolean;
   extra_ibans: string[];
+  snelstart_relatiecode: number | null;
+  snelstart_iban: string | null;
   address_street: string | null;
   address_postal: string | null;
   address_city: string | null;
@@ -178,6 +186,8 @@ const AdminPartnerDetail = () => {
     bic: "",
     pays_by_direct_debit: false,
     extra_ibans: "",
+    snelstart_relatiecode: "",
+    snelstart_iban: "",
     address_street: "",
     address_postal: "",
     address_city: "",
@@ -245,6 +255,8 @@ const AdminPartnerDetail = () => {
         bic: (data as any).bic || "",
         pays_by_direct_debit: data.pays_by_direct_debit ?? false,
         extra_ibans: (data.extra_ibans ?? []).join("\n"),
+        snelstart_relatiecode: data.snelstart_relatiecode ? String(data.snelstart_relatiecode) : "",
+        snelstart_iban: data.snelstart_iban || "",
         address_street: data.address_street || "",
         address_postal: data.address_postal || "",
         address_city: data.address_city || "",
@@ -357,6 +369,35 @@ const AdminPartnerDetail = () => {
     }
   };
 
+  // Andere partners met hetzelfde KvK-nummer: zonder vast leveranciersnummer
+  // kan SnelStart op KvK de verkeerde kiezen (Stortemelk / De Bolder).
+  const kvkForLookup = formData.kvk_number.replace(/\D/g, "");
+  const { data: sameKvkPartners } = useQuery({
+    queryKey: ["partners-same-kvk", kvkForLookup, formData.id],
+    enabled: kvkForLookup.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("partners")
+        .select("id, name, kvk_number, snelstart_relatiecode")
+        .eq("kvk_number", formData.kvk_number.trim());
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const snelstartWarnings = (() => {
+    const self = {
+      id: formData.id,
+      name: formData.name,
+      kvk_number: formData.kvk_number,
+      iban: formData.iban,
+      snelstart_relatiecode: parseRelatiecode(formData.snelstart_relatiecode),
+      snelstart_iban: formData.snelstart_iban,
+    };
+    const others = (sameKvkPartners ?? []).filter((p) => p.id !== formData.id);
+    const shared = partnersSharingKvkWithoutRelatiecode([self, ...others]);
+    return snelstartSupplierWarnings(self, shared.get(formData.id) ?? []);
+  })();
+
   const handleChange = (field: string, value: string | number | boolean | null) => {
     setFormData((prev) => {
       const newData = { ...prev, [field]: value };
@@ -379,6 +420,10 @@ const AdminPartnerDetail = () => {
     }
     if (!formData.id.trim()) {
       toast.error("ID is verplicht");
+      return;
+    }
+    if (formData.snelstart_relatiecode.trim() && parseRelatiecode(formData.snelstart_relatiecode) === null) {
+      toast.error("Het SnelStart-leveranciersnummer is een positief geheel getal (bijvoorbeeld 29)");
       return;
     }
     const badIbans = invalidIbans(parseIbanList(formData.extra_ibans));
@@ -414,6 +459,8 @@ const AdminPartnerDetail = () => {
           bic: formData.bic?.replace(/\s/g, "").toUpperCase() || null,
           pays_by_direct_debit: formData.pays_by_direct_debit,
           extra_ibans: parseIbanList(formData.extra_ibans),
+          snelstart_relatiecode: parseRelatiecode(formData.snelstart_relatiecode),
+          snelstart_iban: formData.snelstart_iban?.replace(/\s/g, "").toUpperCase() || null,
           address_street: formData.address_street || null,
           address_postal: formData.address_postal || null,
           address_city: formData.address_city || null,
@@ -483,6 +530,8 @@ const AdminPartnerDetail = () => {
             bic: formData.bic?.replace(/\s/g, "").toUpperCase() || null,
             pays_by_direct_debit: formData.pays_by_direct_debit,
             extra_ibans: parseIbanList(formData.extra_ibans),
+            snelstart_relatiecode: parseRelatiecode(formData.snelstart_relatiecode),
+            snelstart_iban: formData.snelstart_iban?.replace(/\s/g, "").toUpperCase() || null,
             address_street: formData.address_street || null,
             address_postal: formData.address_postal || null,
             address_city: formData.address_city || null,
@@ -792,6 +841,46 @@ const AdminPartnerDetail = () => {
                     Eén per regel. Andere rekeningen waarvan deze partner incasseert of betaalt; alleen om
                     bankregels te herkennen, nooit voor betalingen.
                   </p>
+                </div>
+
+                {/* SnelStart: vast leveranciersnummer, zodat een gedeeld KvK-nummer niet tot een verkeerde boeking leidt. */}
+                <div className="space-y-3 rounded-md border border-slate-200 p-3" data-testid="snelstart-supplier">
+                  <div>
+                    <Label className="text-sm font-medium">Leverancier in SnelStart</Label>
+                    <p className="text-xs text-slate-500">
+                      Het vaste leveranciersnummer gaat mee in de doorstuurmail en gaat voor op herkenning
+                      op KvK-nummer of naam. Vul ook het IBAN in zoals het op de leverancierskaart staat,
+                      dan waarschuwen we bij een verschil.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="snelstart_relatiecode">Leveranciersnummer</Label>
+                      <Input
+                        id="snelstart_relatiecode"
+                        inputMode="numeric"
+                        value={formData.snelstart_relatiecode}
+                        onChange={(e) => handleChange("snelstart_relatiecode", e.target.value.replace(/\D/g, ""))}
+                        placeholder="29"
+                      />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="snelstart_iban">IBAN in SnelStart</Label>
+                      <Input
+                        id="snelstart_iban"
+                        value={formData.snelstart_iban}
+                        onChange={(e) => handleChange("snelstart_iban", e.target.value.toUpperCase())}
+                        placeholder="NL00 BANK 0123 4567 89"
+                      />
+                    </div>
+                  </div>
+                  {snelstartWarnings.length > 0 && (
+                    <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 space-y-1" role="alert">
+                      {snelstartWarnings.map((w) => (
+                        <div key={w}>{w}</div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Incasso: inkoopfacturen worden door de partner zelf geïncasseerd (bijv. Rederij Doeksen). */}

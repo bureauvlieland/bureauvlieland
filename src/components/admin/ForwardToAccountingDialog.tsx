@@ -18,6 +18,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import type { PurchaseInvoiceWithRelations } from "@/types/purchaseInvoice";
+import { snelstartSupplierLabel, snelstartSupplierWarnings } from "@/lib/snelstartSupplier";
 
 interface ForwardToAccountingDialogProps {
   invoice: PurchaseInvoiceWithRelations | null;
@@ -99,6 +100,19 @@ export function ForwardToAccountingDialog({ invoice, onClose }: ForwardToAccount
             <span className="text-muted-foreground">Leverancier:</span>
             <span className="font-medium">{invoice.partner?.name}</span>
           </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Leverancier in SnelStart:</span>
+            <span className="font-medium">
+              {invoice.partner ? snelstartSupplierLabel(invoice.partner) ?? "niet ingesteld" : "—"}
+            </span>
+          </div>
+          {invoice.partner && snelstartSupplierWarnings(invoice.partner).length > 0 && (
+            <div className="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800" role="alert">
+              {snelstartSupplierWarnings(invoice.partner).map((w) => (
+                <div key={w}>{w}</div>
+              ))}
+            </div>
+          )}
           <div className="flex justify-between">
             <span className="text-muted-foreground">Factuurnummer:</span>
             <span className="font-medium">{invoice.invoice_number}</span>

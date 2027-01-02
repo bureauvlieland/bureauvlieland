@@ -8,13 +8,19 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Banknote, Download, AlertTriangle, Loader2, FileDown, ChevronDown, ChevronRight } from "lucide-react";
+import { Banknote, Download, AlertTriangle, Loader2, FileDown, ChevronDown, ChevronRight, Info } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { findDuplicatesInSelection, buildBatchCancelUpdate } from "@/lib/paymentBatchGuards";
+import { useAppSettings } from "@/hooks/useAppSettings";
+import {
+  PAYMENT_BATCHES_DISABLED_MESSAGE,
+  PAYMENT_BATCHES_ENABLED_SETTING_ID,
+  isPaymentBatchGenerationEnabled,
+} from "@/lib/paymentBatchFeature";
 
 function nextWorkingDay(): string {
   const d = new Date();
@@ -152,9 +158,20 @@ export default function AdminPaymentBatches() {
   const [executionDate, setExecutionDate] = useState<string>(nextWorkingDay());
   const [isGenerating, setIsGenerating] = useState(false);
   const [expandedBatch, setExpandedBatch] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("new");
+
+  // Schakelaar "Betaalbatches genereren" (Instellingen > Functies). Staat hij
+  // uit (standaard), dan maken we betaalbestanden in SnelStart: het tabblad
+  // "Nieuwe batch" en de genereerknop verdwijnen, de historie blijft.
+  const { getSetting } = useAppSettings();
+  const batchesEnabled = isPaymentBatchGenerationEnabled(
+    getSetting<unknown>(PAYMENT_BATCHES_ENABLED_SETTING_ID, false),
+  );
+  const currentTab = batchesEnabled ? activeTab : "history";
 
   const { data: candidates, isLoading } = useQuery({
     queryKey: ["payment-batch-candidates"],
+    enabled: batchesEnabled,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("partner_purchase_invoices")
@@ -209,6 +226,10 @@ export default function AdminPaymentBatches() {
   const hasDuplicates = duplicatesInSelection.length > 0;
 
   const handleGenerate = async () => {
+    if (!batchesEnabled) {
+      toast.error(PAYMENT_BATCHES_DISABLED_MESSAGE);
+      return;
+    }
     if (selected.length === 0) {
       toast.error("Selecteer minstens één factuur");
       return;
@@ -286,16 +307,30 @@ export default function AdminPaymentBatches() {
             ING Betaalbatches
           </h1>
           <p className="text-muted-foreground">
-            Genereer een SEPA-bestand (pain.001) op basis van doorgestuurde inkoopfacturen en upload het in Mijn ING Zakelijk.
+            {batchesEnabled
+              ? "Genereer een SEPA-bestand (pain.001) op basis van doorgestuurde inkoopfacturen en upload het in Mijn ING Zakelijk."
+              : "Historie van eerder gegenereerde SEPA-bestanden (pain.001). Nieuwe batches worden hier niet meer gemaakt."}
           </p>
         </div>
 
-        <Tabs defaultValue="new">
+        {!batchesEnabled && (
+          <Alert data-testid="payment-batches-disabled">
+            <Info className="h-4 w-4" />
+            <AlertTitle>{PAYMENT_BATCHES_DISABLED_MESSAGE}</AlertTitle>
+            <AlertDescription>
+              Het genereren van betaalbatches staat uit (Instellingen &gt; Functies &gt; Betaalbatches genereren).
+              Oude batches kun je hieronder nog bekijken en downloaden.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <Tabs value={currentTab} onValueChange={setActiveTab}>
           <TabsList>
-            <TabsTrigger value="new">Nieuwe batch ({allEligible.length})</TabsTrigger>
+            {batchesEnabled && <TabsTrigger value="new">Nieuwe batch ({allEligible.length})</TabsTrigger>}
             <TabsTrigger value="history">Historie ({(batches || []).length})</TabsTrigger>
           </TabsList>
 
+          {batchesEnabled && (
           <TabsContent value="new" className="space-y-4">
             <Card>
               <CardHeader>
@@ -427,6 +462,7 @@ export default function AdminPaymentBatches() {
               </CardContent>
             </Card>
           </TabsContent>
+          )}
 
           <TabsContent value="history" className="space-y-4">
             <Card>
